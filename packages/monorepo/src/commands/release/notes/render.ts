@@ -3,6 +3,9 @@ import { resolveRepoctlLocale } from '../../../i18n'
 import { groupReleaseNoteEntries } from './groups'
 import { categoryOrder, categoryTitles, uniqueContributors, zhCNCategoryTitles } from './model'
 
+const conventionalSummaryPrefix = /^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([^\r\n)]*\))?!?:\s*/iu
+const compactSummaryLimit = 120
+
 function isChinese(metadata: ReleaseBodyMetadata) {
   return (metadata.locale ?? resolveRepoctlLocale()) === 'zh-CN'
 }
@@ -40,14 +43,34 @@ function firstSentence(summary: string) {
   return summary.slice(0, end).trim()
 }
 
+function compactSummary(summary: string, details?: string) {
+  const firstLine = details?.split(/\r?\n/u, 1)[0]?.trim()
+  const normalizedSummary = summary.replace(/\s+/gu, ' ').trim()
+  const normalizedFirstLine = firstLine?.replace(/\s+/gu, ' ').trim()
+  const headlineSource = normalizedFirstLine && normalizedSummary.startsWith(normalizedFirstLine)
+    ? normalizedFirstLine
+    : summary
+  const headline = firstSentence(headlineSource)
+  const cleaned = headline.replace(conventionalSummaryPrefix, '').trim() || headline
+  const characters = Array.from(cleaned)
+  if (characters.length <= compactSummaryLimit) {
+    return cleaned
+  }
+  return `${characters.slice(0, compactSummaryLimit - 3).join('').trimEnd()}...`
+}
+
 function formatCompactPackageCount(count: number, metadata: ReleaseBodyMetadata) {
   return isChinese(metadata) ? `影响 ${count} 个包` : `${count} package${count === 1 ? '' : 's'} affected`
 }
 
 function formatCompactGroupLine(group: ReleaseNoteGroup, metadata: ReleaseBodyMetadata, showPackageCount: boolean) {
-  const summary = firstSentence(group.summary)
-  const affected = showPackageCount ? ` (${formatCompactPackageCount(group.packageNames.length, metadata)})` : ''
-  return `- ${summary}${affected}${formatReferenceLinks(group, metadata)}`
+  const summary = compactSummary(group.summary, group.entries[0]?.details)
+  const metadataParts = [
+    showPackageCount && group.packageNames.length > 1 ? formatCompactPackageCount(group.packageNames.length, metadata) : '',
+    formatReferenceLinks(group, metadata).trim(),
+  ].filter(Boolean)
+  const suffix = metadataParts.length ? ` · ${metadataParts.join(' · ')}` : ''
+  return `- **${summary}**${suffix}`
 }
 
 export function formatCompactCategoryEntries(
@@ -221,7 +244,7 @@ export function renderGitHubRelease(document: ReleaseNoteDocument, metadata: Rel
             `### ${isChinese(metadata) ? zhCNCategoryTitles[category] : categoryTitles[category]}`,
             '',
             ...matching.flatMap((group) => {
-              const visible = firstSentence(group.summary)
+              const visible = compactSummary(group.summary, group.entries[0]?.details)
               const affected = group.packageNames.length > 1 ? ` · ${formatCompactPackageCount(group.packageNames.length, metadata)}` : ''
               const fullDetails = [...new Set(group.entries.map(entry => entry.details ?? entry.summary))].join('\n\n')
               const references = formatReferenceLinks(group, metadata).trim()

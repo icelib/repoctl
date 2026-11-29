@@ -68,10 +68,10 @@
   },
   "dependencies": {
     "@changesets/get-github-info": "^1.0.1",
-    "@changesets/types": "^7.0.0",
+    "@changesets/types": "^7.1.0",
     "dotenv": "^18.0.10"
   },
   "devDependencies": {
-    "@changesets/parse": "^1.0.0"
+    "@changesets/parse": "^1.1.0"
   }
 }

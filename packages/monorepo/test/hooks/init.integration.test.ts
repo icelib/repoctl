@@ -36,7 +36,7 @@ describe('built Lefthook tooling initialization', () => {
     expect(result.writtenFiles).toEqual(['lefthook.yml'])
     expect(fs.readFileSync(path.join(cwd, 'lefthook.yml'), 'utf8')).toBe(defaultConfig)
     const pkg = JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8'))
-    expect(pkg.devDependencies.lefthook).toBe('2.2.2')
+    expect(pkg.devDependencies.lefthook).toBe('2.2.4')
     expect(pkg.devDependencies.husky).toBeUndefined()
     expect(pkg.devDependencies['lint-staged']).toBeUndefined()
     expect(pkg.scripts?.prepare).toBeUndefined()

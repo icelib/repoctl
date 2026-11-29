@@ -50,7 +50,7 @@ describe('built repoctl hook upgrades', () => {
     expect(deferred.map(finding => finding.path[1])).toContain('@arethetypeswrong/core>typescript')
     await upgradeMonorepo({ cwd, yes: true })
     const pkg = JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8'))
-    expect(pkg.devDependencies.lefthook).toBe('2.2.2')
+    expect(pkg.devDependencies.lefthook).toBe('2.2.4')
     expect(pkg.devDependencies.husky).toBeUndefined()
     expect(pkg.devDependencies['lint-staged']).toBeUndefined()
     expect(pkg.scripts.prepare).toBeUndefined()
@@ -201,7 +201,7 @@ describe('built repoctl hook upgrades', () => {
     expect(migrated).not.toContain('lintStaged')
     expect(migrated).not.toContain('createLintStagedConfig')
     expect(fs.existsSync(path.join(cwd, '.husky/pre-commit'))).toBe(false)
-    expect(JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8')).devDependencies.lefthook).toBe('2.2.2')
+    expect(JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8')).devDependencies.lefthook).toBe('2.2.4')
   })
 
   it('preserves a modified inline factory for manual migration', async () => {
