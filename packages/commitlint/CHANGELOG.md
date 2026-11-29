@@ -1,5 +1,11 @@
 # @icebreakers/commitlint-config
 
+## 4.1.8
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
 ## 4.1.7
 
 ### Patch Changes

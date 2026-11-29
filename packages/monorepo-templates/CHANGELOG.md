@@ -1,5 +1,11 @@
 # @icebreakers/monorepo-templates
 
+## 3.2.11
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
 ## 3.2.10
 
 ### Patch Changes

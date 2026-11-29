@@ -1,5 +1,17 @@
 # @icebreakers/monorepo
 
+## 6.6.10
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - @icebreakers/commitlint-config@4.1.8
+  - @icebreakers/eslint-config@8.0.24
+  - @icebreakers/monorepo-templates@3.2.11
+  - @icebreakers/stylelint-config@6.0.9
+
 ## 6.6.9
 
 ### Patch Changes

@@ -16,6 +16,10 @@
   intents:
     - auto-pr-901
     - icelib-repository-migration
+"@icebreakers/changelog-github@2.1.10":
+  dir: packages/changelog-github
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/changelog-github@2.1.2":
   dir: packages/changelog-github
   intents:
@@ -90,6 +94,10 @@
   dir: packages/commitlint
   intents:
     - hungry-tigers-own
+"@icebreakers/commitlint-config@4.1.8":
+  dir: packages/commitlint
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/eslint-config@7.1.1":
   dir: packages/eslint
   intents:
@@ -184,6 +192,10 @@
   dir: packages/eslint
   intents:
     - hungry-tigers-own
+"@icebreakers/eslint-config@8.0.24":
+  dir: packages/eslint
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/eslint-config@8.0.3":
   dir: packages/eslint
   intents:
@@ -445,6 +457,10 @@
   dir: packages/monorepo-templates
   intents:
     - friendly-sheep-rest
+"@icebreakers/monorepo-templates@3.2.11":
+  dir: packages/monorepo-templates
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/monorepo-templates@3.2.2":
   dir: packages/monorepo-templates
   intents:
@@ -804,6 +820,10 @@
   dir: packages/monorepo
   intents:
     - fix-release-publish-diagnostics
+"@icebreakers/monorepo@6.6.10":
+  dir: packages/monorepo
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/monorepo@6.6.2":
   dir: packages/monorepo
   intents:
@@ -884,6 +904,10 @@
   dir: packages/stylelint
   intents:
     - hungry-tigers-own
+"@icebreakers/stylelint-config@6.0.9":
+  dir: packages/stylelint
+  intents:
+    - fluffy-clocks-shake
 create-icebreaker@1.1.0:
   dir: packages/create-icebreaker
   intents:
@@ -1078,6 +1102,10 @@ postcss-tailwindcss@3.1.11:
   dir: packages/postcss-tailwindcss
   intents:
     - hungry-foxes-open
+postcss-tailwindcss@3.1.12:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - fluffy-clocks-shake
 postcss-tailwindcss@3.1.2:
   dir: packages/postcss-tailwindcss
   intents:
@@ -1413,3 +1441,7 @@ stylelint-plugin-tailwindcss@3.2.6:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
     - hungry-tigers-own
+stylelint-plugin-tailwindcss@3.2.7:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - fluffy-clocks-shake

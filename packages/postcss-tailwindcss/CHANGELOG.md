@@ -1,5 +1,11 @@
 # postcss-tailwindcss
 
+## 3.1.12
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
 ## 3.1.11
 
 ### Patch Changes

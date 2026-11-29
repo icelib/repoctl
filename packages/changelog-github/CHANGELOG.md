@@ -1,5 +1,11 @@
 # @icebreakers/changelog-github
 
+## 2.1.10
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
 ## 2.1.9
 
 ### Patch Changes

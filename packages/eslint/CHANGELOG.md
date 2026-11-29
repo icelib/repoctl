@@ -1,5 +1,14 @@
 # @icebreakers/eslint-config
 
+## 8.0.24
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.9
+
 ## 8.0.23
 
 ### Patch Changes
