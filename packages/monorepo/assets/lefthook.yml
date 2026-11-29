@@ -6,7 +6,7 @@ pre-commit:
   jobs:
     - name: eslint
       glob: '**/*.{js,jsx,mjs,ts,tsx,mts,cts,vue,astro,json,md,mdx,html,yml,yaml}'
-      # Avoid Lefthook 2.2.2's Windows shell quoting for apostrophes in paths.
+      # Use Git pathspecs to match paths containing apostrophes on Windows.
       # Keep these Git pathspecs aligned with glob above.
       run: >-
         git diff --cached --name-only --diff-filter=ACMR -z --

@@ -748,8 +748,8 @@ describe('tailwind integration', () => {
       })
 
       const config = await eslint.calculateConfigForFile(filePath)
-      expect(config.rules?.['tailwindcss/classnames-order']).toBeDefined()
-      expect(config.settings?.tailwindcss).toMatchObject({
+      expect(config?.rules?.['tailwindcss/classnames-order']).toBeDefined()
+      expect(config?.settings?.['tailwindcss']).toMatchObject({
         cssConfigPath: expect.stringContaining('tailwindcss'),
       })
 
@@ -790,7 +790,7 @@ describe('tailwind integration', () => {
       })
 
       const packageJsonConfig = await eslint.calculateConfigForFile(packageJsonPath)
-      const packageJsonTailwindRules = Object.keys(packageJsonConfig.rules ?? {}).filter(ruleId =>
+      const packageJsonTailwindRules = Object.keys(packageJsonConfig?.rules ?? {}).filter(ruleId =>
         ruleId.startsWith('better-tailwindcss/'),
       )
       expect(packageJsonTailwindRules).toEqual([])

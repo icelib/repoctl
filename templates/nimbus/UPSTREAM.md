@@ -57,3 +57,7 @@ After recording these decisions, `nimbus-docs migrate --yes --json` advances `la
 ## Nimbus 0.20.1 upgrade review
 
 The `0.20.0` → `0.20.1` review found no required migrations and no source changes to apply. The template's custom layout and component integrations remain compatible with the patch release, so the review baseline advances to 0.20.1 without rewriting generated files.
+
+## Nimbus 0.20.2 upgrade review
+
+The `0.20.1` → `0.20.2` review returned no migrations or required reviews. The template remains compatible with the patch release, so `nimbus.json` advances its review baseline to 0.20.2 without source changes.

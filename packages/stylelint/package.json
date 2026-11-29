@@ -81,7 +81,7 @@
     }
   },
   "devDependencies": {
-    "stylelint-config-recess-order": "7.10.1",
+    "stylelint-config-recess-order": "7.10.2",
     "stylelint-config-recommended-scss": "18.0.0",
     "stylelint-config-recommended-vue": "2.0.0",
     "stylelint-scss": "7.5.0",

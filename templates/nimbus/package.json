@@ -19,7 +19,7 @@
     "check:locales": "node scripts/check-locales.mjs"
   },
   "dependencies": {
-    "@cloudflare/nimbus-docs": "0.20.1",
+    "@cloudflare/nimbus-docs": "0.20.2",
     "astro": "7.4.13"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@astrojs/language-server": "2.17.3",
     "@emnapi/runtime": "^1.11.3",
     "astro-eslint-parser": "^3.2.0",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-mdx": "^3.10.1",
     "pagefind": "^1.6.0",
     "repoctl": "workspace:*",

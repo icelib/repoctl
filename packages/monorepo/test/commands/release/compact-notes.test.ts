@@ -52,6 +52,58 @@ describe('compact release notes', () => {
     expect(body).toContain('[CHANGELOG](packages/package-0/CHANGELOG.md)')
   })
 
+  it('removes conventional prefixes and keeps compact metadata on the summary line', () => {
+    const body = renderReleasePullRequest(document([
+      entry({
+        category: 'features',
+        summary: 'feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约 新增共享契约详情。',
+        details: 'feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约\n新增共享契约详情。',
+        commits: [{ sha: 'ec8226319cfa23340dc0ea51b96de3e026b311ed', subject: 'feat(constants): add runtime contract' }],
+      }),
+    ]), { compact: true, locale: 'zh-CN', repository: 'weapp-vite/weapp-vite' })
+
+    expect(body).toContain('- **新增 Web Runtime 派生目标与共享判定函数名契约** · [`ec82263`](https://github.com/weapp-vite/weapp-vite/commit/ec8226319cfa23340dc0ea51b96de3e026b311ed)')
+    expect(body).not.toMatch(/^- \*\*feat\(constants\):/mu)
+    expect(body).not.toContain('新增共享契约详情。**')
+    expect(body).not.toContain('(影响 1 个包)')
+    expect(body).not.toContain('影响 1 个包')
+  })
+
+  it('shortens long summaries while preserving the full release details', () => {
+    const details = `feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约 ${'新增共享运行时契约'.repeat(20)}`
+    const entryWithLongSummary = entry({ category: 'features', summary: details, details })
+    const body = renderReleasePullRequest(document([entryWithLongSummary]), { compact: true, locale: 'zh-CN' })
+    const summaryLine = body.split('\n').find(line => line.startsWith('- **'))
+    const summary = summaryLine?.match(/^- \*\*(.+)\*\*/)?.[1]
+
+    expect(summary).toBeDefined()
+    expect(Array.from(summary ?? '')).toHaveLength(120)
+    expect(summary).toMatch(/\.\.\.$/u)
+    expect(body).toContain(details)
+
+    const release = renderGitHubRelease(document([entryWithLongSummary]), { compact: true, locale: 'zh-CN' })
+    expect(release).toMatch(/<summary>[^<]{117}\.\.\.<\/summary>/u)
+    expect(release).toContain(details)
+  })
+
+  it('uses the original first line as the compact title when details continue on later lines', () => {
+    const headline = 'feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约'
+    const details = `${headline}\n新增共享契约详情与依赖展开规则。`
+    const entryWithDetails = entry({
+      category: 'features',
+      summary: details.replace(/\n/g, ' '),
+      details,
+    })
+    const pullRequest = renderReleasePullRequest(document([entryWithDetails]), { compact: true, locale: 'zh-CN' })
+    const release = renderGitHubRelease(document([entryWithDetails]), { compact: true, locale: 'zh-CN' })
+
+    expect(pullRequest).toContain('- **新增 Web Runtime 派生目标与共享判定函数名契约**')
+    expect(pullRequest).not.toContain('新增共享契约详情。**')
+    expect(pullRequest).toContain('新增共享契约详情与依赖展开规则。')
+    expect(release).toContain('<summary>新增 Web Runtime 派生目标与共享判定函数名契约</summary>')
+    expect(release).toContain('新增共享契约详情与依赖展开规则。')
+  })
+
   it('keeps category and source-reference boundaries when grouping equal summaries', () => {
     const sameSummary = 'fix: 同步一项公共修复。'
     const entries = [
@@ -66,7 +118,7 @@ describe('compact release notes', () => {
     expect(body.match(/同步一项公共修复。/g)).toHaveLength(3)
     expect(body.match(/新功能[\s\S]*同步一项公共修复。/)).not.toBeNull()
     expect(body).toContain('影响 2 个包')
-    expect(body).toContain('影响 1 个包')
+    expect(body).not.toContain('影响 1 个包')
     expect(body).toContain('独立修复。')
   })
 
@@ -82,7 +134,7 @@ describe('compact release notes', () => {
       }),
     ]), { compact: true, locale: 'zh-CN', repository: 'weapp-vite/weapp-vite' })
 
-    expect(release).toContain('<summary>fix: 修复中文调用边界。</summary>')
+    expect(release).toContain('<summary>修复中文调用边界。</summary>')
     expect(release).toContain(details)
     expect(release).toContain('[#1374](https://github.com/weapp-vite/weapp-vite/pull/1374)')
     expect(release).toContain('[#81](https://github.com/weapp-vite/weapp-vite/issues/81)')

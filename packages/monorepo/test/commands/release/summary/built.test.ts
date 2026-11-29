@@ -116,7 +116,7 @@ describe('repoctl release note classification', () => {
     expect(pullRequest).toContain('fix: 修复发布正文重复。第二句属于完整说明。')
     expect(pullRequest).toContain('[CHANGELOG](packages/library/CHANGELOG.md)')
     for (const body of [release, repaired]) {
-      expect(body).toContain('<summary>fix: 修复发布正文重复。</summary>')
+      expect(body).toContain('<summary>修复发布正文重复。</summary>')
       expect(body).toContain('fix: 修复发布正文重复。第二句属于完整说明。')
       expect(body.match(/<details>/g)).toHaveLength(1)
       expect(body.match(/<\/details>/g)).toHaveLength(1)

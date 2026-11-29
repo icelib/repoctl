@@ -1,6 +1,6 @@
 # Lefthook
 
-Lefthook 通过仓库根目录的 `lefthook.yml` 管理 Git 钩子和暂存文件任务。repoctl 默认采用 Lefthook 2.2.2，使用其内置的部分暂存文件保护。
+Lefthook 通过仓库根目录的 `lefthook.yml` 管理 Git 钩子和暂存文件任务。repoctl 默认采用 Lefthook 2.2.4，使用其内置的部分暂存文件保护。
 
 ## 安装钩子
 
