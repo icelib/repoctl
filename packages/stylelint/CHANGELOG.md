@@ -1,5 +1,14 @@
 # @icebreakers/stylelint-config
 
+## 6.0.9
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.7
+
 ## 6.0.8
 
 ### Patch Changes

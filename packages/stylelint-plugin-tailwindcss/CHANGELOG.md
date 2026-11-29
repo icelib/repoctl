@@ -1,5 +1,14 @@
 # stylelint-plugin-tailwindcss
 
+## 3.2.7
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.12
+
 ## 3.2.6
 
 ### Patch Changes
