@@ -32,7 +32,7 @@ async function createReleasePullRequest(options: ReleaseCiOptions) {
   const releaseEnv = getReleaseEnv(options)
   const metadata = {
     locale: resolveReleaseLocale(options),
-    compact: options.config?.notes?.mode !== 'full',
+    summary: options.config?.notes?.mode !== 'full',
     commits: sourceCommits,
     ...(releaseEnv['GITHUB_REPOSITORY'] ? { repository: releaseEnv['GITHUB_REPOSITORY'] } : {}),
     ...(releaseEnv['GITHUB_SERVER_URL'] ? { serverUrl: releaseEnv['GITHUB_SERVER_URL'] } : {}),

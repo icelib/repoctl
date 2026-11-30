@@ -101,9 +101,9 @@ describe('repoctl release note classification', () => {
     expect(release).toContain('保留新增功能和性能边界。')
   }, 30_000)
 
-  it('applies compact notes through Release PR creation, publication, and repair', async () => {
+  it('applies summary notes through Release PR creation, publication, and repair', async () => {
     const fixture = await createClassificationFixture({
-      compact: true,
+      summaryMode: true,
       summary: 'fix: 修复发布正文重复。第二句属于完整说明。',
       sourceSubject: 'fix(release): 修复发布正文',
     })
@@ -124,15 +124,15 @@ describe('repoctl release note classification', () => {
   }, 30_000)
 
   it('defaults generated release notes to summary and retains the explicit full format', async () => {
-    const compactFixture = await createClassificationFixture({ summary: 'fix: 默认精简发布说明。第二句属于完整说明。' })
-    const compactPullRequest = await compactFixture.pullRequestBody()
-    const compactRelease = await compactFixture.releaseBody()
+    const summaryFixture = await createClassificationFixture({ summary: 'fix: 默认精简发布说明。第二句属于完整说明。' })
+    const summaryPullRequest = await summaryFixture.pullRequestBody()
+    const summaryRelease = await summaryFixture.releaseBody()
 
-    expect(compactPullRequest).toContain('Complete notes')
-    expect(compactPullRequest).toContain('<summary>Full details</summary>')
-    expect(compactPullRequest).toContain('[CHANGELOG](packages/library/CHANGELOG.md)')
-    expect(compactRelease).toContain('<summary>默认精简发布说明。</summary>')
-    expect(compactRelease).toContain('fix: 默认精简发布说明。第二句属于完整说明。')
+    expect(summaryPullRequest).toContain('Complete notes')
+    expect(summaryPullRequest).toContain('<summary>Full details</summary>')
+    expect(summaryPullRequest).toContain('[CHANGELOG](packages/library/CHANGELOG.md)')
+    expect(summaryRelease).toContain('<summary>默认精简发布说明。</summary>')
+    expect(summaryRelease).toContain('fix: 默认精简发布说明。第二句属于完整说明。')
 
     const fullFixture = await createClassificationFixture({ full: true, summary: 'fix: 保留完整逐包格式。' })
     const fullPullRequest = await fullFixture.pullRequestBody()

@@ -88,7 +88,7 @@ async function readTagChangelog(tag: string, relativePackagePath: string, option
 function releaseMetadata(options: ReleaseOptions): ReleaseBodyMetadata {
   const env = getReleaseEnv(options)
   return {
-    compact: options.config?.notes?.mode !== 'full',
+    summary: options.config?.notes?.mode !== 'full',
     ...(env['GITHUB_REPOSITORY'] ? { repository: env['GITHUB_REPOSITORY'] } : {}),
     ...(env['GITHUB_SERVER_URL'] ? { serverUrl: env['GITHUB_SERVER_URL'] } : {}),
   }

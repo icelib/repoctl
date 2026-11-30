@@ -61,7 +61,7 @@ export default {
 }
 ```
 
-包版本表仍保留每个包及其 changelog 链接。省略 `notes.mode` 时继续使用摘要输出。`mode: 'compact'` 仍作为旧配置别名保留。
+包版本表仍保留每个包及其 changelog 链接。省略 `notes.mode` 时继续使用摘要输出。
 
 ## 同步已发布包到 npmmirror
 

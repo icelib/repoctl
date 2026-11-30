@@ -22,7 +22,7 @@ describe('release author prose', () => {
     'Fix parser by bob.',
     'Fix parser by ice breaker.',
   ])('preserves ordinary prose: %s', (summary) => {
-    const body = buildGitHubReleaseBodyFromChangelog('@acme/demo', '1.0.0', changelogFor(summary), { compact: false })
+    const body = buildGitHubReleaseBodyFromChangelog('@acme/demo', '1.0.0', changelogFor(summary), { summary: false })
 
     expect(body).toContain(`**: ${summary}`)
     expect(body).not.toContain('Contributors')
@@ -34,7 +34,7 @@ describe('release author prose', () => {
       'Keep stylelint disabled by default. by @sonofmagic',
       'Expose a loader used by the bridge. by @daguanren21',
       'Update dependencies. by @github-actions[bot]',
-    ), { compact: false })
+    ), { summary: false })
 
     expect(body).toContain('**: Keep stylelint disabled by default.')
     expect(body).toContain('**: Expose a loader used by the bridge.')

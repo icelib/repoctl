@@ -61,8 +61,8 @@ export async function reconcileRelease(options: ReleaseReconcileOptions) {
     assertReleaseLineVersions(await resolveReleaseBranch(options), packages)
   }
   const env = getReleaseEnv(options)
-  const metadata: { repository?: string, serverUrl?: string, compact: boolean } = {
-    compact: options.config?.notes?.mode !== 'full',
+  const metadata: { repository?: string, serverUrl?: string, summary: boolean } = {
+    summary: options.config?.notes?.mode !== 'full',
   }
   if (env['GITHUB_REPOSITORY']) {
     metadata.repository = env['GITHUB_REPOSITORY']

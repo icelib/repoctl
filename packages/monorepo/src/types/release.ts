@@ -23,7 +23,7 @@ export interface ReleaseRegistryConfig {
 
 export interface ReleaseNotesConfig {
   /** 发布正文默认使用聚合摘要和折叠式完整说明；使用 full 保留逐包条目。 @default 'summary' */
-  mode?: 'summary' | 'compact' | 'full'
+  mode?: 'summary' | 'full'
 }
 
 export type NightlyProvider = 'npm' | 'pkg-pr-new'

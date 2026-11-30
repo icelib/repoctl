@@ -19,7 +19,7 @@ interface ClassificationOptions {
   sourceSubject?: string
   emptyNotes?: boolean
   realVersion?: boolean
-  compact?: boolean
+  summaryMode?: boolean
   full?: boolean
 }
 
@@ -184,7 +184,7 @@ export async function createClassificationFixture(options: ClassificationOptions
     branch: 'main',
     config: {
       qualityScripts: [],
-      ...(options.full ? { notes: { mode: 'full' as const } } : options.compact ? { notes: { mode: 'compact' as const } } : {}),
+      ...(options.full ? { notes: { mode: 'full' as const } } : options.summaryMode ? { notes: { mode: 'summary' as const } } : {}),
     },
     env: { REPOCTL_LANG: 'en' },
     spawn,

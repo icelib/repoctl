@@ -37,7 +37,7 @@ describe('summary release notes', () => {
       pullRequests: [1374],
     }))
     const body = renderReleasePullRequest(document(entries, packages), {
-      compact: true,
+      summary: true,
       locale: 'zh-CN',
       repository: 'weapp-vite/weapp-vite',
     })
@@ -53,7 +53,7 @@ describe('summary release notes', () => {
     expect(body).toContain('[CHANGELOG](packages/package-0/CHANGELOG.md)')
   })
 
-  it('removes conventional prefixes and keeps compact metadata on the summary line', () => {
+  it('removes conventional prefixes and keeps summary metadata on the summary line', () => {
     const body = renderReleasePullRequest(document([
       entry({
         category: 'features',
@@ -61,7 +61,7 @@ describe('summary release notes', () => {
         details: 'feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约\n新增共享契约详情。',
         commits: [{ sha: 'ec8226319cfa23340dc0ea51b96de3e026b311ed', subject: 'feat(constants): add runtime contract' }],
       }),
-    ]), { compact: true, locale: 'zh-CN', repository: 'weapp-vite/weapp-vite' })
+    ]), { summary: true, locale: 'zh-CN', repository: 'weapp-vite/weapp-vite' })
 
     expect(body).toContain('- **新增 Web Runtime 派生目标与共享判定函数名契约** · [`ec82263`](https://github.com/weapp-vite/weapp-vite/commit/ec8226319cfa23340dc0ea51b96de3e026b311ed)')
     expect(body).not.toMatch(/^- \*\*feat\(constants\):/mu)
@@ -73,7 +73,7 @@ describe('summary release notes', () => {
   it('shortens long summaries while preserving the full release details', () => {
     const details = `feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约 ${'新增共享运行时契约'.repeat(20)}`
     const entryWithLongSummary = entry({ category: 'features', summary: details, details })
-    const body = renderReleasePullRequest(document([entryWithLongSummary]), { compact: true, locale: 'zh-CN' })
+    const body = renderReleasePullRequest(document([entryWithLongSummary]), { summary: true, locale: 'zh-CN' })
     const summaryLine = body.split('\n').find(line => line.startsWith('- **'))
     const summary = summaryLine?.match(/^- \*\*(.+)\*\*/)?.[1]
 
@@ -82,12 +82,12 @@ describe('summary release notes', () => {
     expect(summary).toMatch(/\.\.\.$/u)
     expect(body).toContain(details)
 
-    const release = renderGitHubRelease(document([entryWithLongSummary]), { compact: true, locale: 'zh-CN' })
+    const release = renderGitHubRelease(document([entryWithLongSummary]), { summary: true, locale: 'zh-CN' })
     expect(release).toMatch(/<summary>[^<]{117}\.\.\.<\/summary>/u)
     expect(release).toContain(details)
   })
 
-  it('uses the original first line as the compact title when details continue on later lines', () => {
+  it('uses the original first line as the summary title when details continue on later lines', () => {
     const headline = 'feat(constants): 新增 Web Runtime 派生目标与共享判定函数名契约'
     const details = `${headline}\n新增共享契约详情与依赖展开规则。`
     const entryWithDetails = entry({
@@ -95,8 +95,8 @@ describe('summary release notes', () => {
       summary: details.replace(/\n/g, ' '),
       details,
     })
-    const pullRequest = renderReleasePullRequest(document([entryWithDetails]), { compact: true, locale: 'zh-CN' })
-    const release = renderGitHubRelease(document([entryWithDetails]), { compact: true, locale: 'zh-CN' })
+    const pullRequest = renderReleasePullRequest(document([entryWithDetails]), { summary: true, locale: 'zh-CN' })
+    const release = renderGitHubRelease(document([entryWithDetails]), { summary: true, locale: 'zh-CN' })
 
     expect(pullRequest).toContain('- **新增 Web Runtime 派生目标与共享判定函数名契约**')
     expect(pullRequest).not.toContain('新增共享契约详情。**')
@@ -114,7 +114,7 @@ describe('summary release notes', () => {
       entry({ packageName: 'd', summary: sameSummary, category: 'features', pullRequests: [10] }),
       entry({ packageName: 'e', summary: 'fix: 独立修复。', pullRequests: [10] }),
     ]
-    const body = renderReleasePullRequest(document(entries), { compact: true, locale: 'zh-CN' })
+    const body = renderReleasePullRequest(document(entries), { summary: true, locale: 'zh-CN' })
 
     expect(body.match(/同步一项公共修复。/g)).toHaveLength(3)
     expect(body.match(/新功能[\s\S]*同步一项公共修复。/)).not.toBeNull()
@@ -133,7 +133,7 @@ describe('summary release notes', () => {
         pullRequests: [1374],
         issues: [81],
       }),
-    ]), { compact: true, locale: 'zh-CN', repository: 'weapp-vite/weapp-vite' })
+    ]), { summary: true, locale: 'zh-CN', repository: 'weapp-vite/weapp-vite' })
 
     expect(release).toContain('<summary>修复中文调用边界。</summary>')
     expect(release).toContain(details)
@@ -148,14 +148,14 @@ describe('summary release notes', () => {
     const defaultBody = renderReleasePullRequest(document([
       entry({ packageName: 'weapp-vite', summary: 'fix: keep the complete entry visible.' }),
     ]), { locale: 'en' })
-    const compactBody = renderReleasePullRequest(document([
+    const summaryBody = renderReleasePullRequest(document([
       entry({ packageName: 'weapp-vite', summary: 'fix: keep the complete entry visible.' }),
-    ]), { compact: true, locale: 'en' })
+    ]), { summary: true, locale: 'en' })
     const fullBody = renderReleasePullRequest(document([
       entry({ packageName: 'weapp-vite', summary: 'fix: keep the complete entry visible.' }),
-    ]), { compact: false, locale: 'en' })
+    ]), { summary: false, locale: 'en' })
 
-    expect(defaultBody).toBe(compactBody)
+    expect(defaultBody).toBe(summaryBody)
     expect(defaultBody).toContain('- **keep the complete entry visible.**')
     expect(defaultBody).not.toContain('weapp-vite@1.2.3')
     expect(fullBody).toContain('- **weapp-vite@1.2.3**: fix: keep the complete entry visible.')
@@ -166,7 +166,7 @@ describe('summary release notes', () => {
   it('keeps summary maintenance notes inside one collapsed section', () => {
     const body = renderReleasePullRequest(document([
       entry({ category: 'maintenance', summary: 'chore: 更新依赖锁文件。', details: 'chore: 更新依赖锁文件。\n\n保留依赖升级明细。' }),
-    ]), { compact: true, locale: 'zh-CN' })
+    ]), { summary: true, locale: 'zh-CN' })
 
     expect(body).toContain('保留依赖升级明细。')
     expect(body.match(/<details>/g)).toHaveLength(1)

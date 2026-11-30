@@ -68,7 +68,7 @@ export default {
 }
 ```
 
-The package/version table retains a changelog link for every package. GitHub Releases use the same summary format with the full entry collapsed. Omitting `notes.mode` keeps summary output enabled. `mode: 'compact'` remains accepted as a legacy alias.
+The package/version table retains a changelog link for every package. GitHub Releases use the same summary format with the full entry collapsed. Omitting `notes.mode` keeps summary output enabled.
 
 ## Sync published packages to npmmirror
 

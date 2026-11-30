@@ -19,7 +19,7 @@ export interface ReleaseBodyMetadata {
   serverUrl?: string
   contributors?: string[]
   locale?: RepoctlLocale
-  compact?: boolean
+  summary?: boolean
 }
 
 export interface ReleaseNoteEntry {
