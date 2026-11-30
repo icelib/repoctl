@@ -1,5 +1,11 @@
 # @icebreakers/monorepo
 
+## 6.6.11
+
+### Patch Changes
+
+- 修复多行发布说明列表格式，并默认使用摘要发布说明。
+
 ## 6.6.10
 
 ### Patch Changes
