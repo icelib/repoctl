@@ -121,17 +121,23 @@ function readMarkdownEntries(content: string) {
     }
     const start = heading.index + heading[0].length
     const end = headings[index + 1]?.index ?? content.length
-    const lines = content.slice(start, end).trim().split('\n')
+    const lines = content.slice(start, end).split(/\r?\n/u)
+    while (lines[0]?.trim() === '') {
+      lines.shift()
+    }
+    while (lines.at(-1)?.trim() === '') {
+      lines.pop()
+    }
     let current = ''
     for (const line of lines) {
-      if (line.startsWith('- ')) {
+      if (/^-\s/u.test(line)) {
         if (current) {
           entries.push({ heading: heading[1] as string, summary: current.trim() })
         }
-        current = line.slice(2).trim()
+        current = line.slice(2).trimEnd()
       }
-      else if (line.trim()) {
-        current = current ? [current, line.trim()].join('\n') : line.trim()
+      else if (current || line.trim()) {
+        current = current ? `${current}\n${line}` : line
       }
     }
     if (current) {

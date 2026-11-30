@@ -12,9 +12,12 @@ describe('built runtime config contracts', () => {
     expect(report[1]).toMatchObject({ id: 'config.invalid-type', actualType: 'string', expected: 'boolean' })
   })
 
-  it('accepts compact release notes and rejects unknown note modes', () => {
-    expect(validateMonorepoConfig({ commands: { release: { notes: { mode: 'compact' } } } })).toEqual([])
-    expect(validateMonorepoConfig({ commands: { release: { notes: { mode: 'brief' } } } }).map(item => item.path)).toEqual(['commands.release.notes.mode'])
+  it('accepts summary and full release notes and rejects removed or unknown note modes', () => {
+    expect(validateMonorepoConfig({ commands: { release: { notes: { mode: 'summary' } } } })).toEqual([])
+    expect(validateMonorepoConfig({ commands: { release: { notes: { mode: 'full' } } } })).toEqual([])
+    for (const mode of ['compact', 'brief']) {
+      expect(validateMonorepoConfig({ commands: { release: { notes: { mode } } } }).map(item => item.path)).toEqual(['commands.release.notes.mode'])
+    }
   })
 
   it.each(['ts', 'mjs', 'cjs'])('rejects invalid %s exports before init writes anything', async (extension) => {

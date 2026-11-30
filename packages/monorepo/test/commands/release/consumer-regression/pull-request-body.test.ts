@@ -12,7 +12,11 @@ afterEach(async () => {
   vi.unstubAllEnvs()
 })
 
-function normalBody(summary: string) {
+function summaryBody(summary: string) {
+  return `# 发布说明\n\n> 1 个包更新 · 1 项变更\n\n## 🐞 问题修复\n\n- **普通说明。**\n\n<details>\n<summary>完整说明</summary>\n\n${summary}\n\n</details>\n\n## 包\n\n| 包 | 原版本 | 新版本 | 完整变更 |\n| --- | --- | --- | --- |\n| \`${publicName}\` | [\`1.0.0\`](https://www.npmjs.com/package/${publicName}/v/1.0.0) | \`1.0.1\` | [CHANGELOG](packages/library/CHANGELOG.md) |`
+}
+
+function fullBody(summary: string) {
   return `# 发布说明\n\n> 1 个包更新 · 1 项变更\n\n## 🐞 问题修复\n\n- **${publicName}@1.0.1**: ${summary}\n\n## 包\n\n| 包 | 原版本 | 新版本 |\n| --- | --- | --- |\n| \`${publicName}\` | [\`1.0.0\`](https://www.npmjs.com/package/${publicName}/v/1.0.0) | \`1.0.1\` |`
 }
 
@@ -30,7 +34,7 @@ describe('repoctl release PR body budget at the real prepare and GitHub boundari
 
     await expect(fixture.runPullRequest()).resolves.toBe(true)
 
-    expect(fixture.body()).toBe(normalBody(summary))
+    expect(fixture.body()).toBe(summaryBody(summary))
     expect(fixture.requests.map(entry => entry.method)).toEqual(['GET', 'POST'])
   })
 
@@ -58,15 +62,15 @@ describe('repoctl release PR body budget at the real prepare and GitHub boundari
   })
 
   it.each([0, 1])('keeps the limit boundary explicit with %s extra character', async (extra) => {
-    const summary = `fix: ${'界'.repeat(bodyLimit - normalBody('fix: ').length + extra)}`
-    const fixture = await createPullRequestBodyFixture(summary)
+    const summary = `fix: ${'界'.repeat(bodyLimit - fullBody('fix: ').length + extra)}`
+    const fixture = await createPullRequestBodyFixture(summary, { fullNotes: true })
 
     await expect(fixture.runPullRequest()).resolves.toBe(true)
 
     const body = fixture.body()
     expect(body.length).toBeLessThanOrEqual(bodyLimit)
     if (extra === 0) {
-      expect(body).toBe(normalBody(summary))
+      expect(body).toBe(fullBody(summary))
       expect(body).toHaveLength(bodyLimit)
     }
     else {
@@ -83,10 +87,11 @@ describe('repoctl release PR body budget at the real prepare and GitHub boundari
     await expect(fixture.runPullRequest()).resolves.toBe(true)
 
     const body = fixture.body()
-    expect(body).toContain('已展示 3 / 4 项变更')
+    expect(body).toContain('已展示 4 / 4 项变更')
     expect(body).toContain('感谢 @fixture-author')
-    expect(body).not.toContain('超长条目')
-    const entries = ['feat: 完整保留的功能。', 'fix: 完整保留的修复。', 'docs: 完整保留的文档。']
+    expect(body).toContain('超长条目🧩。')
+    expect(body).not.toContain('超长条目🧩。'.repeat(100))
+    const entries = ['完整保留的功能。', '完整保留的修复。', '完整保留的文档。']
     const positions = entries.map(entry => body.indexOf(entry))
     expect(positions.every(position => position >= 0)).toBe(true)
     expect(positions).toEqual([...positions].sort((a, b) => a - b))

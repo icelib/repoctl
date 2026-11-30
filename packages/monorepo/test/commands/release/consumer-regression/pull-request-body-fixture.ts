@@ -16,7 +16,7 @@ export interface BodyRequest {
   body?: Record<string, unknown>
 }
 
-export async function createPullRequestBodyFixture(summary: string, options: { extraPackages?: boolean, existing?: boolean, packageCount?: number } = {}) {
+export async function createPullRequestBodyFixture(summary: string, options: { extraPackages?: boolean, existing?: boolean, packageCount?: number, fullNotes?: boolean } = {}) {
   const fixture = await createPreparationFixture()
   const packages = [
     { name: publicName, directory: 'packages/library' },
@@ -74,6 +74,7 @@ export async function createPullRequestBodyFixture(summary: string, options: { e
       }
       return request.body['body']
     },
+    runPullRequest: () => fixture.runPullRequest(options.fullNotes),
     changelog: (directory: string) => readFile(path.join(fixture.cwd, directory, 'CHANGELOG.md'), 'utf8'),
   }
 }

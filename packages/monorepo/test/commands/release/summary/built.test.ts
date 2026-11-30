@@ -27,7 +27,7 @@ describe('repoctl release note classification', () => {
     const fixture = await createClassificationFixture({ summary })
     for (const body of [await fixture.pullRequestBody(), await fixture.releaseBody()]) {
       expect(noteCategories(body)).toEqual(['fixes'])
-      expect(body).toContain('fix: 修复 react@1.2.3 下的调用边界。')
+      expect(body).toContain('修复 react@1.2.3 下的调用边界。')
     }
   })
 
@@ -101,9 +101,9 @@ describe('repoctl release note classification', () => {
     expect(release).toContain('保留新增功能和性能边界。')
   }, 30_000)
 
-  it('applies compact notes through Release PR creation, publication, and repair', async () => {
+  it('applies summary notes through Release PR creation, publication, and repair', async () => {
     const fixture = await createClassificationFixture({
-      compact: true,
+      summaryMode: true,
       summary: 'fix: 修复发布正文重复。第二句属于完整说明。',
       sourceSubject: 'fix(release): 修复发布正文',
     })
@@ -121,6 +121,29 @@ describe('repoctl release note classification', () => {
       expect(body.match(/<details>/g)).toHaveLength(1)
       expect(body.match(/<\/details>/g)).toHaveLength(1)
     }
+  }, 30_000)
+
+  it('defaults generated release notes to summary and retains the explicit full format', async () => {
+    const summaryFixture = await createClassificationFixture({ summary: 'fix: 默认精简发布说明。第二句属于完整说明。' })
+    const summaryPullRequest = await summaryFixture.pullRequestBody()
+    const summaryRelease = await summaryFixture.releaseBody()
+
+    expect(summaryPullRequest).toContain('Complete notes')
+    expect(summaryPullRequest).toContain('<summary>Full details</summary>')
+    expect(summaryPullRequest).toContain('[CHANGELOG](packages/library/CHANGELOG.md)')
+    expect(summaryRelease).toContain('<summary>默认精简发布说明。</summary>')
+    expect(summaryRelease).toContain('fix: 默认精简发布说明。第二句属于完整说明。')
+
+    const fullFixture = await createClassificationFixture({ full: true, summary: 'fix: 保留完整逐包格式。' })
+    const fullPullRequest = await fullFixture.pullRequestBody()
+    const fullRelease = await fullFixture.releaseBody()
+
+    expect(fullPullRequest).toContain(`- **${classificationPackage}@1.1.0**: fix: 保留完整逐包格式。`)
+    expect(fullPullRequest).not.toContain('Complete notes')
+    expect(fullPullRequest).not.toContain('<details>')
+    expect(fullRelease).toContain(`- **[${classificationPackage}@1.1.0](`)
+    expect(fullRelease).toContain('fix: 保留完整逐包格式。')
+    expect(fullRelease).not.toContain('<details>')
   }, 30_000)
 
   it('keeps native dependency propagation in maintenance despite an explicit feature and source commit', async () => {
@@ -142,7 +165,7 @@ describe('repoctl release note classification', () => {
     const bodies = [await fixture.pullRequestBody(), await fixture.releaseBody()]
     for (const body of bodies) {
       expect(noteCategories(body)).toEqual(['fixes'])
-      expect(body).toContain(summary)
+      expect(body).toContain(summary.replace(/\*\*/g, '').replace(/\[[^\]]+\]\([^)]+\)\s*/g, ''))
     }
   }, 30_000)
 
