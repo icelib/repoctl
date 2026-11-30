@@ -27,7 +27,7 @@ describe('repoctl release note classification', () => {
     const fixture = await createClassificationFixture({ summary })
     for (const body of [await fixture.pullRequestBody(), await fixture.releaseBody()]) {
       expect(noteCategories(body)).toEqual(['fixes'])
-      expect(body).toContain('fix: 修复 react@1.2.3 下的调用边界。')
+      expect(body).toContain('修复 react@1.2.3 下的调用边界。')
     }
   })
 
@@ -123,6 +123,29 @@ describe('repoctl release note classification', () => {
     }
   }, 30_000)
 
+  it('defaults generated release notes to summary and retains the explicit full format', async () => {
+    const compactFixture = await createClassificationFixture({ summary: 'fix: 默认精简发布说明。第二句属于完整说明。' })
+    const compactPullRequest = await compactFixture.pullRequestBody()
+    const compactRelease = await compactFixture.releaseBody()
+
+    expect(compactPullRequest).toContain('Complete notes')
+    expect(compactPullRequest).toContain('<summary>Full details</summary>')
+    expect(compactPullRequest).toContain('[CHANGELOG](packages/library/CHANGELOG.md)')
+    expect(compactRelease).toContain('<summary>默认精简发布说明。</summary>')
+    expect(compactRelease).toContain('fix: 默认精简发布说明。第二句属于完整说明。')
+
+    const fullFixture = await createClassificationFixture({ full: true, summary: 'fix: 保留完整逐包格式。' })
+    const fullPullRequest = await fullFixture.pullRequestBody()
+    const fullRelease = await fullFixture.releaseBody()
+
+    expect(fullPullRequest).toContain(`- **${classificationPackage}@1.1.0**: fix: 保留完整逐包格式。`)
+    expect(fullPullRequest).not.toContain('Complete notes')
+    expect(fullPullRequest).not.toContain('<details>')
+    expect(fullRelease).toContain(`- **[${classificationPackage}@1.1.0](`)
+    expect(fullRelease).toContain('fix: 保留完整逐包格式。')
+    expect(fullRelease).not.toContain('<details>')
+  }, 30_000)
+
   it('keeps native dependency propagation in maintenance despite an explicit feature and source commit', async () => {
     const fixture = await createClassificationFixture({
       summary: 'feat: Native pnpm propagation: dependency.',
@@ -142,7 +165,7 @@ describe('repoctl release note classification', () => {
     const bodies = [await fixture.pullRequestBody(), await fixture.releaseBody()]
     for (const body of bodies) {
       expect(noteCategories(body)).toEqual(['fixes'])
-      expect(body).toContain(summary)
+      expect(body).toContain(summary.replace(/\*\*/g, '').replace(/\[[^\]]+\]\([^)]+\)\s*/g, ''))
     }
   }, 30_000)
 

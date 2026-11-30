@@ -6,6 +6,10 @@ import { categoryOrder, categoryTitles, uniqueContributors, zhCNCategoryTitles }
 const conventionalSummaryPrefix = /^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(?:\([^\r\n)]*\))?!?:\s*/iu
 const compactSummaryLimit = 120
 
+export function isCompactReleaseNotes(metadata: ReleaseBodyMetadata) {
+  return metadata.compact !== false
+}
+
 function isChinese(metadata: ReleaseBodyMetadata) {
   return (metadata.locale ?? resolveRepoctlLocale()) === 'zh-CN'
 }
@@ -73,6 +77,13 @@ function formatCompactGroupLine(group: ReleaseNoteGroup, metadata: ReleaseBodyMe
   return `- **${summary}**${suffix}`
 }
 
+function indentInlineDetails(value: string) {
+  return value
+    .split(/\r?\n/u)
+    .map(line => line && !/^(?: {2,}|\t)/u.test(line) ? `  ${line}` : line)
+    .join('\n')
+}
+
 export function formatCompactCategoryEntries(
   groups: ReleaseNoteGroup[],
   category: ReleaseCategory,
@@ -95,7 +106,7 @@ export function formatCompactCategoryEntries(
       }
       const details = [...new Set(group.entries.map(entry => entry.details ?? entry.summary))]
       if (detailsMode === 'inline') {
-        return [line, '', ...details]
+        return [line, '', ...details.map(indentInlineDetails)]
       }
       return [line, '', '<details>', `<summary>${localized(metadata, 'Full details', '完整说明')}</summary>`, '', ...details, '', '</details>']
     }),
@@ -196,17 +207,18 @@ function formatCompactPackages(packages: ReleaseNoteDocument['packages'], metada
 }
 
 export function renderReleasePullRequest(document: ReleaseNoteDocument, metadata: ReleaseBodyMetadata = {}) {
-  const groups = metadata.compact ? groupReleaseNoteEntries(document.entries) : []
+  const compact = isCompactReleaseNotes(metadata)
+  const groups = compact ? groupReleaseNoteEntries(document.entries) : []
   const packageWord = isChinese(metadata)
     ? `${document.packages.length} 个包更新`
     : `${document.packages.length} package${document.packages.length === 1 ? '' : 's'} updated`
   const changeWord = isChinese(metadata)
-    ? `${metadata.compact ? groups.length : document.entries.length} 项变更`
-    : `${metadata.compact ? groups.length : document.entries.length} change${(metadata.compact ? groups.length : document.entries.length) === 1 ? '' : 's'}`
+    ? `${compact ? groups.length : document.entries.length} 项变更`
+    : `${compact ? groups.length : document.entries.length} change${(compact ? groups.length : document.entries.length) === 1 ? '' : 's'}`
   const sections = [`# ${localized(metadata, 'Release Notes', '发布说明')}`, '', `> ${packageWord} · ${changeWord}`]
 
   for (const category of categoryOrder.filter(category => category !== 'maintenance')) {
-    const section = metadata.compact
+    const section = compact
       ? formatCompactCategoryEntries(groups, category, metadata, 2, true, true)
       : formatCategoryEntries(document.entries, category, metadata, 2, false)
     if (section.length) {
@@ -214,14 +226,14 @@ export function renderReleasePullRequest(document: ReleaseNoteDocument, metadata
     }
   }
 
-  const maintenance = metadata.compact
+  const maintenance = compact
     ? formatCompactCategoryEntries(groups, 'maintenance', metadata, 2, true, 'inline')
     : formatCategoryEntries(document.entries, 'maintenance', metadata, 2, false)
   if (maintenance.length) {
     sections.push('', '', '<details>', `<summary>${localized(metadata, '🧰 Maintenance', '🧰 维护')}</summary>`, '', ...maintenance.slice(2), '', '</details>')
   }
 
-  sections.push('', '', ...(metadata.compact ? formatCompactPackages(document.packages, metadata) : formatPackages(document.packages, false, metadata)))
+  sections.push('', '', ...(compact ? formatCompactPackages(document.packages, metadata) : formatPackages(document.packages, false, metadata)))
   sections.push('', '', ...formatContributors(document.contributors, metadata))
   return sections.join('\n').replace(/\n{3,}/g, '\n\n').trim()
 }
@@ -232,9 +244,10 @@ export function renderGitHubRelease(document: ReleaseNoteDocument, metadata: Rel
   }
 
   const sections: string[] = []
-  const groups = metadata.compact ? groupReleaseNoteEntries(document.entries) : []
+  const compact = isCompactReleaseNotes(metadata)
+  const groups = compact ? groupReleaseNoteEntries(document.entries) : []
   for (const category of categoryOrder) {
-    const section = metadata.compact
+    const section = compact
       ? (() => {
           const matching = groups.filter(group => group.category === category)
           if (!matching.length) {

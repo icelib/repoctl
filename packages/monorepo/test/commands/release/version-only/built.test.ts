@@ -16,7 +16,7 @@ it.each(['en', 'zh-CN'] as const)('保留 %s 发布 PR 中真实 fixed 升版的
   const { body } = h.github.ensurePullRequest.mock.calls[0]![0]
   expect(body).toContain(locale === 'zh-CN' ? '9 个包更新' : '9 packages updated')
   expect(body).toContain('| `a` | [`1.0.0`]')
-  expect(body).toContain('**a@1.1.0**: 新增可选 Rust 内核。')
+  expect(body).toContain('**新增可选 Rust 内核。**')
   const document = h.github.enrichReleaseNote.mock.calls[0]![0]
   expect(document.packages.map(pkg => pkg.name).sort()).toEqual(h.applied.map(pkg => pkg.name).sort())
   const compilerEntry = document.entries.find(entry => entry.packageName === 'a')!
@@ -27,7 +27,7 @@ it.each(['en', 'zh-CN'] as const)('保留 %s 发布 PR 中真实 fixed 升版的
     expect(manifest.version).toBe('1.1.0')
     const changelog = await readFile(path.join(h.cwd, 'packages-native', suffix, 'CHANGELOG.md'), 'utf8')
     expect(changelog.trim()).toBe(`# ${name}\n\n## 1.1.0`)
-    expect(body).toContain(`| \`${name}\` | [\`1.0.0\`](https://www.npmjs.com/package/${name}/v/1.0.0) | \`1.1.0\` |`)
+    expect(body).toContain(`| \`${name}\` | [\`1.0.0\`](https://www.npmjs.com/package/${name}/v/1.0.0) | \`1.1.0\` | [CHANGELOG](packages-native/${suffix}/CHANGELOG.md) |`)
     const entries = document.entries.filter(entry => entry.packageName === name)
     expect(entries).toHaveLength(1)
     expect(entries[0]).toMatchObject({

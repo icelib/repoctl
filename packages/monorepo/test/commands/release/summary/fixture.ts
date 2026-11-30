@@ -20,6 +20,7 @@ interface ClassificationOptions {
   emptyNotes?: boolean
   realVersion?: boolean
   compact?: boolean
+  full?: boolean
 }
 
 interface Manifest {
@@ -50,13 +51,19 @@ export function noteCategories(body: string): NoteCategory[] {
   }
   let category: NoteCategory | undefined
   for (const line of body.split('\n')) {
-    if (/^#{2,3} |^<summary>/.test(line)) {
+    if (/^#{2,3} /.test(line)) {
       category = Object.entries(titles).find(([title]) => line.includes(title))?.[1]
     }
-    if (line.startsWith('- **') && line.includes(`${classificationPackage}@`)) {
-      if (!category) {
-        throw new Error('Release entry has no category heading')
+    if (line.startsWith('<summary>')) {
+      const summaryCategory = Object.entries(titles).find(([title]) => line.includes(title))?.[1]
+      if (summaryCategory) {
+        category = summaryCategory
       }
+      else if (!line.includes('Full details') && !line.includes('完整说明') && category) {
+        categories.push(category)
+      }
+    }
+    if (line.startsWith('- **') && category) {
       categories.push(category)
     }
   }
@@ -175,7 +182,10 @@ export async function createClassificationFixture(options: ClassificationOptions
   const releaseOptions = {
     cwd,
     branch: 'main',
-    config: { qualityScripts: [], ...(options.compact ? { notes: { mode: 'compact' as const } } : {}) },
+    config: {
+      qualityScripts: [],
+      ...(options.full ? { notes: { mode: 'full' as const } } : options.compact ? { notes: { mode: 'compact' as const } } : {}),
+    },
     env: { REPOCTL_LANG: 'en' },
     spawn,
     github,

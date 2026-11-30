@@ -121,10 +121,14 @@ export async function createPreparationFixture() {
       config: { qualityScripts: [], hooks: { afterVersion: ['after-version'] } },
       spawn,
     }),
-    runPullRequest: () => createReleasePullRequest({
+    runPullRequest: (fullNotes = false) => createReleasePullRequest({
       cwd,
       branch: 'main',
-      config: { qualityScripts: [], hooks: { afterVersion: ['after-version'] } },
+      config: {
+        qualityScripts: [],
+        hooks: { afterVersion: ['after-version'] },
+        ...(fullNotes ? { notes: { mode: 'full' as const } } : {}),
+      },
       spawn,
       github,
     }),

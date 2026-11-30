@@ -22,7 +22,7 @@ describe('release author prose', () => {
     'Fix parser by bob.',
     'Fix parser by ice breaker.',
   ])('preserves ordinary prose: %s', (summary) => {
-    const body = buildGitHubReleaseBodyFromChangelog('@acme/demo', '1.0.0', changelogFor(summary))
+    const body = buildGitHubReleaseBodyFromChangelog('@acme/demo', '1.0.0', changelogFor(summary), { compact: false })
 
     expect(body).toContain(`**: ${summary}`)
     expect(body).not.toContain('Contributors')
@@ -34,7 +34,7 @@ describe('release author prose', () => {
       'Keep stylelint disabled by default. by @sonofmagic',
       'Expose a loader used by the bridge. by @daguanren21',
       'Update dependencies. by @github-actions[bot]',
-    ))
+    ), { compact: false })
 
     expect(body).toContain('**: Keep stylelint disabled by default.')
     expect(body).toContain('**: Expose a loader used by the bridge.')
@@ -63,6 +63,7 @@ describe('release author prose', () => {
     await repairReleaseNotes({
       cwd,
       tag: '@acme/demo@1.0.0',
+      config: { notes: { mode: 'full' } },
       spawn: vi.fn(() => ({ status: 0, stdout: changelog })) as never,
       github: {
         listReleases: vi.fn().mockResolvedValue([{ id: 1, tag_name: '@acme/demo@1.0.0' }]),

@@ -54,21 +54,21 @@ If an older release PR omits these packages, upgrade the tool and lockfile on yo
 pnpm add -Dw repoctl@^5.8.0
 ```
 
-## Compact release notes
+## Summary release notes
 
-For workspaces with repeated cross-package changes, enable compact release notes in `repoctl.config.ts`:
+Summary release notes are the default for release PRs and GitHub Releases. They group repeated cross-package changes, show a short summary, and collapse full details. To keep the previous full per-package format, set `mode: 'full'` in `repoctl.config.ts`:
 
 ```ts
 export default {
   commands: {
     release: {
-      notes: { mode: 'compact' },
+      notes: { mode: 'full' },
     },
   },
 }
 ```
 
-Release PRs group matching summaries that share at least one source reference, show a short summary and collapse full details. The package/version table retains a changelog link for every package. GitHub Releases use the same compact summaries with the full entry collapsed. Omit `notes.mode` to keep the existing full output.
+The package/version table retains a changelog link for every package. GitHub Releases use the same summary format with the full entry collapsed. Omitting `notes.mode` keeps summary output enabled. `mode: 'compact'` remains accepted as a legacy alias.
 
 ## Sync published packages to npmmirror
 

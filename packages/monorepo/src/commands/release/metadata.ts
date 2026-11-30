@@ -71,7 +71,7 @@ export async function publishMetadata(packages: PublishedPackage[], options: Rel
   }
   const metadata = {
     locale: resolveReleaseLocale(options),
-    ...(options.config?.notes?.mode === 'compact' ? { compact: true } : {}),
+    compact: options.config?.notes?.mode !== 'full',
     ...(releaseContributors.length ? { contributors: releaseContributors } : {}),
     ...(releaseEnv['GITHUB_REPOSITORY'] ? { repository: releaseEnv['GITHUB_REPOSITORY'] } : {}),
     ...(releaseEnv['GITHUB_SERVER_URL'] ? { serverUrl: releaseEnv['GITHUB_SERVER_URL'] } : {}),

@@ -1,6 +1,7 @@
 import type { ReleaseNoteDocument, ReleaseNoteEntry } from '@/commands/release'
 import { describe, expect, it } from 'vitest'
 import { renderGitHubRelease, renderReleasePullRequest } from '@/commands/release'
+import { buildEntries } from '@/commands/release/notes/entries'
 
 function entry(overrides: Partial<ReleaseNoteEntry> = {}): ReleaseNoteEntry {
   return {
@@ -21,7 +22,7 @@ function document(entries: ReleaseNoteEntry[], packages: ReleaseNoteDocument['pa
   return { entries, packages, contributors: [], compareUrls: [] }
 }
 
-describe('compact release notes', () => {
+describe('summary release notes', () => {
   it('groups repeated cross-package summaries and keeps every package version and changelog link', () => {
     const packages = Array.from({ length: 320 }, (_, index) => ({
       name: `@weapp-vite/package-${index}`,
@@ -143,17 +144,26 @@ describe('compact release notes', () => {
     expect(release.match(/<\/details>/g)).toHaveLength(1)
   })
 
-  it('preserves the existing full rendering when compact mode is omitted', () => {
-    const body = renderReleasePullRequest(document([
+  it('uses summary rendering by default and preserves full rendering as an explicit fallback', () => {
+    const defaultBody = renderReleasePullRequest(document([
       entry({ packageName: 'weapp-vite', summary: 'fix: keep the complete entry visible.' }),
     ]), { locale: 'en' })
+    const compactBody = renderReleasePullRequest(document([
+      entry({ packageName: 'weapp-vite', summary: 'fix: keep the complete entry visible.' }),
+    ]), { compact: true, locale: 'en' })
+    const fullBody = renderReleasePullRequest(document([
+      entry({ packageName: 'weapp-vite', summary: 'fix: keep the complete entry visible.' }),
+    ]), { compact: false, locale: 'en' })
 
-    expect(body).toContain('- **weapp-vite@1.2.3**: fix: keep the complete entry visible.')
-    expect(body).not.toContain('Complete notes')
-    expect(body).not.toContain('<details>')
+    expect(defaultBody).toBe(compactBody)
+    expect(defaultBody).toContain('- **keep the complete entry visible.**')
+    expect(defaultBody).not.toContain('weapp-vite@1.2.3')
+    expect(fullBody).toContain('- **weapp-vite@1.2.3**: fix: keep the complete entry visible.')
+    expect(fullBody).not.toContain('Complete notes')
+    expect(fullBody).not.toContain('<details>')
   })
 
-  it('keeps compact maintenance notes inside one collapsed section', () => {
+  it('keeps summary maintenance notes inside one collapsed section', () => {
     const body = renderReleasePullRequest(document([
       entry({ category: 'maintenance', summary: 'chore: 更新依赖锁文件。', details: 'chore: 更新依赖锁文件。\n\n保留依赖升级明细。' }),
     ]), { compact: true, locale: 'zh-CN' })
@@ -162,5 +172,41 @@ describe('compact release notes', () => {
     expect(body.match(/<details>/g)).toHaveLength(1)
     expect(body.match(/<\/details>/g)).toHaveLength(1)
     expect(body).not.toContain('<summary>完整说明</summary>')
+  })
+
+  it('indents multiline maintenance details so nested dependency lists stay attached', () => {
+    const body = renderReleasePullRequest(document([
+      entry({
+        category: 'maintenance',
+        summary: 'chore: 自动补充依赖升级发布记录。',
+        details: 'chore: 自动补充依赖升级发布记录。\n涉及包：\n- @mpcore/vitest：devDependencies.@vitest/browser\n- @weapp-vite/ast-native：devDependencies.vitest',
+      }),
+    ]), { locale: 'zh-CN' })
+
+    expect(body).toContain('  涉及包：\n  - @mpcore/vitest：devDependencies.@vitest/browser\n  - @weapp-vite/ast-native：devDependencies.vitest')
+    expect(body).not.toMatch(/^- @mpcore\/vitest：/mu)
+    expect(body).not.toMatch(/^- @weapp-vite\/ast-native：/mu)
+  })
+
+  it('preserves nested dependency indentation from changelog entries', () => {
+    const entries = buildEntries({
+      name: '@release-fixture/dependencies',
+      version: '1.2.3',
+      content: [
+        '### Patch Changes',
+        '',
+        '- chore(deps): 自动补充依赖升级发布记录。',
+        '  涉及包：',
+        '  - @mpcore/vitest：devDependencies.@vitest/browser',
+        '  - @weapp-vite/ast-native：devDependencies.vitest',
+      ].join('\n'),
+    }, [])
+    const body = renderReleasePullRequest(document(entries), { locale: 'zh-CN' })
+
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.details).toContain('\n  - @mpcore/vitest：devDependencies.@vitest/browser')
+    expect(body).toContain('  涉及包：\n  - @mpcore/vitest：devDependencies.@vitest/browser\n  - @weapp-vite/ast-native：devDependencies.vitest')
+    expect(body).not.toMatch(/^- @mpcore\/vitest：/mu)
+    expect(body).not.toMatch(/^- @weapp-vite\/ast-native：/mu)
   })
 })
