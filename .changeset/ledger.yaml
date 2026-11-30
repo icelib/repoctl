@@ -824,6 +824,10 @@
   dir: packages/monorepo
   intents:
     - fluffy-clocks-shake
+"@icebreakers/monorepo@6.6.11":
+  dir: packages/monorepo
+  intents:
+    - tidy-fireants-speak
 "@icebreakers/monorepo@6.6.2":
   dir: packages/monorepo
   intents:
@@ -1354,6 +1358,10 @@ repoctl@6.6.0:
     - breezy-dragons-repair
     - consumer-editable-workspace
     - tidy-pumas-sell
+repoctl@6.6.11:
+  dir: packages/repoctl
+  intents:
+    - tidy-fireants-speak
 repoctl@6.6.2:
   dir: packages/repoctl
   intents:
