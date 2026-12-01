@@ -123,6 +123,16 @@ describe('summary release notes', () => {
     expect(body).toContain('独立修复。')
   })
 
+  it('separates consecutive detail blocks so GitHub parses the following summary as Markdown', () => {
+    const body = renderReleasePullRequest(document([
+      entry({ packageName: 'first', summary: 'fix: 第一条修复。' }),
+      entry({ packageName: 'second', summary: 'fix: 第二条修复。' }),
+    ]), { summary: true, locale: 'zh-CN' })
+
+    expect(body).toContain('</details>\n\n- **第二条修复。**')
+    expect(body).not.toContain('</details>\n- **第二条修复。**')
+  })
+
   it('shows the first Chinese sentence and folds the exact full GitHub Release text with links and emoji', () => {
     const details = 'fix: 修复中文调用边界。\n\n第二段保留 **完整格式**、[参考链接](https://example.test/docs) 和 🚀。'
     const release = renderGitHubRelease(document([
