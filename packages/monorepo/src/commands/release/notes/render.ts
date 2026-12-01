@@ -108,7 +108,7 @@ export function formatSummaryCategoryEntries(
       if (detailsMode === 'inline') {
         return [line, '', ...details.map(indentInlineDetails)]
       }
-      return [line, '', '<details>', `<summary>${localized(metadata, 'Full details', '完整说明')}</summary>`, '', ...details, '', '</details>']
+      return [line, '', '<details>', `<summary>${localized(metadata, 'Full details', '完整说明')}</summary>`, '', ...details, '', '</details>', '']
     }),
   ]
 }
