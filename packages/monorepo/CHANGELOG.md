@@ -1,5 +1,11 @@
 # @icebreakers/monorepo
 
+## 6.6.12
+
+### Patch Changes
+
+- 修复 summary 发布说明中后续条目的 Markdown 渲染
+
 ## 6.6.11
 
 ### Patch Changes
