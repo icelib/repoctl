@@ -828,6 +828,10 @@
   dir: packages/monorepo
   intents:
     - tidy-fireants-speak
+"@icebreakers/monorepo@6.6.12":
+  dir: packages/monorepo
+  intents:
+    - weak-boxes-agree
 "@icebreakers/monorepo@6.6.2":
   dir: packages/monorepo
   intents:
