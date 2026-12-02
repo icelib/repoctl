@@ -5,7 +5,7 @@ import { ReleaseCommandError } from '../errors'
 import { readPublishSummary } from '../shared'
 import { runPublishAttempt } from './command'
 import { publishCommandError } from './diagnostics'
-import { acceptedFromOutput, isPublishConflict, isTransientPublishFailure } from './evidence'
+import { acceptedFromOutput, isPublishConflict, isStagedPublishConflict, isTransientPublishFailure } from './evidence'
 import { confirmVisibility, refreshRegistry, sleep } from './registry'
 import { packageKey, PublishState } from './state'
 
@@ -53,6 +53,9 @@ export async function publishWithRetry(args: string[], options: ReleaseOptions &
       recovering = true
       const transient = isTransientPublishFailure(result.output)
       const conflict = isPublishConflict(result.output)
+      if (isStagedPublishConflict(result.output)) {
+        throw publishCommandError('npm publish encountered a staged version conflict; reject the staged package with `npm stage list` and `npm stage reject <stage-id>`, then resume the release with source recovery', result, options)
+      }
       if (!transient && !conflict) {
         throw publishCommandError(`command failed: pnpm ${args.join(' ')}`, result, options)
       }

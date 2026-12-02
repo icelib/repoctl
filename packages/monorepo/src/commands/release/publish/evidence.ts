@@ -23,3 +23,7 @@ export function isTransientPublishFailure(output: string) {
 export function isPublishConflict(output: string) {
   return /cannot publish over|EPUBLISHCONFLICT|previously published|already exists|status\s*(?::\s*)?409\b/i.test(output)
 }
+
+export function isStagedPublishConflict(output: string) {
+  return /cannot publish over previously staged version/i.test(output)
+}
