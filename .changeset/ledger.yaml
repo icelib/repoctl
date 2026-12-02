@@ -832,6 +832,10 @@
   dir: packages/monorepo
   intents:
     - weak-boxes-agree
+"@icebreakers/monorepo@6.6.13":
+  dir: packages/monorepo
+  intents:
+    - staged-publish-failure
 "@icebreakers/monorepo@6.6.2":
   dir: packages/monorepo
   intents:
@@ -1366,6 +1370,10 @@ repoctl@6.6.11:
   dir: packages/repoctl
   intents:
     - tidy-fireants-speak
+repoctl@6.6.13:
+  dir: packages/repoctl
+  intents:
+    - staged-publish-failure
 repoctl@6.6.2:
   dir: packages/repoctl
   intents:
