@@ -50,14 +50,19 @@ describe('built public publishStable progress', () => {
     expect(h.uploads()[1]?.args.slice(-2)).toEqual(['--filter', b.name])
   })
 
-  it('reconciles staged conflicts after waiting without uploading again', async () => {
+  it('fails immediately on staged conflicts and preserves upload evidence', async () => {
     const h = await publishHarness([
-      { status: 1, stderr: 'Failed to publish package repoctl@1.0.0 (status 409 Conflict)\nCannot publish over previously staged version "1.0.0".' },
-    ], (_spec, { elapsed }) => elapsed >= 20_000 ? '1.0.0' : '')
+      { status: 1, summary: [a], stderr: `Failed to publish package ${b.name}@${b.version} (status 409 Conflict)\nCannot publish over previously staged version "${b.version}".` },
+    ], () => '')
 
-    await expect(publishStable(h.options)).resolves.toEqual([a, b])
+    const publishing = publishStable(h.options)
+    await expect(publishing).rejects.toThrow(/staged version conflict.*npm stage reject <stage-id>/)
+    await expect(publishing).rejects.toThrow(`${b.name}@${b.version}`)
     expect(h.uploads()).toHaveLength(1)
-    expect(h.sleep).toHaveBeenCalledExactlyOnceWith(20_000)
+    expect(h.sleep).not.toHaveBeenCalled()
+    expect(h.calls.filter(call => call.command === 'npm')).toHaveLength(0)
+    expect(await h.report()).toMatchObject({ status: 'failed', acceptedPackages: [a], confirmedPackages: [] })
+    expect(await h.summary()).toEqual({ publishedPackages: [a] })
   })
 
   it('waits read-only for accepted versions after an otherwise successful upload', async () => {
