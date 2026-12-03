@@ -7,6 +7,20 @@ import YAML from 'yaml'
 
 export const repoRoot = path.resolve(import.meta.dirname, '../..')
 export const registry = process.env.REPOCTL_SMOKE_REGISTRY ?? process.env.NIMBUS_SMOKE_REGISTRY ?? 'https://registry.npmjs.org'
+const PNPM_NETWORK_ENV = {
+  npm_config_fetch_retries: '5',
+  npm_config_fetch_retry_factor: '2',
+  npm_config_fetch_retry_mintimeout: '1000',
+  npm_config_fetch_retry_maxtimeout: '60000',
+  npm_config_fetch_timeout: '120000',
+}
+
+export function pnpmInstallOptions() {
+  return {
+    args: ['install', '--ignore-scripts', '--prefer-offline', '--registry', registry],
+    env: PNPM_NETWORK_ENV,
+  }
+}
 
 export function run(command, args, cwd, env = {}) {
   try {
@@ -82,7 +96,8 @@ export function createWorkspace(tempRoot, templateKeys = ['nimbus', 'vitepress']
     overrides: { ...sourceWorkspace.overrides, ...overrides },
   }))
   run('corepack', ['enable'], bootstrap)
-  run('pnpm', ['install', '--ignore-scripts', '--registry', registry], bootstrap)
+  const installOptions = pnpmInstallOptions()
+  run('pnpm', installOptions.args, bootstrap, installOptions.env)
 
   const workspace = path.join(tempRoot, 'workspace')
   const cli = path.join(bootstrap, 'node_modules/create-repoctl/bin/create-repoctl.js')
@@ -95,6 +110,6 @@ export function createWorkspace(tempRoot, templateKeys = ['nimbus', 'vitepress']
   writeFileSync(workspaceFile, YAML.stringify(manifest))
   console.log('Installing the generated workspace without source-tree links…')
   run('corepack', ['enable'], workspace)
-  run('pnpm', ['install', '--ignore-scripts', '--registry', registry], workspace)
+  run('pnpm', installOptions.args, workspace, installOptions.env)
   return workspace
 }

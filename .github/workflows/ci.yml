@@ -32,6 +32,11 @@ jobs:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
       NEXT_TELEMETRY_DISABLED: '1'
+      npm_config_fetch_retries: '5'
+      npm_config_fetch_retry_factor: '2'
+      npm_config_fetch_retry_mintimeout: '1000'
+      npm_config_fetch_retry_maxtimeout: '60000'
+      npm_config_fetch_timeout: '120000'
 
     steps:
       - name: Check out code

@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import YAML from 'yaml'
 import { checkNimbusUpgradeWorkflow } from '../nimbus/workflow.mjs'
 import { assertPinnedActions, assertReusableValidation, getSteps, githubExpression, readWorkflow } from './shared.mjs'
 
@@ -8,6 +11,20 @@ export function checkCiWorkflow(rootDir) {
   const commands = steps.flatMap(step => (step.run ? [step.run] : []))
   checkNimbusUpgradeWorkflow(steps)
   assert.equal(workflow.jobs.build['continue-on-error'], undefined)
+  const packageNetworkConfig = {
+    npm_config_fetch_retries: '5',
+    npm_config_fetch_retry_factor: '2',
+    npm_config_fetch_retry_mintimeout: '1000',
+    npm_config_fetch_retry_maxtimeout: '60000',
+    npm_config_fetch_timeout: '120000',
+  }
+  const sourceNetworkConfig = Object.fromEntries(Object.keys(packageNetworkConfig).map(name => [name, workflow.jobs.build.env[name]]))
+  assert.deepEqual(sourceNetworkConfig, packageNetworkConfig, 'CI must configure retries for transient package registry failures')
+
+  const consumerWorkflowPath = path.join(rootDir, 'packages/monorepo/assets/.github/workflows/ci.yml')
+  const consumerWorkflow = YAML.parse(fs.readFileSync(consumerWorkflowPath, 'utf8'))
+  const consumerNetworkConfig = Object.fromEntries(Object.keys(packageNetworkConfig).map(name => [name, consumerWorkflow.jobs.build.env[name]]))
+  assert.deepEqual(consumerNetworkConfig, packageNetworkConfig, 'Generated CI must keep the same package registry retry policy')
 
   assertReusableValidation(workflow)
   assert.deepEqual(workflow.jobs.build.strategy.matrix, {
