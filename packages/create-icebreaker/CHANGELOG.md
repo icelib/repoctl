@@ -1,5 +1,12 @@
 # create-icebreaker
 
+## 2.1.25
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.25
+
 ## 2.1.24
 
 ### Patch Changes
