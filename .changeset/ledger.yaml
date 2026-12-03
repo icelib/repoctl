@@ -461,6 +461,10 @@
   dir: packages/monorepo-templates
   intents:
     - fluffy-clocks-shake
+"@icebreakers/monorepo-templates@3.2.12":
+  dir: packages/monorepo-templates
+  intents:
+    - fast-buses-sin
 "@icebreakers/monorepo-templates@3.2.2":
   dir: packages/monorepo-templates
   intents:
@@ -836,6 +840,10 @@
   dir: packages/monorepo
   intents:
     - staged-publish-failure
+"@icebreakers/monorepo@6.6.14":
+  dir: packages/monorepo
+  intents:
+    - fast-buses-sin
 "@icebreakers/monorepo@6.6.2":
   dir: packages/monorepo
   intents:

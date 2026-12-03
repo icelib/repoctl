@@ -1,5 +1,14 @@
 # @icebreakers/monorepo
 
+## 6.6.14
+
+### Patch Changes
+
+- 提高生成的 GitHub Actions 工作流在 npm registry 短暂故障时的安装重试能力
+
+- Updated dependencies:
+  - @icebreakers/monorepo-templates@3.2.12
+
 ## 6.6.13
 
 ### Patch Changes
