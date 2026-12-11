@@ -125,11 +125,13 @@ describe('built public publishStable progress', () => {
       { status: 1, summary: [a], stderr: 'HTTP 503' },
       { status: 1, summary: [], stderr: 'ETIMEDOUT' },
       { status: 1, stderr: 'ECONNRESET' },
+      { status: 1, stderr: 'HTTP 503' },
+      { status: 1, stderr: 'Rekor returned HTTP 500' },
     ], () => '')
-    await expect(publishStable(h.options)).rejects.toThrow('failed after 3 publish attempts')
-    expect(h.uploads()).toHaveLength(3)
+    await expect(publishStable(h.options)).rejects.toThrow('failed after 5 publish attempts')
+    expect(h.uploads()).toHaveLength(5)
     expect(h.uploads().slice(1).every(call => call.args.slice(-2).join(' ') === `--filter ${b.name}`)).toBe(true)
-    expect(h.sleep.mock.calls.map(([ms]) => ms)).toEqual([20_000, 40_000])
+    expect(h.sleep.mock.calls.map(([ms]) => ms)).toEqual([20_000, 40_000, 80_000, 160_000])
     expect(await h.summary()).toEqual({ publishedPackages: [a] })
   })
 

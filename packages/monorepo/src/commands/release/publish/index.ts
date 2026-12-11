@@ -9,8 +9,8 @@ import { acceptedFromOutput, isPublishConflict, isStagedPublishConflict, isTrans
 import { confirmVisibility, refreshRegistry, sleep } from './registry'
 import { packageKey, PublishState } from './state'
 
-const publishAttempts = 3
-const retryDelays = [20_000, 40_000]
+const retryDelays = [20_000, 40_000, 80_000, 160_000]
+const publishAttempts = retryDelays.length + 1
 
 export async function getPublishCandidates(cwd: string): Promise<PublishedPackage[]> {
   // Versioning and hooks may have updated manifests since the quality checks scanned them.
