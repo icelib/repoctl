@@ -36,8 +36,8 @@ it('preserves the last transient failure after bounded retries without printing 
     : { status: 1, stdout: '', stderr: 'E404 Not Found' })
   await expect(publishWithRetry(['publish', 'package.tgz'], { cwd, spawn: spawn as never, quiet: true, sleep: async () => {} }, [{ name: 'repoctl', version: '1.0.0' }]))
     .rejects
-    .toThrow('HTTP 503 upload attempt 3')
-  expect(uploads).toBe(3)
+    .toThrow('HTTP 503 upload attempt 5')
+  expect(uploads).toBe(5)
   expect(stdout).not.toHaveBeenCalled()
   expect(stderr).not.toHaveBeenCalled()
 })

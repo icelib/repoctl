@@ -14,31 +14,47 @@ afterEach(async () => {
 const publishArgs = ['publish', '-r', '--report-summary', '--provenance', '--no-git-checks']
 
 describe('publish retry', () => {
-  it('retries transient provenance failures with package filters', async () => {
+  it('retries Rekor provenance failures with bounded backoff and package filters', async () => {
     const cwd = await createTempWorkspace('main')
-    const retry = vi.fn(async () => {})
+    const retry = vi.fn(async (_milliseconds: number) => {})
+    const recursiveArgs = `pnpm ${publishArgs.join(' ')}`
+    const filteredArgs = `pnpm ${[...publishArgs, '--filter', 'repoctl'].join(' ')}`
+    const registryQuery = 'npm view repoctl@1.0.0 version'
+    const rekorFailure = 'ERR_PNPM_PROVENANCE_SIGN: Rekor returned HTTP 500: failed to create DSSE entry\n'
     const { calls, spawn } = createSpawnMock({
       statusSequences: {
-        'pnpm publish -r --report-summary --provenance --no-git-checks': [1],
-        'npm view repoctl@1.0.0 version': [1, 1, 0],
+        [recursiveArgs]: [1],
+        [filteredArgs]: [1, 1, 1, 0],
+        [registryQuery]: [1, 1, 1, 1, 1, 1, 1, 1],
       },
-      stderrSequences: { 'npm view repoctl@1.0.0 version': ['E404 Not Found', 'E404 Not Found', ''] },
+      stderr: { [registryQuery]: 'E404 Not Found' },
       stdoutSequences: {
-        'pnpm publish -r --report-summary --provenance --no-git-checks': ['CA_CREATE_SIGNING_CERTIFICATE_ERROR'],
-        'npm view repoctl@1.0.0 version': ['', '', '1.0.0'],
+        [recursiveArgs]: [rekorFailure],
+        [filteredArgs]: [rekorFailure, rekorFailure, rekorFailure, '✅ Published package repoctl@1.0.0'],
       },
     })
 
-    await publishWithRetry(publishArgs, { cwd, sleep: retry, spawn: spawn as never }, [{ name: 'repoctl', version: '1.0.0' }])
+    await publishWithRetry(
+      publishArgs,
+      { cwd, sleep: retry, spawn: spawn as never, deferConfirmation: true },
+      [{ name: 'repoctl', version: '1.0.0' }],
+    )
 
-    expect(calls).toEqual([
-      { command: 'pnpm', args: publishArgs },
-      { command: 'npm', args: ['view', 'repoctl@1.0.0', 'version'] },
-      { command: 'npm', args: ['view', 'repoctl@1.0.0', 'version'] },
-      { command: 'pnpm', args: [...publishArgs, '--filter', 'repoctl'] },
-      { command: 'npm', args: ['view', 'repoctl@1.0.0', 'version'] },
+    const uploadCalls = calls.filter(call => call.command === 'pnpm' && call.args[0] === 'publish')
+    expect(uploadCalls).toHaveLength(5)
+    expect(uploadCalls.map(call => call.args)).toEqual([
+      publishArgs,
+      [...publishArgs, '--filter', 'repoctl'],
+      [...publishArgs, '--filter', 'repoctl'],
+      [...publishArgs, '--filter', 'repoctl'],
+      [...publishArgs, '--filter', 'repoctl'],
     ])
-    expect(retry).toHaveBeenCalledWith(20_000)
+    expect(calls.filter(call => call.command === 'npm')).toHaveLength(8)
+    for (const upload of uploadCalls.slice(1)) {
+      const uploadIndex = calls.indexOf(upload)
+      expect(calls.slice(uploadIndex - 2, uploadIndex).map(call => call.command)).toEqual(['npm', 'npm'])
+    }
+    expect(retry.mock.calls.map(([delay]) => delay)).toEqual([20_000, 40_000, 80_000, 160_000])
   })
 
   it('treats a package already present in the registry as successful', async () => {
@@ -86,26 +102,27 @@ describe('publish retry', () => {
 
   it('fails after exhausting transient publish attempts', async () => {
     const cwd = await createTempWorkspace('main')
-    const retry = vi.fn(async () => {})
-    const filteredArgs = [...publishArgs, '--filter', 'repoctl']
+    const retry = vi.fn(async (_milliseconds: number) => {})
+    const recursiveArgs = `pnpm ${publishArgs.join(' ')}`
+    const filteredCommand = `pnpm ${[...publishArgs, '--filter', 'repoctl'].join(' ')}`
     const { calls, spawn } = createSpawnMock({
       statuses: { 'npm view repoctl@1.0.0 version': 1 },
       stderr: { 'npm view repoctl@1.0.0 version': 'E404 Not Found' },
       statusSequences: {
-        [`pnpm ${publishArgs.join(' ')}`]: [1],
-        [`pnpm ${filteredArgs.join(' ')}`]: [1, 1],
+        [recursiveArgs]: [1],
+        [filteredCommand]: [1, 1, 1, 1],
       },
       stdoutSequences: {
-        [`pnpm ${publishArgs.join(' ')}`]: ['CA_CREATE_SIGNING_CERTIFICATE_ERROR'],
-        [`pnpm ${filteredArgs.join(' ')}`]: ['CA_CREATE_SIGNING_CERTIFICATE_ERROR', 'CA_CREATE_SIGNING_CERTIFICATE_ERROR'],
+        [recursiveArgs]: ['Rekor returned HTTP 500'],
+        [filteredCommand]: ['Rekor returned HTTP 500', 'Rekor returned HTTP 500', 'Rekor returned HTTP 500', 'Rekor returned HTTP 500'],
       },
     })
 
     await expect(
       publishWithRetry(publishArgs, { cwd, sleep: retry, spawn: spawn as never }, [{ name: 'repoctl', version: '1.0.0' }]),
-    ).rejects.toThrow('command failed after 3 publish attempts')
-    expect(calls.filter(call => call.command === 'pnpm')).toHaveLength(3)
-    expect(retry).toHaveBeenCalledTimes(2)
+    ).rejects.toThrow('command failed after 5 publish attempts')
+    expect(calls.filter(call => call.command === 'pnpm')).toHaveLength(5)
+    expect(retry.mock.calls.map(([delay]) => delay)).toEqual([20_000, 40_000, 80_000, 160_000])
   })
 })
 
