@@ -8,7 +8,7 @@
 
 - 在 workspace 根目录执行命令。
 - 提交或暂存与本次接入无关的本地改动。
-- 确认 Node.js 22.13 或更新版本以及 pnpm 可用。
+- 确认 Node.js 满足 `^22.23.4 || ^24.22.1 || >=26.12.1`（推荐 24.22.1 LTS），并且 pnpm 可用。
 
 ## 最小命令
 
@@ -73,7 +73,7 @@ pnpm exec repo doctor --json --out reports/doctor-before.json
 | `tool-package`               | 没安装 `repoctl`                                 |
 | `root-scripts`               | 缺少 `repo:init/repo:new/repo:check/repo:doctor` |
 | `config-file`                | 残留已废弃的 `monorepo.config.ts`                |
-| `commit-hooks`               | Husky 和 lint-staged 只接了一半                  |
+| `commit-hooks`               | Lefthook 只接了一半                              |
 | `workspace-package-coverage` | package.json 没被 workspace patterns 覆盖        |
 
 ## 第三步：保守同步标准资产
@@ -159,3 +159,5 @@ pnpm exec repo init --yes
 - [把校验加入 CI](/zh/tasks/ci)
 - [排障](/zh/tasks/troubleshooting)
 - [配置文件](/zh/reference/config)
+
+复杂仓库可继续阅读 [复用发布与 hooks 自动化](./adoption)：以声明式策略替代自动 changeset、正式 Release PR 校验和 hooks 安装器的通用脚本。

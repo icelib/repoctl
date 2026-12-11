@@ -8,7 +8,7 @@ Use this task when a workspace already has scripts, hooks, or configuration that
 
 - Run commands from the workspace root.
 - Commit or stash unrelated local changes.
-- Confirm that Node.js 22.13 or newer and pnpm are available.
+- Confirm that Node.js matches `^22.23.4 || ^24.22.1 || >=26.12.1` (24.22.1 LTS recommended) and pnpm is available.
 
 ## Smallest Command
 
@@ -73,7 +73,7 @@ Watch these checks:
 | `tool-package`               | `repoctl` is not installed                                        |
 | `root-scripts`               | `repo:init/repo:new/repo:check/repo:doctor` scripts are missing   |
 | `config-file`                | A stale `monorepo.config.ts` file is still present                |
-| `commit-hooks`               | Husky and lint-staged are only partially configured               |
+| `commit-hooks`               | Lefthook are only partially configured                            |
 | `workspace-package-coverage` | Some package.json files are not covered by workspace patterns     |
 
 ## Step 3: Sync Conservatively
@@ -157,3 +157,5 @@ or manually extend `pnpm-workspace.yaml`.
 - [Add checks to CI](/tasks/ci)
 - [Troubleshoot](/tasks/troubleshooting)
 - [Configuration](/reference/config)
+
+For complex workspaces, see [Reuse release and hook automation](./adoption) to replace copied automatic changeset, formal Release PR validation and hooks installer scripts with declarative policy.

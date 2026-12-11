@@ -1,5 +1,110 @@
 # stylelint-plugin-tailwindcss
 
+## 3.2.7
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.12
+
+## 3.2.6
+
+### Patch Changes
+
+- 放宽 repoctl 运行时依赖闭包中的 peer 版本约束，减少宿主项目安装时的版本冲突。
+
+## 3.2.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.11
+
+## 3.2.4
+
+### Patch Changes
+
+- Refresh stable workspace dependencies and align pnpm 12.21.0 snapshot tooling.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.10
+
+## 3.2.3
+
+### Patch Changes
+
+- Update the UnoCSS config and core implementations to 66.13.0 while preserving utility rule behavior.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.9
+
+## 3.2.2
+
+### Patch Changes
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.8
+
+## 3.2.1
+
+### Patch Changes
+
+- Refresh workspace dependencies for the updated release toolchain.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.7
+
+## 3.2.0
+
+### Minor Changes
+
+- 支持 Stylelint 18，并保留兼容的 SCSS 规则预设。
+
+  同步发布 Tailwind Stylelint 插件与 ESLint 桥接，并为 CLI 保留 Stylelint 17/18 peer 兼容范围。
+
+  修复 ESLint 桥接打包后的 worker 定位，保留多样式块诊断上下文并避免规则名后缀重复，将其公开入口回归纳入根测试。
+
+  文档模板将 Astro 的 cookie 依赖随预渲染入口打包，避免嵌套项目错误加载父项目的旧版依赖。
+
+  CLI 仅在生成 Stylelint 配置时加载样式插件，修复未安装可选 Stylelint peer 时无法导入配置的发布入口回归。
+
+  Nimbus 模板显式提供与 Astro 检查器核心匹配的稳定版 WASM 运行时 peer，避免全新安装后检查器加载失败而静默漏报类型错误。
+
+### Patch Changes
+
+- Update stable dependencies across the shared tooling, runtime packages, and generated templates.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.6
+
+## 3.1.5
+
+### Patch Changes
+
+- Require patched Node.js releases (^22.23.4 || ^24.22.1 || >=26.12.1) following the October 2026 security release. Use Node 24.22.1 LTS by default in generated workflows and containers, and validate all supported runtime lines.
+
+  Refresh non-major tooling and template dependencies, including Astro 7.4.0, and align generated project requirements with its Node.js minimum.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.5
+
+## 3.1.4
+
+### Patch Changes
+
+- Move canonical documentation links and package homepages to repo.icebreaker.top; separate stable documentation from the unreleased preview site.
+
+  Check catalog dependency values against each package's published source before stable documentation deployment, including build dependencies, while allowing changes to unrelated catalog entries.
+
+  Resolve documentation sites from the upgrade target when using `upgrade --out-dir`, so the destination does not inherit documentation deployment workflows from the calling directory's configuration.
+
+- 更新依赖、共享 lint 配置及项目模板的工具链版本，并同步 GitHub App token action。
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.4
+
 ## 3.1.3
 
 ### Patch Changes

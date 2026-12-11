@@ -8,8 +8,10 @@
 
 ## Requirements
 
-- Node.js 22.13+
-- Stylelint 16 (flat-compatible configuration)
+- Node.js `^22.23.4 || ^24.22.1 || >=26.12.1` (24.22.1 LTS recommended)
+- Stylelint 18 (flat-compatible configuration)
+
+The default SCSS, Vue and ordering presets support Stylelint 18 with strict peer installation. The SCSS implementation and selected upstream presets are bundled at build time, with their rules and licenses preserved. The SCSS plugin and recommended configuration now declare Stylelint 18 support; bundling also keeps the Vue and ordering presets independently installable. Consumers need no peer overrides. Isolated tarball tests verify CSS, SCSS, Vue, WXSS, property-order fixes and the ESLint style bridge.
 
 ## Installation
 
@@ -104,7 +106,7 @@ The same `rules` option also works with `icebreaker({ rules: { ... } })`.
 ### Option Reference
 
 - `miniProgram` – ignore Mini Program build outputs by default: `dist/**`, `.weapp-vite/**`, `node_modules/**`, `miniprogram_npm/**`
-- `presets.scss` – include `stylelint-config-standard-scss` (default `true`)
+- `presets.scss` – include the bundled standard SCSS preset based on `stylelint-config-standard@41` (default `true`)
 - `presets.vue` – include `stylelint-config-recommended-vue/scss` (default `true`)
 - `presets.order` – include `stylelint-config-recess-order` (default `true`)
 - `formattingPreset` – enable fix-oriented formatting conventions. Use `'safe'` for a conservative autofix layer, or `'off'` (default) to keep only the linting presets.
@@ -138,7 +140,7 @@ export default createStylelintConfig({
 ```
 
 `formattingPreset: 'safe'` is intentionally conservative. It focuses on rules
-that Stylelint 16+ still supports and can fix reliably, such as:
+that Stylelint 18 still supports and can fix reliably, such as:
 
 - modern color function notation (`rgba()` -> `rgb(... / ...)`)
 - quoted `url(...)` values
@@ -249,6 +251,6 @@ The underlying plugin supports both Tailwind CSS v3 and v4, and switches automat
 
 ## Project links
 
-- Documentation: https://repoctl.icebreaker.top
+- Documentation: https://repo.icebreaker.top
 - Repository: https://github.com/icelib/repoctl/tree/main/packages/stylelint
 - Issues: https://github.com/icelib/repoctl/issues

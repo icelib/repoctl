@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { isCI } from 'ci-info'
 import path from 'pathe'
@@ -48,7 +49,7 @@ describe('monorepo config integration', () => {
 
   it.skipIf(isCI)('overrides create command defaults', async () => {
     await vi.resetModules()
-    const root = await fs.mkdtemp(path.join(tmpdir(), 'monorepo-config-create-'))
+    const root = await realpath(await fs.mkdtemp(path.join(tmpdir(), 'monorepo-config-create-')))
     await writeConfig(
       root,
       `export default {\n  commands: {\n    create: {\n      defaultTemplate: 'cli',\n      renameJson: true,\n      templatesDir: ${JSON.stringify(path.relative(root, templatesRoot))},\n    },\n  },\n}\n`,
@@ -87,6 +88,10 @@ describe('monorepo config integration', () => {
     )
 
     const checkboxMock = vi.fn()
+    const skillsMock = vi.fn(() => {
+      throw new Error('Clean must not access global skills')
+    })
+    vi.doMock('@/commands/skills', () => ({ getSkillTargetPaths: skillsMock }))
     vi.doMock('@icebreakers/monorepo-templates', async () => {
       const actual = await vi.importActual<typeof import('@icebreakers/monorepo-templates')>('@icebreakers/monorepo-templates')
       return {
@@ -94,26 +99,17 @@ describe('monorepo config integration', () => {
         checkbox: checkboxMock,
       }
     })
-    vi.doMock('@/core/workspace', () => ({
-      getWorkspaceData: vi.fn(async () => ({
-        packages: [
-          {
-            manifest: { name: 'foo' },
-            rootDir: fooDir,
-            rootDirRealPath: fooDir,
-            pkgJsonPath: path.join(fooDir, 'package.json'),
-          },
-        ],
-        workspaceDir,
-      })),
-    }))
+    await fs.writeFile(path.join(workspaceDir, 'pnpm-workspace.yaml'), 'packages:\n  - packages/*\n')
+    await fs.writeJson(path.join(fooDir, 'package.json'), { name: 'foo' })
 
     const { cleanProjects: mockedClean } = await import('@/commands/clean')
     await mockedClean(workspaceDir)
 
     expect(checkboxMock).not.toHaveBeenCalled()
+    expect(skillsMock).not.toHaveBeenCalled()
     expect(await fs.pathExists(fooDir)).toBe(false)
 
+    vi.doUnmock('@/commands/skills')
     await vi.resetModules()
     await fs.remove(root)
   })

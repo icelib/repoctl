@@ -87,8 +87,8 @@ export function checkCacheRestore(workspace, task) {
   assert.ok(planned.every(item => item.cache.status === 'HIT'), `${task} must be cached before restoring declarations`)
   run('pnpm', ['run', task], workspace)
   if (task === 'build') {
-    assert.ok(existsSync(path.join(clientOutput, 'v0/workers/default/bundle/index.js')), 'build cache must restore the Worker bundle')
-    assert.ok(existsSync(path.join(clientOutput, 'v0/workers/default/assets/index.html')), 'build cache must restore client assets')
+    assert.ok(existsSync(path.join(clientOutput, 'v1/workers/default/bundle/index.js')), 'build cache must restore the Worker bundle')
+    assert.ok(existsSync(path.join(clientOutput, 'v1/workers/default/assets/index.html')), 'build cache must restore client assets')
   }
   for (const [file, content] of expected) {
     assert.equal(readFileSync(file, 'utf8'), content, `${task} cache must restore declarations`)

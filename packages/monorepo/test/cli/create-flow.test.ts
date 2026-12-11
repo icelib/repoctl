@@ -1,99 +1,12 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import process from 'node:process'
 import path from 'pathe'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-
-const inputMock = vi.fn(async () => 'demo')
-const selectMock = vi.fn(async () => 'library')
-const createNewProjectMock = vi.fn(async () => {})
-const resolveCreateNewProjectPlanMock = vi.fn(async () => ({
-  cwd: '/repo',
-  requestedTemplate: 'tsdown',
-  template: 'tsdown',
-  usedFallback: false,
-  sourceDir: '/repo/templates/tsdown',
-  targetName: 'packages/demo',
-  targetDir: '/repo/packages/demo',
-  targetExists: false,
-  renameJson: false,
-  hasPackageJson: true,
-  packageJsonFileName: 'package.json',
-  packageName: 'demo',
-  templateDefinition: { source: 'tsdown', target: 'packages/tsdown' },
-}))
-const getCreateChoicesMock = vi.fn(() => [])
-const resolveCommandConfigMock = vi.fn(async () => ({}))
-const logMock = vi.fn()
-const infoMock = vi.fn()
-const errorMock = vi.fn()
-const successMock = vi.fn()
-
-function setTty(value: boolean) {
-  Object.defineProperty(process.stdin, 'isTTY', {
-    configurable: true,
-    value,
-  })
-  Object.defineProperty(process.stdout, 'isTTY', {
-    configurable: true,
-    value,
-  })
-}
-
-beforeEach(async () => {
-  await vi.resetModules()
-  inputMock.mockReset()
-  selectMock.mockReset()
-  createNewProjectMock.mockReset()
-  resolveCreateNewProjectPlanMock.mockClear()
-  getCreateChoicesMock.mockReset()
-  resolveCommandConfigMock.mockReset()
-  logMock.mockClear()
-  infoMock.mockClear()
-  errorMock.mockClear()
-  successMock.mockClear()
-
-  inputMock.mockResolvedValue('demo')
-  getCreateChoicesMock.mockReturnValue([])
-  resolveCommandConfigMock.mockResolvedValue({})
-
-  vi.doMock('@icebreakers/monorepo-templates', async () => {
-    const actual = await vi.importActual<typeof import('@icebreakers/monorepo-templates')>('@icebreakers/monorepo-templates')
-    return {
-      ...actual,
-      input: inputMock,
-      select: selectMock,
-    }
-  })
-
-  vi.doMock('@/commands', async () => {
-    const actual = await vi.importActual<typeof import('@/commands')>('@/commands')
-    return {
-      ...actual,
-      createNewProject: createNewProjectMock,
-      getCreateChoices: getCreateChoicesMock,
-      resolveCreateNewProjectPlan: resolveCreateNewProjectPlanMock,
-    }
-  })
-
-  vi.doMock('@/core/config', () => ({
-    resolveCommandConfig: resolveCommandConfigMock,
-  }))
-
-  vi.doMock('@/core/logger', () => ({
-    logger: {
-      log: logMock,
-      info: infoMock,
-      error: errorMock,
-      success: successMock,
-    },
-  }))
-})
-
-afterEach(() => {
-  vi.clearAllMocks()
-})
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createNewProjectMock, errorMock, infoMock, inputMock, logMock, resolveCommandConfigMock, resolveCreateNewProjectPlanMock, selectMock, setTty, successMock } from './create-flow/fixtures'
 
 describe('runCreateFlow', () => {
+  afterEach(() => vi.restoreAllMocks())
   it('uses intent flow for library creation by default', async () => {
     setTty(true)
     selectMock
@@ -104,24 +17,62 @@ describe('runCreateFlow', () => {
     await runCreateFlow('/repo', '')
 
     expect(createNewProjectMock).toHaveBeenCalledWith({
+      parameterPrompt: expect.any(Function),
       name: 'packages/demo',
       cwd: '/repo',
       type: 'tsdown',
     })
   })
 
+  it('offers custom templates from the shared catalog and preserves choice metadata', async () => {
+    setTty(true)
+    resolveCommandConfigMock.mockResolvedValueOnce({
+      templateMap: { internal: { source: 'service', target: 'apps/internal', category: 'service', description: 'Internal API' } },
+      choices: [{ value: 'internal', name: 'Company service', description: 'Company API' }],
+    })
+    selectMock.mockResolvedValueOnce('internal')
+    const { runCreateFlow } = await import('@/cli/commands/package/create-flow')
+    await runCreateFlow('/repo', 'service')
+    expect(selectMock).toHaveBeenCalledWith(expect.objectContaining({ choices: [{ value: 'internal', name: 'Company service', description: 'Company API' }] }))
+    expect(createNewProjectMock).toHaveBeenCalledWith({ parameterPrompt: expect.any(Function), cwd: '/repo', name: 'apps/service', type: 'internal' })
+  })
+
+  it('offers React libraries and normalizes their package destination', async () => {
+    setTty(true)
+    selectMock.mockResolvedValueOnce('library').mockResolvedValueOnce('react-lib')
+    const { runCreateFlow } = await import('@/cli/commands/package/create-flow')
+    await runCreateFlow('/repo', 'ui')
+    expect(selectMock).toHaveBeenLastCalledWith(expect.objectContaining({
+      choices: expect.arrayContaining([expect.objectContaining({ value: 'react-lib' })]),
+    }))
+    expect(createNewProjectMock).toHaveBeenCalledWith({ parameterPrompt: expect.any(Function), name: 'packages/ui', cwd: '/repo', type: 'react-lib' })
+  })
+
   it('maps web-app intent to apps directory', async () => {
     setTty(true)
-    selectMock.mockResolvedValueOnce('web-app')
+    selectMock.mockResolvedValueOnce('web-app').mockResolvedValueOnce('vue-hono')
 
     const { runCreateFlow } = await import('@/cli/commands/package/create-flow')
     await runCreateFlow('/repo', 'portal')
 
     expect(createNewProjectMock).toHaveBeenCalledWith({
+      parameterPrompt: expect.any(Function),
       name: 'apps/portal',
       cwd: '/repo',
       type: 'vue-hono',
     })
+  })
+
+  it.each(['react-vite', 'next'])('selects %s from the web-app intent without changing the Vue default', async (template) => {
+    setTty(true)
+    selectMock.mockResolvedValueOnce('web-app').mockResolvedValueOnce(template)
+    const { runCreateFlow } = await import('@/cli/commands/package/create-flow')
+    await runCreateFlow('/repo', 'portal')
+    expect(createNewProjectMock).toHaveBeenCalledWith({ parameterPrompt: expect.any(Function), name: 'apps/portal', cwd: '/repo', type: template })
+    expect(selectMock).toHaveBeenLastCalledWith(expect.objectContaining({
+      choices: expect.arrayContaining([expect.objectContaining({ value: template })]),
+      default: 'vue-hono',
+    }))
   })
 
   it('keeps explicit nested paths unchanged in intent flow', async () => {
@@ -132,6 +83,7 @@ describe('runCreateFlow', () => {
     await runCreateFlow('/repo', 'apps/custom-api')
 
     expect(createNewProjectMock).toHaveBeenCalledWith({
+      parameterPrompt: expect.any(Function),
       name: 'apps/custom-api',
       cwd: '/repo',
       type: 'hono-server',
@@ -149,6 +101,7 @@ describe('runCreateFlow', () => {
     await runCreateFlow('/repo', '')
 
     expect(createNewProjectMock).toHaveBeenCalledWith({
+      parameterPrompt: expect.any(Function),
       name: 'apps/demo',
       cwd: '/repo',
       type: 'cli',
@@ -161,6 +114,7 @@ describe('runCreateFlow', () => {
 
     expect(selectMock).not.toHaveBeenCalled()
     expect(createNewProjectMock).toHaveBeenCalledWith({
+      parameterPrompt: expect.any(Function),
       name: 'apps/dashboard',
       cwd: '/repo',
       type: 'vue-hono',
@@ -198,6 +152,7 @@ describe('runCreateFlow', () => {
   })
 
   it('prints a create preview as json without writing files', async () => {
+    const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
     const { runCreateFlow } = await import('@/cli/commands/package/create-flow')
     const result = await runCreateFlow('/repo', 'demo', { template: 'tsdown', dryRun: true, json: true })
 
@@ -208,7 +163,7 @@ describe('runCreateFlow', () => {
       cwd: '/repo',
       type: 'tsdown',
     })
-    expect(logMock).toHaveBeenCalledWith(expect.stringContaining('"template": "tsdown"'))
+    expect(JSON.parse(String(stdout.mock.calls[0]?.[0]))).toMatchObject({ template: 'tsdown' })
     expect(infoMock).not.toHaveBeenCalledWith('Dry run only; no files were written.')
   })
 
@@ -268,6 +223,7 @@ describe('runCreateFlow', () => {
   })
 
   it('prints create errors as json when json mode is enabled', async () => {
+    const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
     createNewProjectMock.mockRejectedValueOnce(new Error('未知模板：tsdwon。你是不是想用 tsdown？'))
 
     const previousExitCode = process.exitCode
@@ -277,7 +233,7 @@ describe('runCreateFlow', () => {
     const result = await runCreateFlow('/repo', 'demo', { template: 'tsdwon', json: true })
 
     expect(result).toEqual({ dryRun: false, failed: true })
-    expect(logMock).toHaveBeenCalledWith(expect.stringContaining('"error": "未知模板：tsdwon。你是不是想用 tsdown？"'))
+    expect(JSON.parse(String(stdout.mock.calls[0]?.[0]))).toEqual({ error: '未知模板：tsdwon。你是不是想用 tsdown？' })
     expect(errorMock).not.toHaveBeenCalled()
     expect(process.exitCode).toBe(1)
 

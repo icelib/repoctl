@@ -4,6 +4,8 @@ import path from 'pathe'
 import { logger } from '@/core/logger'
 import { localize } from '@/i18n'
 import fs from '@/utils/fs'
+import { loadMonorepoConfig } from '../../../core/config'
+import { ensureLefthookBuildApproval } from './build-approval'
 import { initToolingPresets, resolveToolingImportSource, resolveToolingPackageName } from './presets'
 import { initToolingTargets } from './types'
 
@@ -69,6 +71,7 @@ export function normalizeInitToolingTargets(input: string[]) {
 }
 
 export async function initTooling(cwd: string, options: InitToolingExecutionOptions = {}): Promise<InitToolingResult> {
+  await loadMonorepoConfig(cwd)
   const selectedTargets = resolveTargets(options)
   if (selectedTargets.length === 0) {
     return {
@@ -122,6 +125,9 @@ export async function initTooling(cwd: string, options: InitToolingExecutionOpti
   const updatedPackageJson = mergeDevDependencies(packageJson, additions)
   if (updatedPackageJson) {
     await fs.writeFile(pkgJsonPath, `${JSON.stringify(packageJson, undefined, 2)}\n`, 'utf8')
+  }
+  if (selectedTargets.includes('lefthook')) {
+    await ensureLefthookBuildApproval(cwd)
   }
 
   return {

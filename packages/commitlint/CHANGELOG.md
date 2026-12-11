@@ -1,5 +1,57 @@
 # @icebreakers/commitlint-config
 
+## 4.1.8
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+## 4.1.7
+
+### Patch Changes
+
+- 放宽 repoctl 运行时依赖闭包中的 peer 版本约束，减少宿主项目安装时的版本冲突。
+
+## 4.1.6
+
+### Patch Changes
+
+- Align published packages with the TypeScript 7 workspace configuration.
+
+## 4.1.5
+
+### Patch Changes
+
+- Publish the updated conventional commit rules and React ESLint runtime dependencies.
+
+## 4.1.4
+
+### Patch Changes
+
+- Require patched Node.js releases (^22.23.4 || ^24.22.1 || >=26.12.1) following the October 2026 security release. Use Node 24.22.1 LTS by default in generated workflows and containers, and validate all supported runtime lines.
+
+  Refresh non-major tooling and template dependencies, including Astro 7.4.0, and align generated project requirements with its Node.js minimum.
+
+## 4.1.3
+
+### Patch Changes
+
+- Move canonical documentation links and package homepages to repo.icebreaker.top; separate stable documentation from the unreleased preview site.
+
+  Check catalog dependency values against each package's published source before stable documentation deployment, including build dependencies, while allowing changes to unrelated catalog entries.
+
+  Resolve documentation sites from the upgrade target when using `upgrade --out-dir`, so the destination does not inherit documentation deployment workflows from the calling directory's configuration.
+
+- Fix published declaration boundaries and validate Node package consumers with an isolated type toolchain so all public packages can pass strict nightly artifact checks.
+
+- Replace Husky and lint-staged with native Lefthook jobs in source and generated workspaces. Remove the Husky/lint-staged tooling fields, exported types and configuration factories, and replace the lint-staged init target with lefthook. Default hook upgrades migrate configuration, dependencies and installation scripts together; custom hooks require manual migration. Failed checks block commits while retaining completed fixes and protecting unstaged changes.
+
+## 4.1.2
+
+### Patch Changes
+
+- chore(deps): update all non-major dependencies (#935)
+
 ## 4.1.1
 
 ### Patch Changes

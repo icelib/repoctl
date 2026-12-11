@@ -1,5 +1,125 @@
 # @icebreakers/stylelint-config
 
+## 6.0.9
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.7
+
+## 6.0.8
+
+### Patch Changes
+
+- 放宽 repoctl 运行时依赖闭包中的 peer 版本约束，减少宿主项目安装时的版本冲突。
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.6
+
+## 6.0.7
+
+### Patch Changes
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.5
+
+## 6.0.6
+
+### Patch Changes
+
+- Refresh stable dependencies and toolchain pins
+
+## 6.0.5
+
+### Patch Changes
+
+- Refresh stable workspace dependencies and align pnpm 12.21.0 snapshot tooling.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.4
+
+## 6.0.4
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, review Nimbus 0.20 migrations, and align snapshot workflows with pnpm 12.18.0.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.3
+
+## 6.0.3
+
+### Patch Changes
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.2
+
+## 6.0.2
+
+### Patch Changes
+
+- Refresh workspace dependencies for the updated release toolchain.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.1
+
+## 6.0.1
+
+### Patch Changes
+
+- 构建时打包固定的 SCSS 插件与 Vue、排序预设实现并保留许可证，移除发布包中不兼容 Stylelint 18 的传递 peer 依赖；保留 SCSS 指令的专用规则校验，修复合法 @mixin 和组合 Sass 表达式被核心规则误报；新增隔离 tarball 严格安装、CSS/SCSS/Vue/WXSS 规则与修复以及 ESLint 样式桥接验证。
+
+## 6.0.0
+
+### Major Changes
+
+- 支持 Stylelint 18，并保留兼容的 SCSS 规则预设。
+
+  同步发布 Tailwind Stylelint 插件与 ESLint 桥接，并为 CLI 保留 Stylelint 17/18 peer 兼容范围。
+
+  修复 ESLint 桥接打包后的 worker 定位，保留多样式块诊断上下文并避免规则名后缀重复，将其公开入口回归纳入根测试。
+
+  文档模板将 Astro 的 cookie 依赖随预渲染入口打包，避免嵌套项目错误加载父项目的旧版依赖。
+
+  CLI 仅在生成 Stylelint 配置时加载样式插件，修复未安装可选 Stylelint peer 时无法导入配置的发布入口回归。
+
+  Nimbus 模板显式提供与 Astro 检查器核心匹配的稳定版 WASM 运行时 peer，避免全新安装后检查器加载失败而静默漏报类型错误。
+
+### Patch Changes
+
+- Update stable dependencies across the shared tooling, runtime packages, and generated templates.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.0
+
+## 5.1.5
+
+### Patch Changes
+
+- Require patched Node.js releases (^22.23.4 || ^24.22.1 || >=26.12.1) following the October 2026 security release. Use Node 24.22.1 LTS by default in generated workflows and containers, and validate all supported runtime lines.
+
+  Refresh non-major tooling and template dependencies, including Astro 7.4.0, and align generated project requirements with its Node.js minimum.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.1.5
+
+## 5.1.4
+
+### Patch Changes
+
+- Move canonical documentation links and package homepages to repo.icebreaker.top; separate stable documentation from the unreleased preview site.
+
+  Check catalog dependency values against each package's published source before stable documentation deployment, including build dependencies, while allowing changes to unrelated catalog entries.
+
+  Resolve documentation sites from the upgrade target when using `upgrade --out-dir`, so the destination does not inherit documentation deployment workflows from the calling directory's configuration.
+
+- 更新依赖、共享 lint 配置及项目模板的工具链版本，并同步 GitHub App token action。
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.1.4
+
 ## 5.1.3
 
 ### Patch Changes

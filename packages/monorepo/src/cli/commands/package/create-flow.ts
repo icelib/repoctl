@@ -1,14 +1,17 @@
 import type { CreateNewProjectOptions, CreateNewProjectPlan } from '../../../commands'
+import type { getTemplateMap } from '../../../core/template-catalog/definitions'
 import process from 'node:process'
 import { input, select } from '@icebreakers/monorepo-templates'
 import path from 'pathe'
-import { createNewProject, getCreateChoices, resolveCreateNewProjectPlan } from '../../../commands'
+import { createNewProject, resolveCreateNewProjectPlan } from '../../../commands'
 import { defaultTemplate } from '../../../commands/create'
-import { resolveCommandConfig } from '../../../core/config'
 import { logger } from '../../../core/logger'
+import { createTemplateCatalog } from '../../../core/template-catalog'
+import { loadTemplateCatalogContext } from '../../../core/template-catalog/config'
 import { localize } from '../../../i18n'
 import fs from '../../../utils/fs'
 import { createIntentChoices } from './intents'
+import { promptParameter, readParameterData } from './parameter-input'
 
 function normalizeTargetName(name: string, baseDir: 'packages' | 'apps') {
   if (name.includes('/')) {
@@ -17,17 +20,18 @@ function normalizeTargetName(name: string, baseDir: 'packages' | 'apps') {
   return `${baseDir}/${name}`
 }
 
-function resolveBaseDirFromTemplate(type: CreateNewProjectOptions['type']) {
-  const intentChoice = createIntentChoices.find(item => item.defaultTemplate === type)
-  return intentChoice?.defaultBaseDir
+function resolveBaseDirFromTemplate(type: CreateNewProjectOptions['type'], templates: ReturnType<typeof getTemplateMap>) {
+  const target = type ? templates[type]?.target : undefined
+  const baseDir = target?.split('/')[0]
+  return baseDir === 'apps' || baseDir === 'packages' ? baseDir : undefined
 }
 
-function normalizeNameForTemplate(name: string, type: CreateNewProjectOptions['type']) {
+function normalizeNameForTemplate(name: string, type: CreateNewProjectOptions['type'], templates: ReturnType<typeof getTemplateMap>) {
   if (!type) {
     return name
   }
 
-  const baseDir = resolveBaseDirFromTemplate(type)
+  const baseDir = resolveBaseDirFromTemplate(type, templates)
   if (!baseDir) {
     return name
   }
@@ -36,6 +40,9 @@ function normalizeNameForTemplate(name: string, type: CreateNewProjectOptions['t
 }
 
 export interface RunCreateFlowOptions {
+  offline?: boolean
+  cacheDir?: string
+  data?: string
   template?: CreateNewProjectOptions['type']
   dryRun?: boolean
   json?: boolean
@@ -61,12 +68,15 @@ function printCreatePlan(plan: CreateNewProjectPlan) {
   logger.log(localize(`  package: ${plan.packageName}`, `  包名：${plan.packageName}`))
   logger.log(localize(`  package json: ${plan.hasPackageJson ? plan.packageJsonFileName : 'not included in template'}`, `  package json：${plan.hasPackageJson ? plan.packageJsonFileName : '模板中未包含'}`))
   logger.log(localize(`  workspace manifest: pnpm-workspace.yaml will include ${plan.targetName.includes('/') ? `${plan.targetName.split('/')[0]}/*` : 'packages/*'}`, `  workspace 清单：pnpm-workspace.yaml 将包含 ${plan.targetName.includes('/') ? `${plan.targetName.split('/')[0]}/*` : 'packages/*'}`))
+  if (plan.parameterization) {
+    logger.log(JSON.stringify(plan.parameterization, null, 2))
+  }
   logger.log('')
   logger.info(localize('Dry run only; no files were written.', '仅执行预览；未写入任何文件。'))
 }
 
 function printCreatePlanJson(plan: CreateNewProjectPlan) {
-  logger.log(JSON.stringify(plan, null, 2))
+  process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`)
 }
 
 function formatCreatePlan(plan: CreateNewProjectPlan) {
@@ -78,6 +88,7 @@ function formatCreatePlan(plan: CreateNewProjectPlan) {
     localize(`  package: ${plan.packageName}`, `  包名：${plan.packageName}`),
     localize(`  package json: ${plan.hasPackageJson ? plan.packageJsonFileName : 'not included in template'}`, `  package json：${plan.hasPackageJson ? plan.packageJsonFileName : '模板中未包含'}`),
     localize(`  workspace manifest: pnpm-workspace.yaml will include ${plan.targetName.includes('/') ? `${plan.targetName.split('/')[0]}/*` : 'packages/*'}`, `  workspace 清单：pnpm-workspace.yaml 将包含 ${plan.targetName.includes('/') ? `${plan.targetName.split('/')[0]}/*` : 'packages/*'}`),
+    ...(plan.parameterization ? [JSON.stringify(plan.parameterization, null, 2)] : []),
     '',
     localize('Dry run only; no files were written.', '仅执行预览；未写入任何文件。'),
   ].join('\n')
@@ -107,7 +118,7 @@ async function emitCreatePlan(plan: CreateNewProjectPlan, options: RunCreateFlow
 function handleCreateFlowError(error: unknown, json = false): RunCreateFlowResult {
   const message = error instanceof Error ? error.message : String(error)
   if (json) {
-    logger.log(JSON.stringify({ error: message }, null, 2))
+    process.stdout.write(`${JSON.stringify({ error: message }, null, 2)}\n`)
   }
   else {
     logger.error(message)
@@ -118,15 +129,32 @@ function handleCreateFlowError(error: unknown, json = false): RunCreateFlowResul
 
 export async function runCreateFlow(cwd: string, inputName: string | undefined, options: RunCreateFlowOptions = {}) {
   try {
-    const createConfig = await resolveCommandConfig('create', cwd)
-    const explicitTemplate = options.template ?? createConfig?.type ?? createConfig?.defaultTemplate
+    const context = await loadTemplateCatalogContext({ cwd })
+    const createConfig = context.createConfig
+    const parameterValues = await readParameterData(cwd, options.data)
+    const sourceOptions = { ...(parameterValues !== undefined ? { parameters: parameterValues } : {}), ...(canPrompt() && !options.json ? { parameterPrompt: promptParameter } : {}), ...(options.offline !== undefined ? { offline: options.offline } : {}), ...(options.cacheDir ? { cacheDir: options.cacheDir } : {}) }
+    const catalog = createTemplateCatalog(context)
+    const templates = Object.fromEntries(catalog.entries.map(entry => [entry.key, entry]))
+    let explicitTemplate = options.template ?? createConfig?.type ?? createConfig?.defaultTemplate
+    if (!explicitTemplate && canPrompt() && (catalog.entries.some(entry => entry.origin === 'custom') || createConfig.choices?.length)) {
+      const enabled = catalog.choices.filter(choice => !choice.disabled)
+      if (!enabled.length) {
+        throw new Error(localize('No enabled templates are available; check commands.create.choices.', '没有可选模板，请检查 commands.create.choices。'))
+      }
+      explicitTemplate = await select({
+        message: localize('Select a template type', '请选择模板类型'),
+        choices: catalog.choices,
+        default: enabled.find(choice => choice.value === defaultTemplate)?.value ?? enabled[0]!.value,
+      })
+    }
 
     let packageName = inputName
 
     if (!explicitTemplate && !canPrompt()) {
       const type = defaultTemplate
       const createOptions = {
-        name: normalizeNameForTemplate(packageName ?? createConfig?.name ?? 'my-package', type),
+        ...sourceOptions,
+        name: normalizeNameForTemplate(packageName ?? createConfig?.name ?? 'my-package', type, templates),
         cwd,
         type,
       }
@@ -160,19 +188,19 @@ export async function runCreateFlow(cwd: string, inputName: string | undefined, 
       }
 
       let type: CreateNewProjectOptions['type'] = intentChoice.defaultTemplate
-      if (intent === 'library') {
+      const categories = { 'library': 'library', 'web-app': 'app', 'api-service': 'service', 'docs-site': 'docs', 'cli-tool': 'tool' }
+      const choices = catalog.choices.filter(choice => catalog.entries.find(entry => entry.key === choice.value)?.category === categories[intent])
+      if ((intent === 'library' || intent === 'web-app') && choices.length > 1) {
         type = await select({
-          message: localize('Select a library template', '请选择库模板'),
-          choices: [
-            { name: 'TypeScript Library', value: 'tsdown', description: localize('General-purpose TypeScript library', '通用 TypeScript 库') },
-            { name: 'Vue Component Library', value: 'vue-lib', description: localize('Vue component library', 'Vue 组件库') },
-          ],
-          default: 'tsdown',
+          message: localize('Select a template type', '请选择模板类型'),
+          choices,
+          default: intentChoice.defaultTemplate,
         })
       }
 
       const createOptions = {
-        name: normalizeTargetName(packageName, intentChoice.defaultBaseDir),
+        ...sourceOptions,
+        name: normalizeNameForTemplate(packageName, type, templates),
         cwd,
         ...(type !== undefined ? { type } : {}),
       }
@@ -199,12 +227,13 @@ export async function runCreateFlow(cwd: string, inputName: string | undefined, 
 
     const type: CreateNewProjectOptions['type'] = explicitTemplate ?? await select({
       message: localize('Select a template type', '请选择模板类型'),
-      choices: getCreateChoices(createConfig?.choices),
+      choices: catalog.choices,
       default: defaultTemplate,
     })
 
     const createOptions = {
-      name: normalizeNameForTemplate(packageName, type),
+      ...sourceOptions,
+      name: normalizeNameForTemplate(packageName, type, templates),
       cwd,
       ...(type !== undefined ? { type } : {}),
     }

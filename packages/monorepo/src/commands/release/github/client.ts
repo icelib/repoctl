@@ -1,135 +1,52 @@
+import type { ReleaseLifecycleState } from '../lifecycle/types'
 import type { ReleaseNoteDocument } from '../notes/model'
 import type {
   CloseLegacyPullRequestsOptions,
   EnsurePullRequestOptions,
   EnsureReleaseOptions,
   EnsureTagOptions,
-  GitHubClientOptions,
   GitHubOperations,
   GitHubPullRequest,
   GitHubRelease,
   GitHubRequest,
   UpdateReleaseOptions,
 } from './types'
-import process from 'node:process'
 import { logger } from '../../../core/logger'
-import { ReleaseCommandError } from '../errors'
+import { GitHubTransport } from './client/transport'
+import { GitHubApiError } from './errors'
 import { enrichReleaseNote, readReleasePullRequestContributors } from './metadata'
+import { readAutomationState, readReleaseState, writeAutomationState, writeReleaseState } from './state'
+import { ensureTag, readBranchHead, readTagTarget } from './tags'
 
-export class GitHubApiError extends ReleaseCommandError {
-  constructor(message: string, public readonly status: number, public readonly responseBody?: string) {
-    super(message)
-    this.name = 'GitHubApiError'
-  }
-}
+export { GitHubApiError } from './errors'
 
-export class GitHubClient implements GitHubOperations {
-  private readonly token: string | undefined
-  private readonly repository: string | undefined
-  private readonly apiUrl: string
-  private readonly requestFetch: typeof fetch
-  private readonly retryAttempts: number
-  private readonly retryDelay: number
-  private readonly sleep: (milliseconds: number) => Promise<void>
-
-  constructor(options: GitHubClientOptions = {}) {
-    this.token = options.token ?? process.env['GITHUB_TOKEN']
-    this.repository = options.repository ?? process.env['GITHUB_REPOSITORY']
-    this.apiUrl = (options.apiUrl ?? process.env['GITHUB_API_URL'] ?? 'https://api.github.com').replace(/\/$/, '')
-    this.requestFetch = options.fetch ?? globalThis.fetch
-    this.retryAttempts = Math.max(1, options.retryAttempts ?? 4)
-    this.retryDelay = Math.max(0, options.retryDelay ?? 1_000)
-    this.sleep = options.sleep ?? (milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)))
-  }
-
-  private getRepository() {
-    if (!this.token) {
-      throw new GitHubApiError('GITHUB_TOKEN is required for GitHub release orchestration', 0)
-    }
-    if (!this.repository || !/^[^/]+\/[^/]+$/.test(this.repository)) {
-      throw new GitHubApiError('GITHUB_REPOSITORY must be in owner/name format', 0)
-    }
-    return this.repository
-  }
-
-  private async request<T>(method: string, endpoint: string, body?: unknown): Promise<{ status: number, data: T | undefined }> {
-    const repository = this.getRepository()
-    for (let attempt = 1; attempt <= this.retryAttempts; attempt += 1) {
-      let response: Response
-      try {
-        response = await this.requestFetch(`${this.apiUrl}/repos/${repository}${endpoint}`, {
-          method,
-          headers: {
-            'Accept': 'application/vnd.github+json',
-            'Authorization': `Bearer ${this.token}`,
-            'X-GitHub-Api-Version': '2022-11-28',
-            ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
-          },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        })
-      }
-      catch (error) {
-        // A mutating request may have been accepted even when the transport
-        // fails before returning a response. Let the caller reconcile it
-        // before issuing another POST.
-        if (method !== 'POST' && attempt < this.retryAttempts) {
-          await this.sleep(this.retryDelay * 2 ** (attempt - 1))
-          continue
-        }
-        const detail = error instanceof Error ? error.message : String(error)
-        throw new GitHubApiError(`GitHub API request ${method} ${endpoint} failed: ${detail}. Check network access and GITHUB_API_URL.`, 0)
-      }
-      let text: string
-      try {
-        text = await response.text()
-      }
-      catch (error) {
-        // The server may have committed a POST before the response stream
-        // was interrupted. Reconcile by the resource's idempotency key first.
-        if (method !== 'POST' && attempt < this.retryAttempts) {
-          await this.sleep(this.retryDelay * 2 ** (attempt - 1))
-          continue
-        }
-        const detail = error instanceof Error ? error.message : String(error)
-        throw new GitHubApiError(`GitHub API response ${method} ${endpoint} was interrupted: ${detail}`, 0)
-      }
-      let data: T | undefined
-      if (text) {
-        try {
-          data = JSON.parse(text) as T
-        }
-        catch {
-          if (attempt < this.retryAttempts) {
-            await this.sleep(this.retryDelay * 2 ** (attempt - 1))
-            continue
-          }
-          throw new GitHubApiError(`GitHub API returned invalid JSON for ${method} ${endpoint}`, response.status, text)
-        }
-      }
-      if (!response.ok) {
-        const message = typeof data === 'object' && data !== null && 'message' in data
-          ? String((data as { message: unknown }).message)
-          : text || response.statusText
-        if ((response.status === 429 || response.status >= 500) && attempt < this.retryAttempts) {
-          const retryAfter = response.headers.get('retry-after')
-          const reset = response.headers.get('x-ratelimit-reset')
-          const retrySeconds = retryAfter && /^\d+(?:\.\d+)?$/.test(retryAfter)
-            ? Number(retryAfter)
-            : retryAfter ? Math.max(0, (Date.parse(retryAfter) - Date.now()) / 1000) : 0
-          const resetSeconds = reset && /^\d+$/.test(reset) ? Math.max(0, Number(reset) - Date.now() / 1000) : 0
-          const delay = Math.max(this.retryDelay * 2 ** (attempt - 1), retrySeconds * 1000, resetSeconds * 1000)
-          await this.sleep(delay)
-          continue
-        }
-        throw new GitHubApiError(`GitHub API ${method} ${endpoint} failed (${response.status}): ${message}`, response.status, text)
-      }
-      return { status: response.status, data }
-    }
-    throw new GitHubApiError(`GitHub API request ${method} ${endpoint} exhausted retries`, 0)
-  }
-
+export class GitHubClient extends GitHubTransport implements GitHubOperations {
   private getRequest(): GitHubRequest {
     return this.request.bind(this)
+  }
+
+  async readReleaseState(key: string) {
+    return readReleaseState(this.getRequest(), key)
+  }
+
+  async readAutomationState(key: string) {
+    return readAutomationState(this.getRequest(), key)
+  }
+
+  async writeAutomationState(key: string, value: unknown, revision?: string) {
+    return writeAutomationState(this.getRequest(), key, value, revision, {
+      retryAttempts: this.retryAttempts,
+      retryDelay: this.retryDelay,
+      sleep: this.sleep,
+    })
+  }
+
+  async writeReleaseState(key: string, state: ReleaseLifecycleState, revision?: string) {
+    return writeReleaseState(this.getRequest(), key, state, revision, {
+      retryAttempts: this.retryAttempts,
+      retryDelay: this.retryDelay,
+      sleep: this.sleep,
+    })
   }
 
   async ensurePullRequest(options: EnsurePullRequestOptions) {
@@ -140,7 +57,9 @@ export class GitHubClient implements GitHubOperations {
     const listed = await this.request<GitHubPullRequest[]>('GET', `/pulls?${query.toString()}`)
     const existing = listed.data?.[0]
     if (existing) {
-      await this.request<GitHubPullRequest>('PATCH', `/pulls/${existing.number}`, { title: options.title, body: options.body, base: options.base })
+      if (existing.title !== options.title || (existing.body ?? '') !== options.body) {
+        await this.request<GitHubPullRequest>('PATCH', `/pulls/${existing.number}`, { title: options.title, body: options.body })
+      }
       return existing
     }
     try {
@@ -192,6 +111,7 @@ export class GitHubClient implements GitHubOperations {
           ...(options.name === undefined ? {} : { name: options.name }),
           ...(options.body === undefined ? {} : { body: options.body }),
           prerelease: options.prerelease ?? false,
+          draft: false,
         })
         return updated.data ?? existing
       }
@@ -220,6 +140,27 @@ export class GitHubClient implements GitHubOperations {
       }
       return recovered.data
     }
+  }
+
+  /** 只按准确 tag 读取，分页集合不能证明某个已知版本不存在。 */
+  async readRelease(tag: string): Promise<GitHubRelease | undefined> {
+    let response
+    try {
+      response = await this.request<GitHubRelease>('GET', `/releases/tags/${encodeURIComponent(tag)}`)
+    }
+    catch (error) {
+      if (error instanceof GitHubApiError && error.status === 404) {
+        return undefined
+      }
+      throw error
+    }
+    const data = response.data
+    if (!data || Array.isArray(data) || typeof data !== 'object'
+      || !Number.isSafeInteger(data.id) || data.id <= 0 || typeof data.html_url !== 'string'
+      || data.tag_name !== tag || typeof data.draft !== 'boolean' || typeof data.prerelease !== 'boolean') {
+      throw new GitHubApiError(`GitHub returned invalid release response for ${tag}; release state is unknown`, response.status)
+    }
+    return data
   }
 
   async listReleases() {
@@ -261,25 +202,15 @@ export class GitHubClient implements GitHubOperations {
     return readReleasePullRequestContributors(this.getRequest(), target)
   }
 
+  async readTagTarget(tag: string) {
+    return readTagTarget(this.getRequest(), tag)
+  }
+
+  async readBranchHead(branch: string) {
+    return readBranchHead(this.getRequest(), branch)
+  }
+
   async ensureTag(options: EnsureTagOptions) {
-    const endpoint = `/git/ref/tags/${encodeURIComponent(options.tag)}`
-    try {
-      await this.request('GET', endpoint)
-      return
-    }
-    catch (error) {
-      if (!(error instanceof GitHubApiError) || error.status !== 404) {
-        throw error
-      }
-    }
-    try {
-      await this.request('POST', '/git/refs', { ref: `refs/tags/${options.tag}`, sha: options.target })
-    }
-    catch (error) {
-      if (!(error instanceof GitHubApiError) || error.status !== 422) {
-        throw error
-      }
-      await this.request('GET', endpoint)
-    }
+    return ensureTag(this.getRequest(), options)
   }
 }

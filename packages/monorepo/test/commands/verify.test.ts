@@ -15,7 +15,7 @@ describe('verify commands', () => {
     const execFileMock = vi.fn((command: string, args: string[]) => {
       expect(command).toBe('git')
       if (args[0] === 'diff') {
-        return 'packages/monorepo/src/index.ts\npackage.json\n'
+        return 'packages/monorepo/src/index.ts\0package.json\0'
       }
       throw new Error(`unexpected git args: ${args.join(' ')}`)
     })
@@ -44,7 +44,7 @@ describe('verify commands', () => {
     const execFileMock = vi.fn((command: string, args: string[]) => {
       expect(command).toBe('git')
       if (args[0] === 'diff') {
-        return 'packages/monorepo/src/index.ts\n'
+        return 'packages/monorepo/src/index.ts\0'
       }
       throw new Error(`unexpected git args: ${args.join(' ')}`)
     })
@@ -65,10 +65,10 @@ describe('verify commands', () => {
     )
   })
 
-  it('uses the root typecheck when root and child workspaces are both staged', () => {
+  it('runs root and child workspace typechecks once when both are staged', async () => {
     const spawnMock = vi.fn(() => createSpawnResult())
 
-    verifyStagedTypecheck([
+    await verifyStagedTypecheck([
       'packages/monorepo/src/index.ts',
       'packages/monorepo/test/program.test.ts',
       'templates/client/package.json',
@@ -80,14 +80,16 @@ describe('verify commands', () => {
     })
 
     expect(spawnMock.mock.calls).toEqual([
+      ['pnpm', ['--dir', path.join(repoRoot, 'packages/monorepo'), 'typecheck'], expect.objectContaining({ cwd: repoRoot, stdio: 'inherit' })],
+      ['pnpm', ['--dir', path.join(repoRoot, 'templates/client'), 'typecheck'], expect.objectContaining({ cwd: repoRoot, stdio: 'inherit' })],
       ['pnpm', ['--dir', repoRoot, 'typecheck'], expect.objectContaining({ cwd: repoRoot, stdio: 'inherit' })],
     ])
   })
 
-  it('routes package.json files to the owning workspace typecheck', () => {
+  it('routes package.json files to the owning workspace typecheck', async () => {
     const spawnMock = vi.fn(() => createSpawnResult())
 
-    verifyStagedTypecheck([
+    await verifyStagedTypecheck([
       'templates/client/package.json',
     ], {
       cwd: repoRoot,
@@ -99,11 +101,11 @@ describe('verify commands', () => {
     ])
   })
 
-  it('resolves asset template files back to the owning workspace', () => {
+  it('resolves asset template files back to the owning workspace', async () => {
     const spawnMock = vi.fn(() => createSpawnResult())
     const assetsDir = path.join(repoRoot, 'packages/monorepo/assets')
 
-    verifyStagedTypecheck([
+    await verifyStagedTypecheck([
       'commitlint.config.ts',
       'vitest.config.ts',
     ], {
@@ -130,7 +132,7 @@ describe('verify commands', () => {
     ])
   })
 
-  it('runs lint-staged for pre-commit verification', async () => {
+  it('runs Lefthook for pre-commit verification', async () => {
     const spawnMock = vi.fn(() => createSpawnResult())
 
     await verifyPreCommit({
@@ -139,7 +141,7 @@ describe('verify commands', () => {
     })
 
     expect(spawnMock.mock.calls).toEqual([
-      ['pnpm', ['exec', 'lint-staged'], expect.objectContaining({ cwd: repoRoot, stdio: 'inherit' })],
+      ['pnpm', ['exec', 'lefthook', 'run', 'pre-commit'], expect.objectContaining({ cwd: repoRoot, stdio: 'inherit' })],
     ])
   })
 })

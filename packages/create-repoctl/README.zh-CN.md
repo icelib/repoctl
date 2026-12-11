@@ -4,6 +4,8 @@
 
 用于创建 repoctl 管理的 pnpm 与 Turborepo 工作区的推荐 create 命令。
 
+Node.js 25+ 不再内置 Corepack。使用这些版本，或找不到 `corepack` 命令时，先运行 `npm install --global corepack@0.36.0`，再运行 `corepack enable`，然后使用 pnpm。
+
 ```bash
 npm create repoctl@latest
 pnpm create repoctl@latest
@@ -18,7 +20,7 @@ npm create repoctl@latest my-app -- --yes --templates vue-hono
 npx create-repoctl@latest my-app --yes --templates vue-hono
 ```
 
-模板 key：`vue-hono`、`hono-server`、`tsdown`、`vue-lib`、`vitepress`、`cli`。创建完成后运行：
+模板 key：`vue-hono`、`react-vite`、`next`、`hono-server`、`tsdown`、`vue-lib`、`nimbus`、`vitepress`、`cli`。创建完成后运行：
 
 ```bash
 cd <project>
@@ -33,6 +35,6 @@ pnpm exec repo check
 
 ## 项目链接
 
-- 文档：https://repoctl.icebreaker.top
+- 文档：https://repo.icebreaker.top
 - 仓库：https://github.com/icelib/repoctl/tree/main/packages/create-repoctl
 - 问题反馈：https://github.com/icelib/repoctl/issues

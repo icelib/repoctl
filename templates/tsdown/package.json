@@ -6,7 +6,7 @@
   "description": "Internal TypeScript library template shipped with repoctl",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -43,7 +43,7 @@
   ],
   "publishConfig": {},
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown -w",

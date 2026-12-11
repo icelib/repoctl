@@ -1,5 +1,225 @@
 # create-icebreaker
 
+## 2.1.24
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.24
+
+## 2.1.23
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.23
+
+## 2.1.22
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.22
+
+## 2.1.21
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.21
+
+## 2.1.20
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.20
+
+## 2.1.19
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.19
+
+## 2.1.18
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.18
+
+## 2.1.17
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.17
+
+## 2.1.16
+
+### Patch Changes
+
+- Refresh workspace dependencies for the updated release toolchain.
+
+- Updated dependencies:
+  - create-repoctl@1.2.16
+
+## 2.1.15
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.15
+
+## 2.1.14
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.14
+
+## 2.1.13
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.13
+
+## 2.1.12
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.12
+
+## 2.1.11
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.11
+
+## 2.1.10
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.10
+
+## 2.1.9
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.9
+
+## 2.1.8
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.8
+
+## 2.1.7
+
+### Patch Changes
+
+- Require patched Node.js releases (^22.23.4 || ^24.22.1 || >=26.12.1) following the October 2026 security release. Use Node 24.22.1 LTS by default in generated workflows and containers, and validate all supported runtime lines.
+
+  Refresh non-major tooling and template dependencies, including Astro 7.4.0, and align generated project requirements with its Node.js minimum.
+
+- Updated dependencies:
+  - create-repoctl@1.2.7
+
+## 2.1.6
+
+### Patch Changes
+
+- Move canonical documentation links and package homepages to repo.icebreaker.top; separate stable documentation from the unreleased preview site.
+
+  Check catalog dependency values against each package's published source before stable documentation deployment, including build dependencies, while allowing changes to unrelated catalog entries.
+
+  Resolve documentation sites from the upgrade target when using `upgrade --out-dir`, so the destination does not inherit documentation deployment workflows from the calling directory's configuration.
+
+- Updated dependencies:
+  - create-repoctl@1.2.6
+
+## 2.1.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.5
+
+## 2.1.4
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.4
+
+## 2.1.3
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.3
+
+## 2.1.2
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.2.2
+
+## 2.1.1
+
+### Patch Changes
+
+- 修复 npm 发布确认的延迟可见处理并同步发布文档
+
+- Updated dependencies:
+  - create-repoctl@1.2.1
+
+## 2.1.0
+
+### Minor Changes
+
+- Add the react-vite application template with React, TypeScript, Vite, interaction tests, shared linting and workspace library consumption. Include it in initial workspace selection and the Web App creation flow.
+
+  Keep generated lint, test and CI commands independent of source repository build and check scripts.
+
+- Register exact template origins and original/rendered baselines after successful creation. Add read-only instance inventory, explicit historical linking with difference previews, guarded relocation and offline baseline reconstruction. Keep instance provenance separate from managed root assets and never execute historical template scripts.
+
+### Patch Changes
+
+- 新增 react-lib 组件库模板，提供 ESM、公开 props 类型和显式 CSS 出口，保留 React peer 外置，并验证独立 tarball 消费方的类型、样式与交互。
+
+- Updated dependencies:
+  - create-repoctl@1.2.0
+
+## 2.0.8
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.1.0
+
+## 2.0.7
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.0.7
+
+## 2.0.6
+
+### Patch Changes
+
+- Updated dependencies:
+  - create-repoctl@1.0.6
+
 ## 2.0.5
 
 ### Patch Changes

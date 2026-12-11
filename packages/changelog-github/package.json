@@ -1,11 +1,11 @@
 {
   "name": "@icebreakers/changelog-github",
   "type": "module",
-  "version": "2.1.2",
+  "version": "2.1.10",
   "description": "Changesets GitHub changelog formatter for the repoctl development toolchain",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -23,9 +23,14 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "main": "./dist/index.cjs",
@@ -37,7 +42,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
@@ -57,16 +62,16 @@
   "tsd": {
     "directory": "test-d",
     "compilerOptions": {
-      "module": "node16",
+      "module": "nodenext",
       "skipLibCheck": true
     }
   },
   "dependencies": {
     "@changesets/get-github-info": "^1.0.1",
-    "@changesets/types": "^7.0.0",
-    "dotenv": "^18.0.4"
+    "@changesets/types": "^7.1.0",
+    "dotenv": "^18.0.10"
   },
   "devDependencies": {
-    "@changesets/parse": "^1.0.0"
+    "@changesets/parse": "^1.1.0"
   }
 }

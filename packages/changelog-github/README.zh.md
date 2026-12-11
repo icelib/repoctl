@@ -6,7 +6,7 @@
 
 ## 环境要求
 
-- Node.js 22.13+
+- Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`（推荐 24.22.1 LTS）
 - 通过 `GITHUB_TOKEN`、`GH_TOKEN` 或 `.env` 暴露 GitHub Token
 
 ## 安装
@@ -77,6 +77,6 @@ author: @octocat
 
 ## 项目链接
 
-- 文档：https://repoctl.icebreaker.top
+- 文档：https://repo.icebreaker.top
 - 仓库：https://github.com/icelib/repoctl/tree/main/packages/changelog-github
 - 问题反馈：https://github.com/icelib/repoctl/issues

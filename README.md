@@ -25,7 +25,9 @@ repoctl is a task-first CLI for initializing, maintaining, validating, and relea
 
 ## Install
 
-repoctl requires Node.js 22.13 or newer.
+repoctl supports Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`; Node.js 24.22.1 LTS is recommended.
+
+Node.js 25+ does not bundle Corepack. On those versions, or if `corepack` is unavailable, first run `npm install --global corepack@0.36.0`. Then run `corepack enable` so pnpm uses the workspace's declared version.
 
 ```bash
 pnpm add -D repoctl
@@ -67,7 +69,7 @@ pnpm exec repo init
 pnpm exec repo doctor
 ```
 
-Template keys: `vue-hono` (Vue/full-stack), `hono-server` (API), `tsdown` (TypeScript library), `vue-lib` (Vue components), `vitepress` (docs), `cli`. Omit `--templates` for an empty workspace, then `pnpm exec repo new <name> --template <key>`.
+Template keys: `vue-hono` (Vue/full-stack), `react-vite` (React SPA), `next` (Next.js App Router), `hono-server` (API), `tsdown` (TypeScript library), `vue-lib` (Vue components), `react-lib` (React components), `nimbus` (default docs), `vitepress` (Vue docs), `cli`. Omit `--templates` for an empty workspace, then `pnpm exec repo new <name> --template <key>`.
 
 ## Internationalization
 
@@ -121,7 +123,7 @@ keeps its own npm version and release intent.
 
 ## Documentation
 
-- Documentation: https://repoctl.icebreaker.top
+- Documentation: https://repo.icebreaker.top
 - GitHub: https://github.com/icelib/repoctl
 - Issues: https://github.com/icelib/repoctl/issues
 - Security: [SECURITY.md](SECURITY.md)

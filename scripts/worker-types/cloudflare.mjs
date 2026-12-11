@@ -70,35 +70,23 @@ async function withServer(cwd, args, check, port) {
 
 export async function checkCloudflareWorkflows(workspace) {
   console.log('Checking packaged Cloudflare deployment and development workflows...')
-  for (const name of ['client', 'server', 'website']) {
+  for (const name of ['client', 'server']) {
     console.log(`Checking ${name} deployment output...`)
     const cwd = path.join(workspace, 'apps', name)
     // Cold output catches scripts that accidentally deploy stale static assets.
     rmSync(path.join(cwd, '.cloudflare/output'), { recursive: true, force: true })
-    if (name === 'website') {
-      rmSync(path.join(cwd, '.vitepress/dist'), { recursive: true, force: true })
-    }
-    const dryRun = run('pnpm', ['run', 'deploy:dry-run'], cwd)
-    assert.match(dryRun, /Dry run complete/)
-    assert.ok(existsSync(path.join(cwd, '.cloudflare/output/v0')))
-    const config = JSON.parse(readFileSync(path.join(cwd, '.cloudflare/output/v0/workers/default/worker.config.json'), 'utf8'))
+    const dryRun = run('pnpm', ['run', 'deploy:dry-run'], cwd, { includeStderr: true })
+    assert.match(dryRun, /--dry-run: exiting now/)
+    const preview = run('pnpm', ['run', 'deploy:preview', '--dry-run'], cwd, { includeStderr: true })
+    assert.match(preview, /--dry-run: exiting now/)
+    assert.ok(existsSync(path.join(cwd, '.cloudflare/output/v1')))
+    const config = JSON.parse(readFileSync(path.join(cwd, '.cloudflare/output/v1/workers/default/worker.config.json'), 'utf8'))
     assert.deepEqual(config.compatibilityFlags, ['nodejs_compat'])
-    assert.equal(config.compatibilityDate, name === 'website' ? '2026-08-16' : '2025-10-16')
+    assert.equal(config.compatibilityDate, '2025-10-16')
     assert.equal(config.observability.enabled, true)
     if (name === 'client') {
       assert.equal(config.name, 'monorepo-client')
       assert.deepEqual(config.assets, { notFoundHandling: 'single-page-application', runWorkerFirst: ['/api', '/api/*'] })
-    }
-    else if (name === 'website') {
-      // Generated Markdown in deployment output must not become source pages.
-      run('pnpm', ['build'], cwd)
-      assert.equal(config.name, 'repoctl-docs')
-      assert.deepEqual(config.domains, ['repoctl.icebreaker.top'])
-      assert.equal(config.workersDev, false)
-      assert.equal(config.previewUrls, true)
-      assert.equal(config.assets.notFoundHandling, '404-page')
-      assert.equal(config.observability.headSamplingRate, 1)
-      assert.equal(config.manifest, undefined, 'static docs must not acquire an application handler')
     }
     else {
       assert.equal(config.name, 'monorepo-service')
@@ -107,14 +95,14 @@ export async function checkCloudflareWorkflows(workspace) {
 
   const client = path.join(workspace, 'apps/client')
   const clientPort = await availablePort()
-  await withServer(client, ['exec', 'cf', 'dev', '--port', String(clientPort)], async (base) => {
+  await withServer(client, ['exec', 'cf', 'dev', '--', '--port', String(clientPort)], async (base) => {
     assert.match(await (await fetch(base)).text(), /<div id="app">/)
     assert.deepEqual(await (await fetch(`${base}/api`)).json(), { message: 'Hello World' })
   }, clientPort)
 
   const server = path.join(workspace, 'apps/server')
   const serverPort = await availablePort()
-  await withServer(server, ['exec', 'cf', 'dev', '--port', String(serverPort)], async (base) => {
+  await withServer(server, ['exec', 'cf', 'dev', '--', '--port', String(serverPort)], async (base) => {
     assert.match(await (await fetch(base)).text(), /<h1>/)
   }, serverPort)
   // Keep the Node default unchanged, using a free port only in this fixture.
@@ -133,20 +121,10 @@ export async function checkCloudflareWorkflows(workspace) {
     writeFileSync(configPath, nodeConfig)
   }
 
-  const website = path.join(workspace, 'apps/website')
-  const websitePort = await availablePort()
-  await withServer(website, ['exec', 'cf', 'dev', '--port', String(websitePort)], async (base) => {
-    assert.match(await (await fetch(base)).text(), /repoctl/)
-    assert.equal((await fetch(`${base}/missing-cf-test-page`)).status, 404)
-    const redirect = await fetch(`${base}/en/reference/templates`, { redirect: 'manual' })
-    assert.equal(redirect.status, 301)
-    assert.equal(new URL(redirect.headers.get('location'), base).pathname, '/reference/templates')
-  }, websitePort)
-  assert.match(run('pnpm', ['exec', 'cf', 'workers', 'versions', 'create', '--prebuilt', '--dry-run'], website), /Dry run complete/)
-  const rollback = run('pnpm', ['exec', 'cf', 'workers', 'deployments', 'create', '--worker', 'repoctl-docs', '--strategy', 'percentage', '--versions', '[{"version_id":"00000000-0000-4000-8000-000000000001","percentage":100}]', '--dry-run'], website)
+  const rollback = run('pnpm', ['exec', 'cf', 'workers', 'deployments', 'create', '--worker', 'monorepo-service', '--strategy', 'percentage', '--versions', '[{"version_id":"00000000-0000-4000-8000-000000000001","percentage":100}]', '--dry-run'], server)
   const request = JSON.parse(rollback)
   assert.equal(request.method, 'POST')
-  assert.match(request.url, /\/workers\/scripts\/repoctl-docs\/deployments/)
+  assert.match(request.url, /\/workers\/scripts\/monorepo-service\/deployments/)
   assert.equal(request.body.versions[0].percentage, 100)
   assert.equal(request.body.versions[0].version_id, '00000000-0000-4000-8000-000000000001')
   assert.equal(request.query?.force, undefined)

@@ -1,11 +1,11 @@
 {
   "name": "lightningcss-tailwindcss",
   "type": "module",
-  "version": "2.1.1",
+  "version": "2.1.4",
   "description": "Lightning CSS AST utilities for analyzing Tailwind CSS syntax",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -37,7 +37,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
@@ -47,7 +47,7 @@
     "test:types": "tsd",
     "test:dev": "vitest",
     "release": "pnpm publish",
-    "sync": "cnpm sync lightningcss-tailwindcss",
+    "sync": "repo release sync-npmmirror --package lightningcss-tailwindcss",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

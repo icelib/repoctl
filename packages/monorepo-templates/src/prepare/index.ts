@@ -6,11 +6,13 @@ import { templateChoices } from '../../template-data.mjs'
 import { assetsDir, packageDir, templatesDir } from '../paths'
 import { toPublishGitignorePath } from '../utils/gitignore'
 import { shouldSkipTemplatePath } from '../utils/template-filter'
+import { sanitizePublishedConfigContent } from './config'
+import { preparePublishedGithubAssets } from './github'
 import { publishedToolingConfigs, removeSourceRepoReleaseToolingBuildStepContent, sanitizePublishedManifestContent, sanitizePublishedWorkspaceContent } from './published'
+import { sanitizeTemplateManifest } from './template-manifest'
 
-export { removeSourceRepoReleaseToolingBuildStepContent, sanitizePublishedWorkspaceContent } from './published'
+export { removeSourceRepoReleaseToolingBuildStepContent, sanitizePublishedManifestContent, sanitizePublishedWorkspaceContent } from './published'
 
-const huskySkippedEntryPattern = /[\\/]_$/
 // npm intentionally excludes files named `.npmrc` from published tarballs.
 // Keep the managed config under a publishable name and restore the dotfile
 // when it is copied into a generated workspace.
@@ -108,6 +110,10 @@ async function copyAssets(repoRoot: string, overwriteExisting: boolean) {
   const monorepoAssetRoot = path.resolve(repoRoot, 'packages/monorepo/assets')
 
   for (const target of assetTargets) {
+    if (target === '.github') {
+      await preparePublishedGithubAssets(repoRoot, assetsDir, overwriteExisting)
+      continue
+    }
     const packageAsset = path.join(monorepoAssetRoot, toPublishGitignorePath(target))
     const repoAsset = path.join(repoRoot, target)
     const from = publishedAgentSourceFiles.has(target) || !(await pathExists(repoAsset))
@@ -118,11 +124,14 @@ async function copyAssets(repoRoot: string, overwriteExisting: boolean) {
     }
     const to = path.join(assetsDir, toPublishedAssetPath(target))
     const stats = await fs.stat(from)
-    const filter = target === '.husky'
-      ? (src: string) => !huskySkippedEntryPattern.test(src)
-      : undefined
-    const refreshManagedMetadata = ['package.json', '.npmrc', 'pnpm-workspace.yaml', 'AGENTS.md', 'CLAUDE.md'].includes(target)
-    await copyEntry(from, to, overwriteExisting || refreshManagedMetadata, filter)
+    const refreshManagedMetadata = ['package.json', '.npmrc', 'pnpm-workspace.yaml', 'repoctl.config.ts', 'AGENTS.md', 'CLAUDE.md'].includes(target)
+    await copyEntry(from, to, overwriteExisting || refreshManagedMetadata)
+    if (target === 'repoctl.config.ts') {
+      await fs.writeFile(to, sanitizePublishedConfigContent(await fs.readFile(from, 'utf8')))
+    }
+    if (target === 'lefthook.yml') {
+      await fs.copyFile(path.join(monorepoAssetRoot, target), to)
+    }
     if (target === 'tsconfig.json') {
       await fs.writeFile(to, `${JSON.stringify({
         extends: 'repoctl/tsconfig.json',
@@ -180,16 +189,14 @@ async function removeSourceRepoReleaseToolingBuildStep() {
   }
 }
 
-async function removeSourceRepoChecks() {
-  const workflowPath = path.join(assetsDir, '.github/workflows/ci.yml')
-  if (await pathExists(workflowPath)) {
-    const workflow = await fs.readFile(workflowPath, 'utf8')
-    await fs.writeFile(workflowPath, workflow.replace(/\r?\n\s+- name: Check Worker type generation from packaged templates\r?\n\s+run: pnpm test:worker-types\r?\n/g, '\n'))
-  }
+async function sanitizePublishedManifest(repoRoot: string) {
   const manifestPath = path.join(assetsDir, 'package.json')
   if (await pathExists(manifestPath)) {
-    const content = await fs.readFile(manifestPath, 'utf8')
-    await fs.writeFile(manifestPath, sanitizePublishedManifestContent(content))
+    const [content, workspaceContent] = await Promise.all([
+      fs.readFile(manifestPath, 'utf8'),
+      fs.readFile(path.join(repoRoot, 'pnpm-workspace.yaml'), 'utf8'),
+    ])
+    await fs.writeFile(manifestPath, sanitizePublishedManifestContent(content, workspaceContent))
   }
 }
 
@@ -202,6 +209,11 @@ async function copyTemplates(repoRoot: string, overwriteExisting: boolean) {
     const to = path.join(templatesDir, template.source)
     const filter = (src: string) => !shouldSkipTemplatePath(from, src)
     await copyEntry(from, to, overwriteExisting, filter)
+    // Refresh this managed metadata even when filling an existing prepared cache.
+    const manifest = path.join(from, 'package.json')
+    if (await pathExists(manifest)) {
+      await fs.writeFile(path.join(to, 'package.json'), sanitizeTemplateManifest(await fs.readFile(manifest, 'utf8')))
+    }
     await renameGitignoreFiles(to)
   }
 }
@@ -216,12 +228,14 @@ export async function prepareAssets(options: PrepareAssetsOptions = {}) {
   await resetDir(templatesDir, overwriteExisting)
   // Remove the old ignored filename when refreshing an existing local cache.
   await fs.rm(path.join(assetsDir, '.npmrc'), { force: true })
+  await fs.rm(path.join(assetsDir, '.husky'), { recursive: true, force: true })
+  await fs.rm(path.join(assetsDir, 'lint-staged.config.js'), { force: true })
   await copyAssets(repoRoot, overwriteExisting)
   await sanitizePublishedWorkspace()
   await removePublishedReleaseState()
   await writePublishedToolingConfigs()
   await writePublishedAgentSkill(repoRoot)
   await removeSourceRepoReleaseToolingBuildStep()
-  await removeSourceRepoChecks()
+  await sanitizePublishedManifest(repoRoot)
   await copyTemplates(repoRoot, overwriteExisting)
 }

@@ -1,11 +1,11 @@
 {
   "name": "@icebreakers/monorepo-templates",
   "type": "module",
-  "version": "2.0.5",
+  "version": "3.2.11",
   "description": "Built-in project templates and managed workspace assets for repoctl",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -43,7 +43,7 @@
     "templates"
   ],
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
@@ -56,9 +56,10 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@inquirer/checkbox": "^5.2.5",
-    "@inquirer/input": "^5.1.6",
-    "@inquirer/select": "^5.2.5",
+    "@inquirer/checkbox": "^5.3.1",
+    "@inquirer/input": "^5.2.1",
+    "@inquirer/password": "^5.3.1",
+    "@inquirer/select": "^5.3.1",
     "commander": "catalog:",
     "nanoexec": "^1.1.0",
     "yaml": "catalog:"

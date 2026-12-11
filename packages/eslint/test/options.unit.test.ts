@@ -183,12 +183,13 @@ describe('resolveUserOptions', () => {
 
 describe('createBaseRuleSet', () => {
   it('returns the default rules in modern mode', () => {
+    expect(createBaseRuleSet(false)['antfu/reasonable-newline']).toBe('off')
     expect(createBaseRuleSet(false)['unicorn/prefer-number-properties']).toBe('warn')
     expect(createBaseRuleSet(false)['dot-notation']).toBe('off')
     expect(createBaseRuleSet(false)['e18e/ban-dependencies']).toEqual(['warn', {
       allowed: [
         'axios',
-        'lint-staged',
+        'lefthook',
       ],
     }])
     expect(createBaseRuleSet(false)['e18e/prefer-array-to-sorted']).toBe('off')

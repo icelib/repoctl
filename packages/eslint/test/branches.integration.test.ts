@@ -109,7 +109,7 @@ describe('eslint branch config behavior', () => {
     const config = await eslint.calculateConfigForFile(
       path.join(tempDir, 'sample.vue'),
     )
-    const rule = config.rules?.['vue/singleline-html-element-content-newline']
+    const rule = config?.rules?.['vue/singleline-html-element-content-newline'] as unknown
 
     const ruleDisabled = rule === 'off'
       || (Array.isArray(rule) && rule[0] === 0)
@@ -130,7 +130,7 @@ describe('eslint branch config behavior', () => {
       path.join(tempDir, 'sample.vue'),
     )
 
-    const slotRule = config.rules?.['vue/no-deprecated-slot-attribute']
+    const slotRule = config?.rules?.['vue/no-deprecated-slot-attribute'] as unknown
     const slotRuleDisabled = slotRule === 'off'
       || (Array.isArray(slotRule) && slotRule[0] === 0)
     expect(slotRuleDisabled).toBe(true)
@@ -140,7 +140,7 @@ describe('eslint branch config behavior', () => {
     const config = await eslint.calculateConfigForFile(
       path.join(tempDir, 'sample.ts'),
     )
-    const rule = config.rules?.['ts/no-empty-function'] as
+    const rule = config?.rules?.['ts/no-empty-function'] as
       | [string, { allow?: string[] }]
       | undefined
 
@@ -161,10 +161,10 @@ describe('eslint branch config behavior', () => {
       path.join(tempDir, 'sample.ts'),
     )
 
-    const cssRule = cssConfig.rules?.['style/eol-last']
-    const jsonRule = jsonConfig.rules?.['style/eol-last']
-    const jsonUnicornRule = jsonConfig.rules?.['unicorn/prefer-number-properties']
-    const tsRule = tsConfig.rules?.['style/eol-last']
+    const cssRule = cssConfig?.rules?.['style/eol-last'] as unknown
+    const jsonRule = jsonConfig?.rules?.['style/eol-last'] as unknown
+    const jsonUnicornRule = jsonConfig?.rules?.['unicorn/prefer-number-properties'] as unknown
+    const tsRule = tsConfig?.rules?.['style/eol-last'] as unknown
 
     const cssRuleDisabled = cssRule === 'off'
       || (Array.isArray(cssRule) && cssRule[0] === 0)

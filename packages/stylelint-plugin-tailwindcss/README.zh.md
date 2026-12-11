@@ -12,6 +12,8 @@
 虽然包名偏 Tailwind，但它也提供了并行的 `unocss/*` 命名空间，因此在
 UnoCSS 风格项目里也能复用同一套 Stylelint 工作流。
 
+支持 Stylelint `^17.16.0 || ^18.0.0`。
+
 ## 安装
 
 ```bash
@@ -293,6 +295,6 @@ UnoCSS 规则会从被检查文件所在目录向上查找 `uno.config.*` 或
 
 ## 项目链接
 
-- 文档：https://repoctl.icebreaker.top
+- 文档：https://repo.icebreaker.top
 - 仓库：https://github.com/icelib/repoctl/tree/main/packages/stylelint-plugin-tailwindcss
 - 问题反馈：https://github.com/icelib/repoctl/issues

@@ -1,42 +1,50 @@
 import type { GitHubOperations } from './github'
 import type { PublishedPackage, ReleaseOptions } from './types'
 import { spawnSync } from 'node:child_process'
+import semver from 'semver'
+import { resolveCommandConfig } from '../../core/config'
 import { getWorkspacePackages } from '../../core/workspace'
 import { buildReleaseNoteDocument, renderGitHubRelease } from './body'
+import { ReleaseCommandError } from './errors'
 import { GitHubClient } from './github'
-import { capture, getReleaseEnv } from './shared'
+import { verifySource } from './lifecycle/identity'
+import { inspectRegistry } from './lifecycle/registry'
+import { assertReleaseLineVersions, resolveReleaseBranch } from './lines'
+import { getReleaseEnv } from './shared'
 
 export interface ReleaseReconcileOptions extends ReleaseOptions {
   packageName?: string
   packageVersion?: string
   dryRun?: boolean
-  github?: Pick<GitHubOperations, 'listReleases' | 'ensureRelease' | 'ensureTag' | 'enrichReleaseNote' | 'readReleasePullRequestContributors'>
+  github?: Pick<GitHubOperations, 'listReleases' | 'ensureRelease' | 'ensureTag' | 'readTagTarget' | 'enrichReleaseNote' | 'readReleasePullRequestContributors'>
 }
 
-function remoteTagExists(tag: string, options: ReleaseOptions) {
-  return (options.spawn ?? spawnSync)('git', ['ls-remote', '--exit-code', '--refs', 'origin', `refs/tags/${tag}`], {
+function remoteTagTarget(tag: string, options: ReleaseOptions) {
+  const result = (options.spawn ?? spawnSync)('git', ['ls-remote', '--exit-code', 'origin', `refs/tags/${tag}`, `refs/tags/${tag}^{}`], {
     cwd: options.cwd,
+    env: getReleaseEnv(options),
     encoding: 'utf8',
     shell: false,
-    stdio: 'ignore',
-  }).status === 0
-}
-
-function resolveTarget(options: ReleaseOptions) {
-  return getReleaseEnv(options)['GITHUB_SHA']?.trim() || capture('git', ['rev-parse', 'HEAD'], options)
-}
-
-function isPublished(pkg: PublishedPackage, options: ReleaseOptions) {
-  const result = (options.spawn ?? spawnSync)('npm', ['view', `${pkg.name}@${pkg.version}`, 'version'], {
-    cwd: options.cwd,
-    encoding: 'utf8',
-    shell: false,
-    stdio: ['ignore', 'pipe', 'ignore'],
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: 10_000,
   })
-  return result.status === 0 && String(result.stdout ?? '').trim() === pkg.version
+  if (result.status === 2) {
+    return undefined
+  }
+  if (result.status !== 0) {
+    throw new ReleaseCommandError(`Cannot query remote tag ${tag}; state is unknown`)
+  }
+  const refs = String(result.stdout ?? '').trim().split('\n')
+  const resolved = refs.find(ref => ref.endsWith('^{}')) ?? refs[0]
+  const sha = resolved?.split(/\s+/)[0]
+  if (!sha || !/^[a-f0-9]{40}$/.test(sha)) {
+    throw new ReleaseCommandError(`Invalid remote tag response for ${tag}`)
+  }
+  return sha
 }
 
 export async function reconcileRelease(options: ReleaseReconcileOptions) {
+  options = { ...options, config: options.config ?? await resolveCommandConfig('release', options.cwd) ?? {} }
   const github = options.github ?? new GitHubClient()
   if (!github.listReleases || !github.ensureRelease) {
     throw new Error('GitHub release reconcile requires listReleases and ensureRelease operations')
@@ -48,9 +56,14 @@ export async function reconcileRelease(options: ReleaseReconcileOptions) {
     typeof manifest.name === 'string' && typeof manifest.version === 'string'
       ? [{ name: manifest.name, version: manifest.version }]
       : []
-  )).filter(pkg => (!options.packageName || pkg.name === options.packageName) && (!options.packageVersion || pkg.version === options.packageVersion)).filter(pkg => isPublished(pkg, options))
+  )).filter(pkg => (!options.packageName || pkg.name === options.packageName) && (!options.packageVersion || pkg.version === options.packageVersion))
+  if (options.config?.branches) {
+    assertReleaseLineVersions(await resolveReleaseBranch(options), packages)
+  }
   const env = getReleaseEnv(options)
-  const metadata: { repository?: string, serverUrl?: string } = {}
+  const metadata: { repository?: string, serverUrl?: string, summary: boolean } = {
+    summary: options.config?.notes?.mode !== 'full',
+  }
   if (env['GITHUB_REPOSITORY']) {
     metadata.repository = env['GITHUB_REPOSITORY']
   }
@@ -60,7 +73,15 @@ export async function reconcileRelease(options: ReleaseReconcileOptions) {
   const document = await buildReleaseNoteDocument(options.cwd, undefined, metadata, new Set(packages.map(pkg => pkg.name)))
   const repaired: string[] = []
   const pending: string[] = []
+  const publishedPackages: PublishedPackage[] = []
   for (const pkg of packages) {
+    const published = await inspectRegistry(pkg, options)
+    if (!published) {
+      continue
+    }
+    publishedPackages.push(pkg)
+    const target = published.gitHead ?? env['REPO_RELEASE_SOURCE_SHA'] ?? ''
+    await verifySource(pkg, target, options)
     const tag = `${pkg.name}@${pkg.version}`
     const release = existing.get(tag)
     const packageDocument = {
@@ -69,9 +90,14 @@ export async function reconcileRelease(options: ReleaseReconcileOptions) {
       entries: document.entries.filter(entry => entry.packageName === pkg.name && entry.version === pkg.version),
       compareUrls: document.compareUrls.filter(url => url.includes(encodeURIComponent(`${pkg.name}@`))),
     }
-    const body = renderGitHubRelease(packageDocument)
-    const needsTag = !remoteTagExists(tag, options)
-    const needsRelease = !release || release.name !== tag || release.body !== body
+    const body = renderGitHubRelease(packageDocument, metadata)
+    const tagTarget = github.readTagTarget ? await github.readTagTarget(tag) : remoteTagTarget(tag, options)
+    if (tagTarget && tagTarget !== target) {
+      throw new ReleaseCommandError(`Tag target conflict for ${tag}`)
+    }
+    const needsTag = !tagTarget
+    const prerelease = Boolean(semver.prerelease(pkg.version))
+    const needsRelease = !release || release.name !== tag || release.body !== body || Boolean(release.prerelease) !== prerelease
     if (!needsTag && !needsRelease) {
       continue
     }
@@ -80,10 +106,10 @@ export async function reconcileRelease(options: ReleaseReconcileOptions) {
       continue
     }
     if (needsTag && github.ensureTag) {
-      await github.ensureTag({ tag, target: resolveTarget(options) })
+      await github.ensureTag({ tag, target })
     }
-    await github.ensureRelease({ tag, target: resolveTarget(options), name: tag, body })
+    await github.ensureRelease({ tag, target, name: tag, body, prerelease })
     repaired.push(tag)
   }
-  return { repaired, pending, skipped: packages.filter(pkg => !pending.includes(`${pkg.name}@${pkg.version}`)).map(pkg => `${pkg.name}@${pkg.version}`) }
+  return { repaired, pending, skipped: publishedPackages.filter(pkg => !pending.includes(`${pkg.name}@${pkg.version}`)).map(pkg => `${pkg.name}@${pkg.version}`) }
 }

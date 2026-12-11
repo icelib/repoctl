@@ -1,8 +1,6 @@
 {
   "extends": "repoctl/tsconfig.json",
-  "compilerOptions": {
-    "ignoreDeprecations": "6.0"
-  },
+  "compilerOptions": {},
   "references": [
     {
       "path": "./apps/mock"
@@ -63,6 +61,15 @@
     },
     {
       "path": "./templates/vue-lib"
+    },
+    {
+      "path": "./templates/react-vite"
+    },
+    {
+      "path": "./templates/react-lib"
+    },
+    {
+      "path": "./templates/next"
     }
   ],
   "files": []

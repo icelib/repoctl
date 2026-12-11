@@ -3,6 +3,11 @@
   "globalDependencies": [
     "pnpm-lock.yaml"
   ],
+  "globalPassThroughEnv": [
+    "WRANGLER_SEND_METRICS",
+    "WRANGLER_HIDE_BANNER",
+    "WRANGLER_NO_SKILLS_UPDATE_PROMPTS"
+  ],
   "tasks": {
     "build": {
       "dependsOn": [
@@ -11,6 +16,7 @@
       "inputs": [
         "src/**",
         "lib/**",
+        "declarations/**",
         "worker/**",
         "wrangler.{json,jsonc,toml}",
         ".dev.vars*",
@@ -18,9 +24,9 @@
         "package.json",
         "tsconfig*.json",
         "*.config.{js,ts,mjs,mts}",
-        "cloudflare.config.ts",
-        "wrangler.config.ts",
-        "scripts/**"
+        "public/**",
+        "nimbus.json",
+        "index.html"
       ],
       "outputs": [
         "dist/**",
@@ -33,12 +39,14 @@
         "^lint"
       ],
       "inputs": [
-        "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,vue}",
+        "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts,vue,astro,css,scss,less}",
         "**/*.{json,html,md,mdx,yml,yaml}",
         "*.config.{js,ts,mjs,mts}",
         ".eslintrc*",
         ".stylelintrc*",
-        "package.json"
+        "package.json",
+        "public/**",
+        "nimbus.json"
       ],
       "outputs": []
     },
@@ -85,6 +93,7 @@
       "inputs": [
         "src/**",
         "lib/**",
+        "declarations/**",
         "worker/**",
         "wrangler.{json,jsonc,toml}",
         ".dev.vars*",
@@ -92,9 +101,9 @@
         "test/**",
         "package.json",
         "tsconfig*.json",
-        "cloudflare.config.ts",
-        "wrangler.config.ts",
-        "scripts/**"
+        "public/**",
+        "nimbus.json",
+        "*.config.{js,ts,mjs,mts}"
       ],
       "outputs": []
     },

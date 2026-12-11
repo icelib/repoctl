@@ -3,8 +3,11 @@ import process from 'node:process'
 
 const TRACKED_BUILD_ARTIFACT_PATTERNS = [
   /^(?:templates|apps|packages)\/[^/]+\/\.cloudflare\//u,
+  /^(?:templates|apps|packages)\/[^/]+\/\.next\//u,
+  /^(?:templates|apps|packages)\/[^/]+\/next-env\.d\.ts$/u,
   /^packages\/[^/]+\/dist\//u,
   /^apps\/[^/]+\/dist\//u,
+  /^packages\/monorepo-templates\/(?:assets|skeleton|templates)\//u,
   /^(?:templates|apps|packages)\/[^/]+\/worker-configuration\.d\.ts$/u,
 ]
 

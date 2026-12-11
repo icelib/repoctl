@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'pathe'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ afterEach(async () => {
 
 describe('release pull request body', () => {
   it('includes the current package versions and generated changelog entries', async () => {
-    const cwd = await mkdtemp(path.join(tmpdir(), 'repo-release-body-'))
+    const cwd = await realpath(await mkdtemp(path.join(tmpdir(), 'repo-release-body-')))
     tempRoots.push(cwd)
     const packageDir = path.join(cwd, 'packages', 'demo')
     const unchangedDir = path.join(cwd, 'packages', 'unchanged')
@@ -53,13 +53,20 @@ describe('release pull request body', () => {
       '',
       '## 🚀 Features',
       '',
-      '- **@acme/demo@2.0.0**: 增加新的发布能力。',
+      '- **增加新的发布能力。**',
+      '',
+      '<details>',
+      '<summary>Full details</summary>',
+      '',
+      '增加新的发布能力。',
+      '',
+      '</details>',
       '',
       '## Packages',
       '',
-      '| Package | From | To |',
-      '| --- | --- | --- |',
-      '| `@acme/demo` | [`1.0.0`](https://www.npmjs.com/package/@acme/demo/v/1.0.0) | `2.0.0` |',
+      '| Package | From | To | Complete notes |',
+      '| --- | --- | --- | --- |',
+      '| `@acme/demo` | [`1.0.0`](https://www.npmjs.com/package/@acme/demo/v/1.0.0) | `2.0.0` | [CHANGELOG](packages/demo/CHANGELOG.md) |',
     ].join('\n'))
     expect(body).not.toContain('This PR was generated')
     expect(body).not.toContain('.changeset/ledger.yaml')
@@ -150,7 +157,7 @@ describe('release pull request body', () => {
     expect(body).toContain('https://www.npmjs.com/package/@acme/demo/v/1.0.0')
     expect(body).not.toContain('https://www.npmjs.com/package/@acme/demo/v/2.0.0')
     expect(release).toContain('### 🚀 Features')
-    expect(release).toContain('[@acme/demo@2.0.0](https://www.npmjs.com/package/@acme/demo/v/2.0.0)')
+    expect(release).toContain('<summary>新增导出能力。</summary>')
     expect(release).not.toContain('## Packages')
     expect(release).toContain('View changes on GitHub')
   })

@@ -1,12 +1,12 @@
+import type { ReleaseBranchRule } from './lines/types'
 import type { ReleaseOptions } from './types'
-import { readdir, readFile } from 'node:fs/promises'
-import path from 'pathe'
+import { readFile } from 'node:fs/promises'
+import { readPendingIntents } from './intents'
+import { readReleaseBranches, resolveReleaseBranches } from './lines'
 import { capture, getReleaseEnv } from './shared'
 
-const releaseBranches = new Set(['main', 'alpha', 'beta', 'rc', 'next'])
-const prereleaseBranches = new Set(['alpha', 'beta', 'rc', 'next'])
-
 export interface ReleaseTriggerContext {
+  rules?: readonly ReleaseBranchRule[]
   eventName: string
   branch: string
   pendingChangesetFiles: readonly string[]
@@ -63,7 +63,8 @@ export function shouldRunRelease(context: ReleaseTriggerContext) {
     return true
   }
 
-  if (context.eventName !== 'push' || !releaseBranches.has(context.branch)) {
+  const rule = (context.rules ?? resolveReleaseBranches()).find(rule => rule.branch === context.branch)
+  if (context.eventName !== 'push' || !rule) {
     return false
   }
 
@@ -71,24 +72,12 @@ export function shouldRunRelease(context: ReleaseTriggerContext) {
     return true
   }
 
-  if (prereleaseBranches.has(context.branch)) {
+  if (rule.kind === 'prerelease') {
     return false
   }
 
   return isReleaseCommitMessage(context.commitMessage)
     || hasReleaseArtifactPair(context.changedFiles)
-}
-
-async function readPendingChangesetFiles(cwd: string) {
-  try {
-    const entries = await readdir(path.join(cwd, '.changeset'), { withFileTypes: true })
-    return entries
-      .filter(entry => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
-      .map(entry => `.changeset/${entry.name}`)
-  }
-  catch {
-    return []
-  }
 }
 
 function readGitOutput(options: ReleaseOptions, args: string[]) {
@@ -131,9 +120,10 @@ export async function readReleaseTriggerContext(options: ReleaseOptions): Promis
   const sha = env['GITHUB_SHA']?.trim() || 'HEAD'
 
   return {
+    rules: await readReleaseBranches(options),
     eventName,
     branch,
-    pendingChangesetFiles: await readPendingChangesetFiles(options.cwd),
+    pendingChangesetFiles: await readPendingIntents(options.cwd),
     changedFiles: await readChangedFiles(options),
     commitMessage: readGitOutput(options, ['log', '-1', '--format=%s', sha]),
   }

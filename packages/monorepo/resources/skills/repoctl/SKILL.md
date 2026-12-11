@@ -1,6 +1,6 @@
 ---
 name: repoctl
-description: Create and maintain pnpm/Turborepo workspaces with repoctl. Use when the user says 使用 repoctl 创建项目, create a monorepo, pnpm create repoctl@latest, scaffold Vue/Hono/tsdown/vitepress, or run repo init/doctor/new/check.
+description: Create and maintain pnpm/Turborepo workspaces with repoctl. Use when the user says 使用 repoctl 创建项目, create a monorepo, pnpm create repoctl@latest, scaffold Vue/Hono/tsdown/Nimbus/VitePress, or run repo init/doctor/new/check.
 ---
 
 # repoctl
@@ -29,10 +29,11 @@ pnpm exec repo doctor
 | User intent              | `--templates` key  |
 | ------------------------ | ------------------ |
 | Vue / full-stack web app | `vue-hono`         |
+| React SSR / App Router   | `next`             |
 | API / Hono service       | `hono-server`      |
 | TypeScript library / SDK | `tsdown`           |
 | Vue component library    | `vue-lib`          |
-| Documentation site       | `vitepress`        |
+| Documentation site       | `nimbus`           |
 | CLI                      | `cli`              |
 | Unspecified              | omit `--templates` |
 
@@ -55,6 +56,14 @@ pnpm exec repo doctor
 pnpm exec repo check
 ```
 
+## Preview publication and npm trusted publishing
+
+Upgrade to an official npm release of repoctl containing bootstrap, then preview and apply `repo upgrade`. Review and merge `release.yml` before dispatching; both `bootstrap-publish` and `bootstrap-verify` must pin `REPOCTL_BOOTSTRAP_TOOL_VERSION` to the exact published tool version. A source checkout, linked CLI or copied workflow cannot supply an unreleased tool to these isolated jobs.
+
+Use the managed `release.yml` workflow's `mode=bootstrap` to publish one public workspace package with an explicit prerelease version and a preview tag (default `alpha`). The workflow's `dry-run` previews first. Inside its frozen GitHub context, `repo release bootstrap --package <exact-name> --version <prerelease> --dry-run --json` exposes the plan; without `--dry-run`, the default stage prepares checked artifacts and does not upload. Each package reuses the same workflow and its own npm Trusted Publisher configuration. Keep the formal package versions, intents and ledger unchanged.
+
+`oidc-audit` checks exchange permission; it does not satisfy npm's first successful publish deadline. Recover an accepted upload with `verify-run-id` and its original artifacts, never by rebuilding, uploading again or increasing the version. Read `references/commands.md` before dispatching publication or changing trust settings.
+
 ## Do not
 
 - Do not add packages by copying folders.
@@ -66,3 +75,4 @@ pnpm exec repo check
 - `references/templates.md` for template keys and `repo new` flags.
 - `references/commands.md` for other CLI commands.
 - `references/config.md` for `repoctl.config.ts`.
+- `references/knip.md` for explicit unused-code checks and reviewed baselines.

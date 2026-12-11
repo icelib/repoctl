@@ -4,6 +4,8 @@
 
 repoctl 管理工作区的兼容 create 命令。
 
+使用 Node.js 25+ 或找不到 `corepack` 命令时，先运行 `npm install --global corepack@0.36.0`，再运行 `corepack enable`，然后使用 pnpm。
+
 已有自动化可以继续使用：
 
 ```bash
@@ -17,6 +19,6 @@ pnpm create icebreaker
 
 ## 项目链接
 
-- 文档：https://repoctl.icebreaker.top
+- 文档：https://repo.icebreaker.top
 - 仓库：https://github.com/icelib/repoctl/tree/main/packages/create-icebreaker
 - 问题反馈：https://github.com/icelib/repoctl/issues

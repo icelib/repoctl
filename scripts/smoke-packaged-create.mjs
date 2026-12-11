@@ -4,6 +4,9 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
+import { checkConsumerWorkflows } from './packaged-template/workflows.mjs'
+import { checkPackagedTemplateOrigins } from './template-origins/packaged.mjs'
+import { checkPackagedWebsite } from './vitepress/packaged.mjs'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const tempRoot = mkdtempSync(path.join(tmpdir(), 'repoctl-packaged-create-'))
@@ -12,13 +15,14 @@ const bootstrapDir = path.join(tempRoot, 'bootstrap')
 const sourceManifest = JSON.parse(readFileSync(path.join(repoRoot, 'package.json'), 'utf8'))
 const sourceNpmrc = readFileSync(path.join(repoRoot, '.npmrc'), 'utf8')
 
-function run(command, args, cwd) {
+function run(command, args, cwd, env = {}) {
   return execFileSync(command, args, {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, HUSKY: '0', CI: 'true' },
+    env: { ...process.env, LEFTHOOK: '0', CI: 'true', ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
-    timeout: 180_000,
+    timeout: 600_000,
+    maxBuffer: 10 * 1024 * 1024,
   })
 }
 
@@ -50,6 +54,7 @@ function linkPackageDependencies(packageName, sourcePackageName) {
 }
 
 function checkWorkspace(workspaceDir) {
+  checkConsumerWorkflows(workspaceDir)
   const manifest = readJson(path.join(workspaceDir, 'package.json'))
   assert.equal(manifest.packageManager, sourceManifest.packageManager)
   assert.equal(manifest.devDependencies?.repoctl, 'latest')
@@ -82,6 +87,7 @@ try {
   linkPackageDependencies('@icebreakers/monorepo-templates', 'monorepo-templates')
 
   const installedTemplates = path.join(bootstrapDir, 'node_modules/@icebreakers/monorepo-templates')
+  checkConsumerWorkflows(path.join(installedTemplates, 'assets'))
   assert.equal(readJson(path.join(installedTemplates, 'assets/package.json')).packageManager, sourceManifest.packageManager)
   const reportedManager = run(process.execPath, [
     '--input-type=module',
@@ -95,6 +101,7 @@ try {
   const workspaceDir = path.join(tempRoot, 'workspace')
   const output = run(process.execPath, [cliPath, workspaceDir, '--yes', '--templates', 'tsdown'], bootstrapDir)
   checkWorkspace(workspaceDir)
+  await checkPackagedTemplateOrigins(workspaceDir, installedTemplates, tempRoot)
   assert.ok(output.includes('  corepack enable\n  pnpm install\n'), 'next steps must enable Corepack before installation')
 
   // Launch from the source root so Corepack selects its pnpm, then verify that
@@ -109,7 +116,13 @@ try {
     'generated workspaces must reject a mismatched pnpm version',
   )
   console.log(`Packaged create smoke passed with ${sourceManifest.packageManager}.`)
+  await checkPackagedWebsite({ cliPath, bootstrapDir, tempRoot, run })
 }
 finally {
-  rmSync(tempRoot, { force: true, recursive: true })
+  if (process.env.REPOCTL_SMOKE_KEEP_TEMP) {
+    console.log(`Retained smoke workspace: ${tempRoot}`)
+  }
+  else {
+    rmSync(tempRoot, { force: true, recursive: true })
+  }
 }

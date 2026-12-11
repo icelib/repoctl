@@ -33,6 +33,23 @@ describe('built public release lifecycle with visibility confirmation', () => {
     expect(github.ensureRelease.mock.invocationCallOrder.at(-1)).toBeLessThan(h.spawn.mock.invocationCallOrder.at(-1)!)
   })
 
+  it('keeps metadata and post-publish hooks pending while an accepted version propagates beyond five minutes', async () => {
+    const github = { ensurePullRequest: vi.fn(), ensureRelease: vi.fn(), ensureTag: vi.fn() }
+    const h = await publishHarness([{ status: 0, summary: [a, b] }], (spec, { elapsed }) => {
+      expect(github.ensureTag).not.toHaveBeenCalled()
+      expect(github.ensureRelease).not.toHaveBeenCalled()
+      expect(h.calls.some(call => call.command === 'pnpm' && call.args[1] === 'after')).toBe(false)
+      return spec === `${a.name}@${a.version}` || elapsed >= 310_000 ? '1.0.0' : ''
+    })
+
+    await expect(releaseCi({ ...h.options, mode: 'publish', github })).resolves.toEqual([a, b])
+    expect(h.uploads()).toHaveLength(1)
+    expect(h.sleep.mock.calls.reduce((sum, [ms]) => sum + ms, 0)).toBe(310_000)
+    expect(github.ensureTag).toHaveBeenCalledTimes(2)
+    expect(github.ensureRelease).toHaveBeenCalledTimes(2)
+    expect(h.calls.filter(call => call.command === 'pnpm' && call.args[1] === 'after')).toHaveLength(1)
+  })
+
   it('does not run metadata or post-publish hooks after confirmation times out', async () => {
     const h = await publishHarness([{ status: 0, summary: [a, b] }], () => '')
     const github = { ensurePullRequest: vi.fn(), ensureRelease: vi.fn(), ensureTag: vi.fn() }
@@ -52,13 +69,14 @@ describe('built public release lifecycle with visibility confirmation', () => {
   })
 
   it.each([true, false])('pushes prereleases only after visibility confirmation (visible: %s)', async (visible) => {
-    const h = await publishHarness([{ status: 0, summary: [a, b] }], (_spec, { elapsed }) => visible && elapsed >= 10_000 ? '1.0.0' : '')
+    const packages = [a, b].map(pkg => ({ ...pkg, version: '1.0.1-alpha.0' }))
+    const h = await publishHarness([{ status: 0, summary: packages }], (_spec, { elapsed }) => visible && elapsed >= 10_000 ? '1.0.1-alpha.0' : '', packages)
     await writePendingIntent(h.cwd)
     await writeFile(path.join(h.cwd, 'pnpm-workspace.yaml'), 'packages:\n  - packages/*\nversioning:\n  lanes:\n    repoctl: alpha\n    "@scope/b": alpha\n')
     const github = { ensurePullRequest: vi.fn(), ensureRelease: vi.fn(), ensureTag: vi.fn() }
     const promise = releaseCi({ ...h.options, branch: 'alpha', github })
     if (visible) {
-      await expect(promise).resolves.toEqual([a, b])
+      await expect(promise).resolves.toEqual(packages)
     }
     else {
       await expect(promise).rejects.toThrow('visibility confirmation timed out')

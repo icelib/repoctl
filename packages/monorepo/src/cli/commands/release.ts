@@ -1,9 +1,18 @@
 import type { Command } from '@icebreakers/monorepo-templates'
-import type { ReleaseOptions } from '../../commands/release/types'
+import type { ReleaseCiStage, ReleaseMode, ReleaseOptions } from '../../commands/release/types'
 import process from 'node:process'
+import { resolveReleaseMode } from '../../commands/release/shared'
 import { resolveCommandConfig } from '../../core/config'
+import { resolveCommandValues } from '../../core/config/resolution'
 import { logger } from '../../core/logger'
 import { localize } from '../../i18n'
+import { registerAutoChangeset } from './release/auto-changeset'
+import { registerBootstrap } from './release/bootstrap'
+import { registerNightly } from './release/nightly'
+import { registerNpmMirror } from './release/npmmirror'
+import { registerReleasePlan } from './release/plan'
+import { registerSnapshot } from './release/snapshot'
+import { registerReleasePreparationValidation } from './release/validation'
 
 async function runReleaseAction(action: () => void | Promise<void>) {
   try {
@@ -16,7 +25,7 @@ async function runReleaseAction(action: () => void | Promise<void>) {
 }
 
 async function resolveReleaseOptions(cwd: string): Promise<ReleaseOptions> {
-  const config = await resolveCommandConfig('release', cwd)
+  const config = resolveCommandValues('release', await resolveCommandConfig('release', cwd)).values
   return {
     cwd,
     ...(config ? { config } : {}),
@@ -25,25 +34,39 @@ async function resolveReleaseOptions(cwd: string): Promise<ReleaseOptions> {
 
 export function registerReleaseCommands(program: Command, cwd: string) {
   const releaseCommand = program.command('release').description(localize('Release and pnpm versioning commands', '发布与 pnpm versioning 工具集'))
+  registerReleasePlan(releaseCommand, cwd)
+  registerBootstrap(releaseCommand, cwd)
+  registerSnapshot(releaseCommand, cwd)
+  registerNightly(releaseCommand, cwd)
+  registerNpmMirror(releaseCommand, cwd)
+  registerReleasePreparationValidation(releaseCommand, cwd)
+  registerAutoChangeset(releaseCommand, cwd)
 
   releaseCommand.command('ci')
     .description(localize('Prepare, publish, or recover versions in CI', '在 CI 中自动准备、发布和恢复版本'))
-    .option('--mode <mode>', localize('auto / prepare / publish / publish-unpublished / reconcile', 'auto / prepare / publish / publish-unpublished / reconcile'), 'auto')
-    .option('--package <name>', localize('Package used by publish-unpublished mode', 'publish-unpublished 使用的 package'))
+    .option('--stage <stage>', 'all / plan / verify / prepare / upload / confirm / finalize', 'all')
+    .option('--mode <mode>', 'auto / prepare / publish / publish-unpublished / reconcile / oidc-audit', 'auto')
+    .option('--package <name>', localize('Exact package for recovery or OIDC audit', '恢复发布或 OIDC 审计精确指定的 package'))
     .option('--version <version>', localize('Version used by publish-unpublished mode', 'publish-unpublished 使用的版本'))
+    .option('--source-sha <sha>', localize('Recover a prepared release from the selected line history', '从所选发布线的历史提交恢复整批发布'))
     .option('--dry-run', localize('Preview reconcile changes without updating GitHub', '只预览 reconcile 变更，不更新 GitHub'))
-    .action(async (opts: { mode?: 'auto' | 'prepare' | 'publish' | 'publish-unpublished' | 'reconcile', package?: string, version?: string, dryRun?: boolean }) => {
+    .action(async (opts: { stage?: ReleaseCiStage, mode?: ReleaseMode, package?: string, version?: string, sourceSha?: string, dryRun?: boolean }) => {
       await runReleaseAction(async () => {
         const { releaseCi } = await import('@/commands')
-        const releaseOptions = await resolveReleaseOptions(cwd)
+        const mode = resolveReleaseMode(opts)
+        const releaseOptions = mode === 'oidc-audit' ? { cwd } : await resolveReleaseOptions(cwd)
         await releaseCi({
           ...releaseOptions,
+          ...(opts.stage ? { stage: opts.stage } : {}),
           ...(opts.mode ? { mode: opts.mode } : {}),
-          ...(opts.package ? { packageName: opts.package } : {}),
+          ...(opts.package !== undefined ? { packageName: opts.package } : {}),
           ...(opts.version ? { packageVersion: opts.version } : {}),
+          ...(opts.sourceSha ? { sourceSha: opts.sourceSha } : {}),
           ...(opts.dryRun ? { dryRun: true } : {}),
         })
-        logger.success(localize('Release CI finished.', 'Release CI 完成。'))
+        if (mode !== 'oidc-audit') {
+          logger.success(localize('Release CI finished.', 'Release CI 完成。'))
+        }
       })
     })
 
@@ -72,7 +95,7 @@ export function registerReleaseCommands(program: Command, cwd: string) {
     })
 
   const stableCommand = releaseCommand.command('stable')
-    .description(localize('Run a stable release from main', '在 main 分支执行正式发布'))
+    .description(localize('Run a stable release from the configured release line', '在配置的正式发布线执行发布'))
     .action(async () => {
       await runReleaseAction(async () => {
         const { releaseCi } = await import('@/commands')
@@ -92,7 +115,7 @@ export function registerReleaseCommands(program: Command, cwd: string) {
     })
 
   stableCommand.command('publish')
-    .description(localize('Publish versions on main that are not yet on npm', '发布 main 分支上尚未发布的包'))
+    .description(localize('Publish prepared versions from the configured release line', '发布所选发布线已经准备的包版本'))
     .action(async () => {
       await runReleaseAction(async () => {
         const { releaseCi } = await import('@/commands')
@@ -105,7 +128,7 @@ export function registerReleaseCommands(program: Command, cwd: string) {
 
   preCommand.command('publish')
     .alias('run')
-    .description(localize('Publish a prerelease from an alpha, beta, rc, or next lane', '在 alpha/beta/rc/next 分支发布 prerelease'))
+    .description(localize('Publish from a configured prerelease branch', '在已配置的预发布分支发布 prerelease'))
     .action(async () => {
       await runReleaseAction(async () => {
         const { releaseCi } = await import('@/commands')
@@ -116,7 +139,7 @@ export function registerReleaseCommands(program: Command, cwd: string) {
 
   preCommand.command('enter')
     .description(localize('Enter a pnpm prerelease lane', '进入 pnpm prerelease lane'))
-    .argument('<tag>', localize('alpha / beta / rc / next', 'alpha / beta / rc / next'))
+    .argument('<tag>', localize('Configured pnpm prerelease lane', '已配置的 pnpm 预发布 lane'))
     .action(async (tag: string) => {
       await runReleaseAction(async () => {
         const { enterPrerelease } = await import('@/commands')
@@ -130,8 +153,8 @@ export function registerReleaseCommands(program: Command, cwd: string) {
     .action(async () => {
       await runReleaseAction(async () => {
         const { exitPrerelease } = await import('@/commands')
-        await exitPrerelease({ cwd })
-        logger.success(localize('Exited prerelease mode.', '已退出预发布模式。'))
+        const target = await exitPrerelease({ cwd })
+        logger.success(localize(`Exited prerelease mode. Stable target: ${target.branch}.`, `已退出预发布模式，正式目标分支：${target.branch}。`))
       })
     })
 }

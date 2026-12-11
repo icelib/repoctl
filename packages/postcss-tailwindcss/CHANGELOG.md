@@ -1,5 +1,67 @@
 # postcss-tailwindcss
 
+## 3.1.12
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+## 3.1.11
+
+### Patch Changes
+
+- Publish catalog dependency updates for Stylelint and Tailwind CSS packages
+
+## 3.1.10
+
+### Patch Changes
+
+- Refresh stable workspace dependencies and align pnpm 12.21.0 snapshot tooling.
+
+## 3.1.9
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, review Nimbus 0.20 migrations, and align snapshot workflows with pnpm 12.18.0.
+
+## 3.1.8
+
+### Patch Changes
+
+- Refresh stable workspace dependencies and packaged template tooling.
+
+## 3.1.7
+
+### Patch Changes
+
+- Refresh published tooling dependencies and project template assets.
+
+## 3.1.6
+
+### Patch Changes
+
+- Update stable dependencies across the shared tooling, runtime packages, and generated templates.
+
+## 3.1.5
+
+### Patch Changes
+
+- Require patched Node.js releases (^22.23.4 || ^24.22.1 || >=26.12.1) following the October 2026 security release. Use Node 24.22.1 LTS by default in generated workflows and containers, and validate all supported runtime lines.
+
+  Refresh non-major tooling and template dependencies, including Astro 7.4.0, and align generated project requirements with its Node.js minimum.
+
+## 3.1.4
+
+### Patch Changes
+
+- Move canonical documentation links and package homepages to repo.icebreaker.top; separate stable documentation from the unreleased preview site.
+
+  Check catalog dependency values against each package's published source before stable documentation deployment, including build dependencies, while allowing changes to unrelated catalog entries.
+
+  Resolve documentation sites from the upgrade target when using `upgrade --out-dir`, so the destination does not inherit documentation deployment workflows from the calling directory's configuration.
+
+- 更新依赖、共享 lint 配置及项目模板的工具链版本，并同步 GitHub App token action。
+
 ## 3.1.3
 
 ### Patch Changes

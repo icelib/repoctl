@@ -1,5 +1,91 @@
 # @icebreakers/mock
 
+## 0.0.65
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.9
+
+## 0.0.64
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.8
+
+## 0.0.63
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.7
+
+## 0.0.62
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.6
+
+## 0.0.61
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.5
+
+## 0.0.60
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.4
+
+## 0.0.59
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.3
+
+## 0.0.58
+
+### Patch Changes
+
+- Refresh workspace dependencies for the updated release toolchain.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.2
+
+## 0.0.57
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.1
+
+## 0.0.56
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.0
+
+## 0.0.55
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@5.1.5
+
+## 0.0.54
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@5.1.4
+
 ## 0.0.53
 
 ### Patch Changes

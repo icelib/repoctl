@@ -1,5 +1,179 @@
 # @icebreakers/eslint-config
 
+## 8.0.24
+
+### Patch Changes
+
+- Refresh compatible dependencies and improve compact release note summaries.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.9
+
+## 8.0.23
+
+### Patch Changes
+
+- 放宽 repoctl 运行时依赖闭包中的 peer 版本约束，减少宿主项目安装时的版本冲突。
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.8
+
+## 8.0.22
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.7
+
+## 8.0.21
+
+### Patch Changes
+
+- Refresh stable dependencies and toolchain pins
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.6
+
+## 8.0.20
+
+### Patch Changes
+
+- Refresh stable workspace dependencies and align pnpm 12.21.0 snapshot tooling.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.5
+
+## 8.0.19
+
+### Patch Changes
+
+- 绑定 ESLint 公开声明的 TypeScript 6 API 依赖，修复 TypeScript 7 消费项目中的严格类型检查与 nightly 包验证。
+
+- Refresh stable workspace and generated tooling dependencies, review Nimbus 0.20 migrations, and align snapshot workflows with pnpm 12.18.0.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.4
+
+## 8.0.18
+
+### Patch Changes
+
+- 升级核心引擎、代码检查配置和模板的稳定版依赖，同步 Playwright、Storybook 生成器及其工作流版本，保留编译器 API 所需的兼容版本。
+
+## 8.0.17
+
+### Patch Changes
+
+- Refresh stable workspace dependencies and packaged template tooling.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.3
+
+## 8.0.16
+
+### Patch Changes
+
+- Refresh published tooling dependencies and project template assets.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.2
+
+## 8.0.15
+
+### Patch Changes
+
+- 构建时打包固定的 SCSS 插件与 Vue、排序预设实现并保留许可证，移除发布包中不兼容 Stylelint 18 的传递 peer 依赖；保留 SCSS 指令的专用规则校验，修复合法 @mixin 和组合 Sass 表达式被核心规则误报；新增隔离 tarball 严格安装、CSS/SCSS/Vue/WXSS 规则与修复以及 ESLint 样式桥接验证。
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.1
+
+## 8.0.14
+
+### Patch Changes
+
+- chore(deps): update dependency @antfu/eslint-config to v10 (#1138)
+
+## 8.0.13
+
+### Patch Changes
+
+- Update stable dependencies across the shared tooling, runtime packages, and generated templates.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.0
+
+## 8.0.12
+
+### Patch Changes
+
+- Publish the updated conventional commit rules and React ESLint runtime dependencies.
+
+## 8.0.11
+
+### Patch Changes
+
+- Require patched Node.js releases (^22.23.4 || ^24.22.1 || >=26.12.1) following the October 2026 security release. Use Node 24.22.1 LTS by default in generated workflows and containers, and validate all supported runtime lines.
+
+  Refresh non-major tooling and template dependencies, including Astro 7.4.0, and align generated project requirements with its Node.js minimum.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@5.1.5
+
+## 8.0.10
+
+### Patch Changes
+
+- Move canonical documentation links and package homepages to repo.icebreaker.top; separate stable documentation from the unreleased preview site.
+
+  Check catalog dependency values against each package's published source before stable documentation deployment, including build dependencies, while allowing changes to unrelated catalog entries.
+
+  Resolve documentation sites from the upgrade target when using `upgrade --out-dir`, so the destination does not inherit documentation deployment workflows from the calling directory's configuration.
+
+- Fix published declaration boundaries and validate Node package consumers with an isolated type toolchain so all public packages can pass strict nightly artifact checks.
+
+- 更新依赖、共享 lint 配置及项目模板的工具链版本，并同步 GitHub App token action。
+
+- 更新共享 lint、changelog 与项目模板依赖，升级 pnpm 和 Next.js 安全补丁，并保留 React 组件库对 19.3.0 的兼容范围。
+
+- Replace Husky and lint-staged with native Lefthook jobs in source and generated workspaces. Remove the Husky/lint-staged tooling fields, exported types and configuration factories, and replace the lint-staged init target with lefthook. Default hook upgrades migrate configuration, dependencies and installation scripts together; custom hooks require manual migration. Failed checks block commits while retaining completed fixes and protecting unstaged changes.
+
+- 修复多格式构建并发写入共享许可证时，在 Windows 上可能触发的文件占用错误。由构建器统一复制许可证，保留单格式构建、重复刷新和复制失败报告。
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@5.1.4
+
+## 8.0.9
+
+### Patch Changes
+
+- chore(deps): update all non-major dependencies (#1051)
+
+## 8.0.8
+
+### Patch Changes
+
+- chore(deps): update all non-major dependencies (#935)
+
+## 8.0.7
+
+### Patch Changes
+
+- chore(deps): update all non-major dependencies (#930)
+
+- chore(deps): update all non-major dependencies (#933)
+
+## 8.0.6
+
+### Patch Changes
+
+- chore(deps): update dependency @eslint-react/eslint-plugin to ^5.23.1 (#924)
+
+## 8.0.5
+
+### Patch Changes
+
+- chore(deps): update all non-major dependencies (#920)
+
 ## 8.0.4
 
 ### Patch Changes

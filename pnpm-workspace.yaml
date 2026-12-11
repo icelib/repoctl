@@ -5,14 +5,19 @@ packages:
   - '!**/test/**'
 
 catalog:
-  '@commitlint/cli': ^21.2.3
+  '@commitlint/cli': ^21.3.0
   '@types/semver': ^7.8.0
-  commander: ^15.0.0
+  '@typescript/typescript6': 6.0.2
+  commander: ^15.1.0
   comment-json: ^5.0.0
-  postcss: ^8.5.28
-  semver: ^7.8.5
-  stylelint: ^17.15.0
-  vitest: ^5.0.2
+  defu: ^6.1.7
+  esbuild: ^0.28.2
+  lefthook: 2.2.4
+  postcss: ^8.5.34
+  semver: ^7.8.6
+  stylelint: ^18.1.0
+  tailwindcss: ^4.3.5
+  tsd: ^0.33.0
   yaml: ^2.9.1
 
 minimumReleaseAge: 0
@@ -28,6 +33,7 @@ versioning:
     storage: repository
 
 allowBuilds:
+  lefthook: true
   '@tailwindcss/oxide': true
   esbuild: true
   msgpackr-extract: true
@@ -35,15 +41,27 @@ allowBuilds:
   vue-demi: true
   workerd: true
 overrides:
-  prettier: 3.9.9
-  typescript: 6.0.3
-  vite: 8.3.1
-  postcss: 8.5.28
-  postcss-selector-parser: 7.1.6
-  js-yaml: 5.4.2
-  nanoid: 6.0.1
-  brace-expansion: 5.0.12
+  prettier: 3.10.1
+  # ATTW relies on the compiler internals of its pinned TypeScript version.
+  '@arethetypeswrong/core>typescript': 5.9.3
+  # astro2tsx uses the legacy WASM bridge with emnapi core 1.x.
+  # Pin only that bridge's runtime; Rolldown's core/runtime 2.x pair must stay aligned.
+  '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
+  vite: 8.4.0
+  postcss: 8.5.34
+  postcss-selector-parser: 7.2.1
+  js-yaml: 5.5.0
+  nanoid: 6.0.2
+  brace-expansion: 5.0.13
+  # Older minimatch imports the CommonJS default; v5 only exports named functions.
+  minimatch@<4>brace-expansion: 1.1.22
+  minimatch@>=4 <10>brace-expansion: 2.1.8
   cross-spawn: 7.0.6
   adm-zip: 0.6.1
-  uuid: 14.0.2
+  uuid: 14.0.3
   esbuild: 0.28.2
+  # Patch vulnerable transitive dependencies while keeping each override scoped to affected ranges.
+  oxfmt>tinypool: 2.2.0
+  glob@<14: 14.0.6
+  minimatch@>=7 <11: 11.0.9
+  micromark-extension-math>katex: 0.19.1

@@ -1,7 +1,6 @@
 import {
   PRESET_RECESS_ORDER,
   PRESET_STANDARD_SCSS,
-  PRESET_VUE_SCSS,
 } from '@/constants'
 
 async function loadConfig() {
@@ -12,6 +11,10 @@ const DISABLE_IMPORT_META_RESOLVE_ENV = 'ICEBREAKER_STYLELINT_DISABLE_IMPORT_MET
 
 function normalizePath(value: string) {
   return value.replaceAll('\\', '/')
+}
+
+function expectBundledStandardScssPreset(value: string) {
+  expect(normalizePath(value)).toMatch(/\/presets\/stylelint-config-standard-scss\.mjs$/)
 }
 
 function normalizeExtendsList(config: { extends?: string | string[] }) {
@@ -53,7 +56,7 @@ describe('createIcebreakerStylelintConfig', () => {
 
     expect(normalizeExtendsList(config)).toEqual([
       expect.stringContaining(PRESET_STANDARD_SCSS),
-      expect.stringContaining(PRESET_VUE_SCSS),
+      expect.stringContaining('stylelint-config-recommended-vue.mjs'),
       expect.stringContaining(PRESET_RECESS_ORDER),
     ])
     expect(config.plugins).toHaveLength(4)
@@ -201,47 +204,16 @@ describe('createIcebreakerStylelintConfig', () => {
     expect(config.rules?.['property-no-vendor-prefix']).toBeNull()
   })
 
-  it('uses require.resolve when import.meta.resolve is disabled', async () => {
-    vi.doMock('node:module', () => {
-      return {
-        createRequire: () => {
-          return {
-            resolve: (specifier: string) => `/virtual/${specifier}`,
-          }
-        },
-      }
-    })
-
+  it('resolves all presets from its own package when external resolvers are unavailable', async () => {
+    vi.doMock('node:module', () => ({
+      createRequire: () => {
+        throw new Error('external resolver unavailable')
+      },
+    }))
     const { createIcebreakerStylelintConfig } = await withImportMetaResolveDisabled(loadConfig)
-    const config = createIcebreakerStylelintConfig()
-
-    expect(config.extends).toEqual([
-      `/virtual/${PRESET_STANDARD_SCSS}`,
-      `/virtual/${PRESET_VUE_SCSS}`,
-      `/virtual/${PRESET_RECESS_ORDER}`,
-    ])
-  })
-
-  it('falls back to module specifiers when require.resolve fails', async () => {
-    vi.doMock('node:module', () => {
-      return {
-        createRequire: () => {
-          return {
-            resolve: () => {
-              throw new Error('resolve failed')
-            },
-          }
-        },
-      }
-    })
-
-    const { createIcebreakerStylelintConfig } = await withImportMetaResolveDisabled(loadConfig)
-    const config = createIcebreakerStylelintConfig()
-
-    expect(normalizeExtendsList(config)).toEqual([
-      PRESET_STANDARD_SCSS,
-      PRESET_VUE_SCSS,
-      PRESET_RECESS_ORDER,
-    ])
+    const extendsList = normalizeExtendsList(createIcebreakerStylelintConfig())
+    expectBundledStandardScssPreset(extendsList[0] ?? '')
+    expect(extendsList[1]).toMatch(/\/presets\/stylelint-config-recommended-vue\.mjs$/)
+    expect(extendsList[2]).toMatch(/\/presets\/stylelint-config-recess-order\.mjs$/)
   })
 })

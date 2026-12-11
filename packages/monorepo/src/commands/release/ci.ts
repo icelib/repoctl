@@ -1,162 +1,84 @@
-import type { GitHubOperations } from './github'
-import type { PublishedPackage, ReleaseCiOptions, ReleaseMode, ReleaseOptions } from './types'
-import { spawnSync } from 'node:child_process'
+import type { ReleaseCiOptions } from './types'
+import { resolveCommandConfig } from '../../core/config'
 import { logger } from '../../core/logger'
-import { resolveRepoctlLocale } from '../../i18n'
-import { buildReleaseNoteDocument, readPendingIntentCommits, readWorkspaceVersions, renderGitHubRelease, renderReleasePullRequest } from './body'
+import { buildReleaseNoteDocument, readPendingIntentCommits } from './body'
 import { ReleaseCommandError } from './errors'
-import { GitHubClient } from './github'
 import { runAfterPublishHooks, runQualityScripts, runReleaseHooks } from './hooks'
+import { publishLifecycle } from './lifecycle'
+import { assertReleaseLineVersions, releasePullRequestHead, resolveReleaseBranch, resolveStableReleaseBranch } from './lines'
+import { publishMetadata, resolveGitHub, resolveReleaseLocale } from './metadata'
+import { renderBoundedReleasePullRequest } from './notes/pull-request'
+import { runReleaseOidcAudit } from './oidc'
 import { releasePrerelease } from './prerelease'
-import { publishWithRetry } from './publish'
+import { getPublishCandidates, publishWithRetry } from './publish'
 import { reconcileRelease } from './reconcile'
-import { capture, clearPublishSummary, getReleaseEnv, hasPendingIntents, readPublishSummary, resolveBranch, run } from './shared'
-import { prepareStable, publishStable } from './stable'
+import { recoverSource } from './recovery/source'
+import { capture, clearPublishSummary, getReleaseEnv, hasPendingIntents, readPublishSummary, resolveReleaseMode, run } from './shared'
+import { assertStablePublish, prepareStableReleases, publishStable } from './stable'
+import { releaseCiStage } from './stages'
 import { readReleaseTriggerContext, shouldRunRelease } from './trigger'
-import { prereleaseBranches } from './types'
-
-const releaseBranch = 'release/pnpm-version'
-
-function gitRefExists(ref: string, options: ReleaseOptions) {
-  return (options.spawn ?? spawnSync)('git', ['rev-parse', '--verify', '--quiet', ref], {
-    cwd: options.cwd,
-    encoding: 'utf8',
-    shell: false,
-    stdio: 'ignore',
-  }).status === 0
-}
-
-function remoteTagExists(tag: string, options: ReleaseOptions) {
-  return (options.spawn ?? spawnSync)('git', ['ls-remote', '--exit-code', '--refs', 'origin', `refs/tags/${tag}`], {
-    cwd: options.cwd,
-    encoding: 'utf8',
-    shell: false,
-    stdio: 'ignore',
-  }).status === 0
-}
-
-function resolveGitHub(options: ReleaseCiOptions): GitHubOperations {
-  return options.github ?? new GitHubClient()
-}
-
-function resolveTarget(options: ReleaseOptions) {
-  return getReleaseEnv(options)['GITHUB_SHA']?.trim() || capture('git', ['rev-parse', 'HEAD'], options)
-}
-
-function resolveReleaseLocale(options: ReleaseOptions) {
-  return resolveRepoctlLocale({ env: getReleaseEnv(options) })
-}
-
-function formatPublishedPackageSummary(packages: PublishedPackage[]) {
-  return [
-    'Published packages:',
-    ...(packages.length
-      ? packages.map(pkg => `  - ${pkg.name}@${pkg.version}`)
-      : ['  (none)']),
-  ].join('\n')
-}
-
-async function publishMetadata(packages: PublishedPackage[], options: ReleaseCiOptions, prerelease = false) {
-  if (!packages.length) {
-    logger.success(formatPublishedPackageSummary(packages))
-    return
-  }
-  const github = resolveGitHub(options)
-  const target = resolveTarget(options)
-  const releaseEnv = getReleaseEnv(options)
-  let releaseContributors: string[] = []
-  if (github.readReleasePullRequestContributors) {
-    try {
-      releaseContributors = await github.readReleasePullRequestContributors(target)
-    }
-    catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      logger.warn(`GitHub release PR contributor lookup skipped: ${message}`)
-    }
-  }
-  const metadata = {
-    locale: resolveReleaseLocale(options),
-    ...(releaseContributors.length ? { contributors: releaseContributors } : {}),
-    ...(releaseEnv['GITHUB_REPOSITORY'] ? { repository: releaseEnv['GITHUB_REPOSITORY'] } : {}),
-    ...(releaseEnv['GITHUB_SERVER_URL'] ? { serverUrl: releaseEnv['GITHUB_SERVER_URL'] } : {}),
-  }
-  const publishedPackageNames = new Set(packages.map(pkg => pkg.name))
-  let noteDocument = await buildReleaseNoteDocument(options.cwd, undefined, metadata, publishedPackageNames)
-  if (github.enrichReleaseNote) {
-    noteDocument = await github.enrichReleaseNote(noteDocument)
-  }
-  for (const pkg of packages) {
-    const tag = `${pkg.name}@${pkg.version}`
-    const packageDocument = {
-      ...noteDocument,
-      packages: noteDocument.packages.filter(item => item.name === pkg.name && item.version === pkg.version),
-      entries: noteDocument.entries.filter(entry => entry.packageName === pkg.name && entry.version === pkg.version),
-      compareUrls: noteDocument.compareUrls.filter(url => url.includes(encodeURIComponent(`${pkg.name}@`))),
-    }
-    const body = renderGitHubRelease(packageDocument, metadata)
-    if (github.ensureTag) {
-      await github.ensureTag({ tag, target })
-      await github.ensureRelease({ tag, target, prerelease, name: tag, body })
-      continue
-    }
-    if (remoteTagExists(tag, options)) {
-      await github.ensureRelease({ tag, target, prerelease, name: tag, body })
-      continue
-    }
-    if (!gitRefExists(tag, options)) {
-      run('git', ['tag', '-a', tag, '-m', tag], options)
-    }
-    run('git', ['push', 'origin', `refs/tags/${tag}`], options)
-    await github.ensureRelease({ tag, target, prerelease, name: tag, body })
-  }
-  logger.success(formatPublishedPackageSummary(packages))
-}
 
 async function createReleasePullRequest(options: ReleaseCiOptions) {
-  const branch = resolveBranch(options)
-  if (branch !== 'main') {
-    throw new ReleaseCommandError(`repo release stable prepare is only allowed on main, got ${branch}`)
-  }
+  const rule = await resolveStableReleaseBranch(options, 'prepare')
+  const releaseBranch = releasePullRequestHead(rule)
 
-  const previousVersions = await readWorkspaceVersions(options.cwd)
   const sourceCommits = await readPendingIntentCommits(options)
-  const hasChanges = await prepareStable(options)
-  if (!hasChanges) {
+  const github = resolveGitHub(options)
+  const releases = await prepareStableReleases({ ...options, github })
+  if (!releases.length) {
     return false
   }
 
+  const releaseEnv = getReleaseEnv(options)
+  const metadata = {
+    locale: resolveReleaseLocale(options),
+    summary: options.config?.notes?.mode !== 'full',
+    commits: sourceCommits,
+    ...(releaseEnv['GITHUB_REPOSITORY'] ? { repository: releaseEnv['GITHUB_REPOSITORY'] } : {}),
+    ...(releaseEnv['GITHUB_SERVER_URL'] ? { serverUrl: releaseEnv['GITHUB_SERVER_URL'] } : {}),
+  }
+  // Native versioning also updates root/private packages; only publish candidates need release notes.
+  const candidates = new Set((await getPublishCandidates(options.cwd)).map(pkg => pkg.name))
+  const noteReleases = releases.filter(release => candidates.has(release.name))
+  const names = new Set(noteReleases.map(release => release.name))
+  const previousVersions = new Map(noteReleases.filter(release => release.currentVersion !== release.newVersion)
+    .map(release => [release.name, release.currentVersion]))
+  let noteDocument = await buildReleaseNoteDocument(options.cwd, previousVersions, metadata, names)
+  for (const release of noteReleases) {
+    const pkg = noteDocument.packages.find(pkg => pkg.name === release.name && pkg.version === release.newVersion)
+    if (!pkg || !noteDocument.entries.some(entry => entry.packageName === pkg.name)) {
+      throw new ReleaseCommandError(`Missing release notes for ${release.name}@${release.newVersion}; no PR pushed`)
+    }
+    if (release.currentVersion === release.newVersion) {
+      delete pkg.previousVersion
+      delete pkg.previousNpmUrl
+    }
+  }
+  if (github.enrichReleaseNote) {
+    noteDocument = await github.enrichReleaseNote(noteDocument)
+  }
   run('git', ['config', 'user.name', 'github-actions[bot]'], options)
   run('git', ['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com'], options)
   run('git', ['checkout', '-B', releaseBranch], options)
   run('git', ['add', '-A'], options)
   run('git', ['commit', '-m', 'chore(release): version packages'], options)
+  const pullRequestBody = await renderBoundedReleasePullRequest(noteDocument, metadata, options)
   run('git', ['push', '--force', 'origin', `HEAD:${releaseBranch}`], options)
 
-  const github = resolveGitHub(options)
-  const releaseEnv = getReleaseEnv(options)
-  const metadata = {
-    locale: resolveReleaseLocale(options),
-    commits: sourceCommits,
-    ...(releaseEnv['GITHUB_REPOSITORY'] ? { repository: releaseEnv['GITHUB_REPOSITORY'] } : {}),
-    ...(releaseEnv['GITHUB_SERVER_URL'] ? { serverUrl: releaseEnv['GITHUB_SERVER_URL'] } : {}),
-  }
-  let noteDocument = await buildReleaseNoteDocument(options.cwd, previousVersions, metadata)
-  if (github.enrichReleaseNote) {
-    noteDocument = await github.enrichReleaseNote(noteDocument)
-  }
   await github.ensurePullRequest({
     head: releaseBranch,
-    base: 'main',
+    base: rule.branch,
     title: resolveReleaseLocale(options) === 'zh-CN'
       ? 'chore(release): 更新包版本'
       : 'chore(release): version packages',
-    body: renderReleasePullRequest(noteDocument, metadata),
+    body: pullRequestBody,
   })
-  await github.closeLegacyReleasePullRequests?.({ head: 'changeset-release/main', base: 'main' })
+  await github.closeLegacyReleasePullRequests?.({ head: `changeset-release/${rule.branch}`, base: rule.branch })
   return true
 }
 
 async function recoverUnpublished(options: ReleaseCiOptions) {
+  const rule = await assertStablePublish(options, false)
   const packageName = options.packageName || getReleaseEnv(options)['REPO_RELEASE_PACKAGE']?.trim()
   const packageVersion = options.packageVersion || getReleaseEnv(options)['REPO_RELEASE_VERSION']?.trim()
   if (!packageName || !packageVersion) {
@@ -172,10 +94,19 @@ async function recoverUnpublished(options: ReleaseCiOptions) {
   }
 
   await runQualityScripts(options)
+  const github = resolveGitHub(options)
+  if (github.readReleaseState && github.writeReleaseState) {
+    return publishLifecycle({ ...options, github }, [{ name: packageName, version: packageVersion }], rule.distTag)
+  }
   runReleaseHooks('beforePublish', options)
+  const actual = await getPublishCandidates(options.cwd)
+  assertReleaseLineVersions(rule, actual)
+  if (!actual.some(pkg => pkg.name === packageName && pkg.version === packageVersion)) {
+    throw new ReleaseCommandError('Recovery package version changed during beforePublish hooks; no upload started')
+  }
   await clearPublishSummary(options.cwd)
   await publishWithRetry(
-    ['publish', '-r', '--filter', packageName, '--report-summary', '--provenance', '--no-git-checks'],
+    ['publish', '-r', '--filter', packageName, '--report-summary', '--provenance', '--no-git-checks', ...(rule.distTag === 'latest' ? [] : ['--tag', rule.distTag])],
     options,
     [{ name: packageName, version: packageVersion }],
     true,
@@ -186,25 +117,38 @@ async function recoverUnpublished(options: ReleaseCiOptions) {
   return packages
 }
 
-function resolveMode(options: ReleaseCiOptions): ReleaseMode {
-  const requested = options.mode || getReleaseEnv(options)['REPO_RELEASE_MODE']?.trim() as ReleaseMode | undefined
-  if (requested && requested !== 'auto') {
-    return requested
+async function publishStableCi(options: ReleaseCiOptions) {
+  const github = resolveGitHub(options)
+  if (github.readReleaseState && github.writeReleaseState) {
+    const rule = await assertStablePublish(options, !(options.dryRun ?? getReleaseEnv(options)['REPO_RELEASE_DRY_RUN'] === 'true'))
+    return publishLifecycle({ ...options, github }, undefined, rule.distTag)
   }
-  return 'auto'
+  // 保留旧的程序化 GitHub adapter；跨 runner 恢复需要状态读写能力。
+  const packages = await publishStable(options)
+  await publishMetadata(packages, options)
+  runAfterPublishHooks(packages, options)
+  return packages
 }
 
 export async function releaseCi(options: ReleaseCiOptions) {
-  const mode = resolveMode(options)
+  const mode = resolveReleaseMode(options)
+  if (mode === 'oidc-audit') {
+    return runReleaseOidcAudit(options)
+  }
+  options = { ...options, config: options.config ?? await resolveCommandConfig('release', options.cwd) ?? {} }
+  if (options.stage && options.stage !== 'all') {
+    return releaseCiStage(options)
+  }
+  const source = options.sourceSha ?? getReleaseEnv(options)['REPO_RELEASE_RECOVERY_SOURCE_SHA']?.trim()
+  if (source) {
+    return recoverSource({ ...options, mode }, source)
+  }
   if (mode === 'prepare') {
     await createReleasePullRequest(options)
     return
   }
   if (mode === 'publish') {
-    const packages = await publishStable(options)
-    await publishMetadata(packages, options)
-    runAfterPublishHooks(packages, options)
-    return packages
+    return publishStableCi(options)
   }
   if (mode === 'publish-unpublished') {
     return recoverUnpublished(options)
@@ -213,7 +157,7 @@ export async function releaseCi(options: ReleaseCiOptions) {
     return reconcileRelease({ ...options, dryRun: options.dryRun ?? getReleaseEnv(options)['REPO_RELEASE_DRY_RUN'] === 'true' })
   }
   if (mode !== 'auto') {
-    throw new ReleaseCommandError(`unknown release CI mode ${mode}; expected auto, prepare, publish, publish-unpublished, or reconcile`)
+    throw new ReleaseCommandError(`unknown release CI mode ${mode}; expected auto, prepare, publish, publish-unpublished, reconcile, or oidc-audit`)
   }
 
   // GitHub push events use the same trigger contract as Changesets. Local and
@@ -227,8 +171,23 @@ export async function releaseCi(options: ReleaseCiOptions) {
     }
   }
 
-  const branch = resolveBranch(options)
-  if (prereleaseBranches.has(branch)) {
+  const rule = await resolveReleaseBranch(options)
+  if (rule.kind === 'prerelease') {
+    const github = resolveGitHub(options)
+    if (github.readReleaseState && github.writeReleaseState) {
+      if (options.dryRun ?? getReleaseEnv(options)['REPO_RELEASE_DRY_RUN'] === 'true') {
+        if (await hasPendingIntents(options.cwd)) {
+          throw new ReleaseCommandError('Prerelease dry-run requires an already prepared version commit')
+        }
+        assertReleaseLineVersions(rule, await getPublishCandidates(options.cwd))
+        return publishLifecycle({ ...options, github }, undefined, rule.distTag)
+      }
+      return releasePrerelease({ ...options, github }, () => publishLifecycle({
+        ...options,
+        github,
+        env: { ...getReleaseEnv(options), GITHUB_SHA: capture('git', ['rev-parse', 'HEAD'], options) },
+      }, undefined, rule.distTag))
+    }
     const packages = await releasePrerelease(options)
     if (!packages) {
       return
@@ -237,17 +196,11 @@ export async function releaseCi(options: ReleaseCiOptions) {
     runAfterPublishHooks(packages, options)
     return packages
   }
-  if (branch !== 'main') {
-    throw new ReleaseCommandError(`repo release ci only supports main, alpha, beta, rc, or next branches, got ${branch}`)
-  }
   if (await hasPendingIntents(options.cwd)) {
     await createReleasePullRequest(options)
     return
   }
-  const packages = await publishStable(options)
-  await publishMetadata(packages, options)
-  runAfterPublishHooks(packages, options)
-  return packages
+  return publishStableCi(options)
 }
 
 export { createReleasePullRequest, recoverUnpublished }

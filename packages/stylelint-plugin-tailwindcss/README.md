@@ -15,6 +15,8 @@ Although the package name is Tailwind-oriented, it also ships a parallel
 `unocss/*` namespace so the same stylelint workflow can still be useful in
 UnoCSS-style projects.
 
+Supports Stylelint `^17.16.0 || ^18.0.0`.
+
 ## Installation
 
 ```bash
@@ -303,6 +305,6 @@ The stricter preset is documented in
 
 ## Project links
 
-- Documentation: https://repoctl.icebreaker.top
+- Documentation: https://repo.icebreaker.top
 - Repository: https://github.com/icelib/repoctl/tree/main/packages/stylelint-plugin-tailwindcss
 - Issues: https://github.com/icelib/repoctl/issues

@@ -1,6 +1,7 @@
 import type { HeadConfig, TransformContext } from 'vitepress'
-
-export const siteOrigin = 'https://repoctl.icebreaker.top'
+import type { DocsDeployment } from './deployment'
+import { getDocsDeployment } from './deployment'
+import { faqContent } from './home/faq'
 
 function routeFromPage(page: string) {
   const withoutExtension = page.replace(/\.md$/, '')
@@ -20,7 +21,8 @@ function localeRoutes(page: string) {
   return { english, chinese }
 }
 
-export function createPageHead({ page, title, description }: TransformContext): HeadConfig[] {
+export function createPageHead({ page, title, description }: TransformContext, deployment: DocsDeployment = getDocsDeployment(undefined)): HeadConfig[] {
+  const siteOrigin = deployment.origin
   const { english, chinese } = localeRoutes(page)
   const isChinese = page.startsWith('zh/')
   const current = isChinese ? chinese : english
@@ -35,10 +37,21 @@ export function createPageHead({ page, title, description }: TransformContext): 
       { '@type': 'Organization', 'name': 'repoctl', 'url': siteOrigin, 'logo': `${siteOrigin}/brand/repoctl-mark.svg`, 'sameAs': ['https://github.com/icelib/repoctl', 'https://www.npmjs.com/package/repoctl'] },
       { '@type': 'SoftwareApplication', 'name': 'repoctl', 'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'macOS, Linux, Windows', 'url': siteOrigin, description, 'sameAs': ['https://github.com/icelib/repoctl', 'https://www.npmjs.com/package/repoctl'], 'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' } },
       { '@type': 'WebSite', 'name': 'repoctl', 'url': siteOrigin, 'potentialAction': { '@type': 'SearchAction', 'target': `${siteOrigin}/reference/commands?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
+      ...(page === 'index.md' || page === 'zh/index.md'
+        ? [{
+            '@type': 'FAQPage',
+            'mainEntity': faqContent[isChinese ? 'zh' : 'en'].map(([name, text]) => ({
+              '@type': 'Question',
+              name,
+              'acceptedAnswer': { '@type': 'Answer', text },
+            })),
+          }]
+        : []),
     ],
   }
 
   return [
+    ...(deployment.preview ? [['meta', { name: 'robots', content: 'noindex, nofollow, noarchive' }] as HeadConfig] : []),
     ['link', { rel: 'canonical', href: canonical }],
     ['link', { rel: 'alternate', hreflang: 'en', href: `${siteOrigin}${english}` }],
     ['link', { rel: 'alternate', hreflang: 'zh-CN', href: `${siteOrigin}${chinese}` }],
@@ -61,6 +74,6 @@ export function createPageHead({ page, title, description }: TransformContext): 
     ['meta', { name: 'twitter:description', content: description }],
     ['meta', { name: 'twitter:image', content: socialImage }],
     ['meta', { name: 'twitter:image:alt', content: socialImageAlt }],
-    ['script', { type: 'application/ld+json' }, JSON.stringify(jsonLd)],
+    ['script', { type: 'application/ld+json' }, JSON.stringify(jsonLd).replace(/</g, '\\u003c')],
   ]
 }

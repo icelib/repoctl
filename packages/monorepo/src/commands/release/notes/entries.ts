@@ -59,9 +59,27 @@ function sourceCategory(commits: ReleaseCommit[]) {
   return undefined
 }
 
+const declaredReleaseSummaryPattern = /^(feat|fix|perf|docs|chore|refactor|test|build|ci|style|revert)(?:\([^\s()]+\))?(!)?:[ \t]+\S/
+
+function declaredSummaryCategory(summary: string): ReleaseCategory | undefined {
+  const declared = declaredReleaseSummaryPattern.exec(summary.trim())
+  if (!declared) {
+    return undefined
+  }
+  if (declared[2]) {
+    return 'breaking'
+  }
+  const categories: Record<string, ReleaseCategory> = { feat: 'features', fix: 'fixes', perf: 'performance', docs: 'docs' }
+  return categories[declared[1]!] ?? 'maintenance'
+}
+
 function classifyChange(heading: string, summary: string, commits: ReleaseCommit[]): ReleaseCategory {
   if (/dependenc(?:y|ies)/i.test(heading)) {
     return 'maintenance'
+  }
+  const declared = declaredSummaryCategory(summary)
+  if (declared) {
+    return declared
   }
   const fromCommit = sourceCategory(commits)
   if (fromCommit) {
@@ -103,17 +121,23 @@ function readMarkdownEntries(content: string) {
     }
     const start = heading.index + heading[0].length
     const end = headings[index + 1]?.index ?? content.length
-    const lines = content.slice(start, end).trim().split('\n')
+    const lines = content.slice(start, end).split(/\r?\n/u)
+    while (lines[0]?.trim() === '') {
+      lines.shift()
+    }
+    while (lines.at(-1)?.trim() === '') {
+      lines.pop()
+    }
     let current = ''
     for (const line of lines) {
-      if (line.startsWith('- ')) {
+      if (/^-\s/u.test(line)) {
         if (current) {
           entries.push({ heading: heading[1] as string, summary: current.trim() })
         }
-        current = line.slice(2).trim()
+        current = line.slice(2).trimEnd()
       }
-      else if (line.trim()) {
-        current = current ? [current, line.trim()].join('\n') : line.trim()
+      else if (current || line.trim()) {
+        current = current ? `${current}\n${line}` : line
       }
     }
     if (current) {
@@ -126,6 +150,7 @@ function readMarkdownEntries(content: string) {
 interface NormalizedMarkdownEntry {
   heading: string
   summary: string
+  details: string
   commits: ReleaseCommit[]
   pullRequests: number[]
   issues: number[]
@@ -134,6 +159,7 @@ interface NormalizedMarkdownEntry {
 }
 
 function normalizeMarkdownEntry(item: { heading: string, summary: string }): NormalizedMarkdownEntry {
+  const details = item.summary.trim()
   const raw = item.summary.replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim()
   const commitMatches = [...raw.matchAll(/\[{1,2}`?([0-9a-f]{7,40})`?\]\(([^)]+\/commit\/[^)]+)\)/gi)]
   const pullRequests = [...raw.matchAll(/\[#(\d+)\]\(([^)]+\/pull\/\d+)\)/gi)].map(match => Number(match[1]))
@@ -146,21 +172,23 @@ function normalizeMarkdownEntry(item: { heading: string, summary: string }): Nor
     : undefined
   const dependencyName = arrowDependency ?? (dependencyVersions.length ? [...new Set(dependencyVersions)].join(', ') : dependencyLabel)
   const hasDependencyHeading = /\bupdated\s+dependenc(?:y|ies)\b|Dependencies:|Dependency:|\*\*Dependencies\*\*|\*\*Dependency\*\*/i.test(raw)
-  const hasDependency = hasDependencyHeading || Boolean(dependencyName)
+  const prose = raw
+    .replace(/\[{1,2}`?([0-9a-f]{7,40})`?\]\([^)]+\)/gi, '')
+    .replace(/\[#\d+\]\([^)]+\)/g, '')
+    .replace(/\bby\s+@[\w-]+(?:\[bot\])?/gi, '')
+    .replace(/\*\*/g, '')
+    .replace(/`/g, '')
+    .replace(/^[-*]\s+/, '')
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  // 显式类型的说明可提及依赖版本；归一化不能覆盖正文和分类。
+  const hasDependency = !declaredSummaryCategory(prose) && (hasDependencyHeading || Boolean(dependencyName))
   const summary = hasDependency && dependencyName
     ? dependencyVersions.length > 1
       ? `Updated dependencies: ${[...new Set(dependencyVersions)].join(', ')}.`
       : `Updated dependency to ${dependencyName}.`
-    : raw
-        .replace(/\[{1,2}`?([0-9a-f]{7,40})`?\]\([^)]+\)/gi, '')
-        .replace(/\[#\d+\]\([^)]+\)/g, '')
-        .replace(/\bby\s+@[\w-]+(?:\[bot\])?/gi, '')
-        .replace(/\*\*/g, '')
-        .replace(/`/g, '')
-        .replace(/^[-*]\s+/, '')
-        .replace(/^[^\p{L}\p{N}]+/u, '')
-        .replace(/\s+/g, ' ')
-        .trim()
+    : prose
   const categoryHint = /🚨|breaking/i.test(raw)
     ? '🚨'
     : /🚀|✨/.test(raw)
@@ -179,6 +207,7 @@ function normalizeMarkdownEntry(item: { heading: string, summary: string }): Nor
   return {
     heading: categoryHint ? `${item.heading} ${categoryHint}` : item.heading,
     summary,
+    details,
     commits,
     pullRequests: [...new Set(pullRequests)],
     issues: [...new Set(issues)],
@@ -236,6 +265,7 @@ export function buildEntries(release: PackageReleaseSource, commits: ReleaseComm
       ...(release.npmUrl ? { npmUrl: release.npmUrl } : {}),
       category: classifyChange(normalized.heading, summary, entryCommits),
       summary,
+      details: normalized.details,
       commits: entryCommits,
       pullRequests: [...new Set([...refs.pullRequests, ...normalized.pullRequests])].sort((a, b) => a - b),
       issues: [...new Set([...refs.issues, ...normalized.issues])].sort((a, b) => a - b),

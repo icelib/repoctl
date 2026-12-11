@@ -1,11 +1,11 @@
 {
   "name": "@icebreakers/stylelint-config",
   "type": "module",
-  "version": "5.1.3",
+  "version": "6.0.9",
   "description": "Stylelint preset from the repoctl development toolchain",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -39,10 +39,11 @@
     "README.md",
     "README.zh.md",
     "bin",
-    "dist"
+    "dist",
+    "presets"
   ],
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
@@ -51,18 +52,21 @@
     "test:types": "tsd",
     "test:dev": "vitest",
     "release": "pnpm publish",
-    "sync": "cnpm sync @icebreakers/stylelint-config",
+    "sync": "repo release sync-npmmirror --package @icebreakers/stylelint-config",
     "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "stylelint": "*"
   },
   "dependencies": {
     "comment-json": "catalog:",
-    "postcss-html": "^2.0.0",
-    "stylelint-config-recess-order": "^7.8.0",
-    "stylelint-config-recommended": "^18.0.0",
-    "stylelint-config-recommended-scss": "^17.0.1",
-    "stylelint-config-recommended-vue": "^2.0.0",
-    "stylelint-config-standard-scss": "^17.0.0",
-    "stylelint-order": "^8.1.1",
+    "css-tree": "^3.2.1",
+    "postcss-html": "^2.0.1",
+    "postcss-scss": "^4.0.9",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-recommended": "^19.1.0",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-order": "^8.1.3",
     "stylelint-plugin-tailwindcss": "workspace:*"
   },
   "publishConfig": {
@@ -77,6 +81,10 @@
     }
   },
   "devDependencies": {
-    "tailwindcss": "^4.3.3"
+    "stylelint-config-recess-order": "7.10.2",
+    "stylelint-config-recommended-scss": "18.0.0",
+    "stylelint-config-recommended-vue": "2.0.0",
+    "stylelint-scss": "7.5.0",
+    "tailwindcss": "catalog:"
   }
 }

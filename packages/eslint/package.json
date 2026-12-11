@@ -1,11 +1,11 @@
 {
   "name": "@icebreakers/eslint-config",
   "type": "module",
-  "version": "8.0.4",
+  "version": "8.0.24",
   "description": "ESLint preset from the repoctl development toolchain",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -22,14 +22,24 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./stylelint": {
-      "types": "./dist/stylelint.d.ts",
-      "import": "./dist/stylelint.js",
-      "require": "./dist/stylelint.cjs"
+      "import": {
+        "types": "./dist/stylelint.d.ts",
+        "default": "./dist/stylelint.js"
+      },
+      "require": {
+        "types": "./dist/stylelint.d.cts",
+        "default": "./dist/stylelint.cjs"
+      }
     },
     "./*": "./*"
   },
@@ -43,7 +53,7 @@
     "index.d.ts"
   ],
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
@@ -53,12 +63,13 @@
     "test:types": "tsd",
     "test:dev": "vitest",
     "release": "pnpm publish",
-    "sync": "cnpm sync @icebreakers/eslint-config",
+    "sync": "repo release sync-npmmirror --package @icebreakers/eslint-config",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "eslint-plugin-pnpm": "^1.9.1",
-    "tailwindcss": "^3.3.0 || ^4.1.17"
+    "eslint": "*",
+    "eslint-plugin-pnpm": "*",
+    "tailwindcss": "*"
   },
   "peerDependenciesMeta": {
     "eslint-plugin-pnpm": {
@@ -69,21 +80,27 @@
     }
   },
   "dependencies": {
-    "@antfu/eslint-config": "9.5.1",
-    "@eslint-react/eslint-plugin": "^5.22.1",
+    "@antfu/eslint-config": "10.0.0",
+    "@eslint-react/eslint-plugin": "^5.30.7",
     "@icebreakers/stylelint-config": "workspace:*",
-    "@typescript-eslint/rule-tester": "^8.71.0",
-    "@typescript-eslint/typescript-estree": "^8.71.0",
-    "@typescript-eslint/utils": "^8.71.0",
-    "@vue/compiler-sfc": "^3.5.43",
-    "@weapp-vite/eslint": "^0.2.8",
-    "defu": "^6.1.7",
+    "@stylistic/eslint-plugin": "^6.0.1",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/rule-tester": "^8.74.0",
+    "@typescript-eslint/typescript-estree": "^8.74.0",
+    "@typescript-eslint/utils": "^8.74.0",
+    "@typescript/typescript6": "catalog:",
+    "@vue/compiler-sfc": "^3.5.46",
+    "@weapp-vite/eslint": "^0.3.7",
+    "defu": "catalog:",
+    "eslint-config-flat-gitignore": "^2.4.0",
     "eslint-flat-config-utils": "3.2.0",
-    "eslint-plugin-better-tailwindcss": "^4.7.0",
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
     "eslint-plugin-format": "2.0.1",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "eslint-plugin-tailwindcss": "4.4.0"
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "eslint-plugin-tailwindcss": "4.4.0",
+    "eslint-processor-vue-blocks": "^2.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "publishConfig": {
     "access": "public",
@@ -108,15 +125,15 @@
   "devDependencies": {
     "@prettier/plugin-xml": "^3.4.2",
     "@types/semver": "catalog:",
-    "@unocss/eslint-plugin": "66.10.5",
+    "@unocss/eslint-plugin": "66.13.0",
     "astro-eslint-parser": "^3.2.0",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-better-stylelint": "workspace:*",
-    "eslint-plugin-svelte": "^3.23.0",
-    "prettier": "^3.9.9",
-    "prettier-plugin-astro": "^1.1.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
     "semver": "catalog:",
-    "svelte": "^5.57.1",
-    "svelte-eslint-parser": "^1.8.1"
+    "svelte": "^5.59.2",
+    "svelte-eslint-parser": "^1.13.0"
   }
 }

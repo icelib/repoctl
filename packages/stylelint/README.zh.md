@@ -6,8 +6,10 @@
 
 ## 环境要求
 
-- Node.js 22.13+
-- Stylelint 16（支持 Flat Config）
+- Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`（推荐 24.22.1 LTS）
+- Stylelint 18（支持 Flat Config）
+
+默认 SCSS、Vue 和排序预设支持 Stylelint 18 和严格 peer 安装。SCSS 实现和选定的上游预设在构建时打包，保留完整规则和上游许可证。SCSS 插件与推荐配置现已声明支持 Stylelint 18；继续打包也确保 Vue 和排序预设可以独立安装，无需消费端 peer override。使用隔离 tarball 消费者验证 CSS、SCSS、Vue、WXSS、属性排序修复及 ESLint 样式桥接。
 
 ## 安装
 
@@ -102,7 +104,7 @@ export default createStylelintConfig({
 ### 配置说明
 
 - `miniProgram`：默认忽略小程序常见产物目录：`dist/**`、`.weapp-vite/**`、`node_modules/**`、`miniprogram_npm/**`
-- `presets.scss`：是否包含 `stylelint-config-standard-scss`，默认开启
+- `presets.scss`：是否包含基于 `stylelint-config-standard@41` 的包内标准 SCSS 预设，默认开启
 - `presets.vue`：是否包含 `stylelint-config-recommended-vue/scss`，默认开启
 - `presets.order`：是否包含 `stylelint-config-recess-order`，默认开启
 - `formattingPreset`：是否启用面向 `--fix` 的保守格式化约定层。`'safe'` 表示启用，`'off'`（默认）表示只保留 lint 预设。
@@ -134,7 +136,7 @@ export default createStylelintConfig({
 })
 ```
 
-`formattingPreset: 'safe'` 是一层刻意保守的配置，只包含 Stylelint 16+
+`formattingPreset: 'safe'` 是一层刻意保守的配置，只包含 Stylelint 18
 仍支持、且 `--fix` 行为稳定的规则，例如：
 
 - 使用现代颜色函数写法（如 `rgba()` 转成 `rgb(... / ...)`）
@@ -245,6 +247,6 @@ export default createStylelintConfig({
 
 ## 项目链接
 
-- 文档：https://repoctl.icebreaker.top
+- 文档：https://repo.icebreaker.top
 - 仓库：https://github.com/icelib/repoctl/tree/main/packages/stylelint
 - 问题反馈：https://github.com/icelib/repoctl/issues

@@ -25,7 +25,9 @@ repoctl 是面向 pnpm 与 Turborepo monorepo 的任务型 CLI，用于初始化
 
 ## 安装
 
-repoctl 需要 Node.js 22.13 或更高版本。
+repoctl 支持 Node.js `^22.23.4 || ^24.22.1 || >=26.12.1`，推荐使用 Node.js 24.22.1 LTS。
+
+Node.js 25+ 不再内置 Corepack。使用这些版本，或找不到 `corepack` 命令时，先运行 `npm install --global corepack@0.36.0`，再运行 `corepack enable`，让 pnpm 使用工作区声明的版本。
 
 ```bash
 pnpm add -D repoctl
@@ -66,7 +68,7 @@ pnpm exec repo init
 pnpm exec repo doctor
 ```
 
-模板 key：`vue-hono`（Vue/全栈）、`hono-server`（API）、`tsdown`（TypeScript 库）、`vue-lib`（Vue 组件）、`vitepress`（文档）、`cli`。不传 `--templates` 则创建空工作区，再用 `pnpm exec repo new <name> --template <key>`。
+模板 key：`vue-hono`（Vue/全栈）、`react-vite`（React 单页应用）、`next`（Next.js App Router）、`hono-server`（API）、`tsdown`（TypeScript 库）、`vue-lib`（Vue 组件）、`nimbus`（默认文档）、`vitepress`（Vue 文档）、`cli`。不传 `--templates` 则创建空工作区，再用 `pnpm exec repo new <name> --template <key>`。
 
 ## 国际化
 
@@ -118,7 +120,7 @@ dev-configs 相关开发包、测试、fixtures 和 demo 与 repoctl 在同一�
 
 ## 相关链接
 
-- 文档：https://repoctl.icebreaker.top
+- 文档：https://repo.icebreaker.top
 - GitHub：https://github.com/icelib/repoctl
 - Issues：https://github.com/icelib/repoctl/issues
 - 安全策略：[SECURITY.md](SECURITY.md)

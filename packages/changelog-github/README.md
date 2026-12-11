@@ -8,7 +8,7 @@
 
 ## Requirements
 
-- Node.js 22.13 or newer
+- Node.js `^22.23.4 || ^24.22.1 || >=26.12.1` (24.22.1 LTS recommended)
 - A GitHub token exposed via `GITHUB_TOKEN`, `GH_TOKEN`, or `.env`
 
 ## Installation
@@ -79,6 +79,6 @@ Set `GITHUB_TOKEN` (or `GH_TOKEN`) with a token that can read public repo metada
 
 ## Project links
 
-- Documentation: https://repoctl.icebreaker.top
+- Documentation: https://repo.icebreaker.top
 - Repository: https://github.com/icelib/repoctl/tree/main/packages/changelog-github
 - Issues: https://github.com/icelib/repoctl/issues

@@ -1,11 +1,11 @@
 {
   "name": "eslint-plugin-better-stylelint",
   "type": "module",
-  "version": "2.1.1",
+  "version": "2.2.2",
   "description": "Bridge Stylelint diagnostics into ESLint for style files and Vue SFCs",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
-  "homepage": "https://repoctl.icebreaker.top",
+  "homepage": "https://repo.icebreaker.top",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/icelib/repoctl.git",
@@ -36,7 +36,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
     "dev": "tsdown --watch --sourcemap",
@@ -46,12 +46,12 @@
     "test:types": "tsd",
     "test:dev": "vitest",
     "release": "pnpm publish",
-    "sync": "cnpm sync eslint-plugin-better-stylelint",
+    "sync": "repo release sync-npmmirror --package eslint-plugin-better-stylelint",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "eslint": "^9.0.0 || ^10.0.0",
-    "stylelint": "catalog:"
+    "stylelint": "^17.16.0 || ^18.0.0"
   },
   "peerDependenciesMeta": {
     "stylelint": {

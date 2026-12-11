@@ -1,16 +1,21 @@
-import type { IcebreakerCommitlintOptions } from '@icebreakers/commitlint-config'
-import type {
-  UserDefinedOptions as IcebreakerEslintOptions,
-  UserConfigItem as IcebreakerEslintUserConfigItem,
-} from '@icebreakers/eslint-config'
-import type { TemplateDefinition } from '@icebreakers/monorepo-templates'
-import type { StylelintConfig as IcebreakerStylelintConfigOptions } from '@icebreakers/stylelint-config'
-import type { Configuration as LintStagedConfiguration } from 'lint-staged'
-import type { ViteUserConfig } from 'vitest/config'
 import type { AgenticTemplateFormat } from '../commands/ai'
 import type { CreateNewProjectOptions } from '../commands/create'
+import type { DependencyAdmissionConfig } from '../commands/deps/admission/types'
+import type { InstallSecurityExpectations } from '../commands/doctor/security/types'
 import type { InitPreset, InitToolingTarget } from '../commands/init'
+import type { CodeownersConfig } from '../core/codeowners/types'
+import type { CreateTemplateDefinition } from '../core/template-catalog'
+import type { WorkspaceBoundariesConfig } from '../core/workspace-boundaries/types'
+import type { CleanCommandConfig } from './clean'
 import type { CliOpts } from './cli'
+import type { ToolingConfig } from './config/tooling'
+import type { DependenciesCommandConfig } from './dependencies'
+import type { DocsCommandConfig } from './docs'
+import type { DoctorCommandConfig } from './doctor'
+import type { EnvCacheConfig } from './env-cache'
+import type { OrganizationPresetReference } from './presets'
+import type { ReleaseCommandConfig } from './release'
+import type { UpgradeKeepDecision } from './upgrade'
 
 export interface AiCommandConfig {
   /**
@@ -42,21 +47,22 @@ export interface AiCommandConfig {
 
 /**
  * `repo package create` 命令的配置项。
+ * 模板参数与交互回调仅由单次创建调用传入。
  */
-export interface CreateCommandConfig extends Partial<Omit<CreateNewProjectOptions, 'cwd'>> {
+export interface CreateCommandConfig extends Partial<Omit<CreateNewProjectOptions, 'cwd' | 'parameters' | 'parameterPrompt'>> {
   /**
-   * 自定义模板根目录。
-   * @default 内置模板所在的 `packages/monorepo/templates`
+   * 自定义模板根目录，相对路径按配置文件所在目录解析。
+   * @default 已安装模板包的 templates 目录
    */
   templatesDir?: string
   /**
    * 扩展模板映射表，key 为类型，value 为模板来源/目标路径。
    * @default 内置 `templateMap`
    */
-  templateMap?: Record<string, string | TemplateDefinition>
+  templateMap?: Record<string, string | CreateTemplateDefinition>
   /**
    * 自定义交互提示的选项列表。
-   * @default 内置 `baseChoices`
+   * @default 已解析目录中的全部模板
    */
   choices?: CreateChoiceOption[]
   /**
@@ -98,35 +104,11 @@ export interface CreateChoiceOption {
 }
 
 /**
- * `repo workspace clean` 命令配置，可控制自动选择、排除包等行为。
- */
-export interface CleanCommandConfig {
-  /**
-   * 是否跳过交互直接清理全部。
-   * @default false
-   */
-  autoConfirm?: boolean
-  /**
-   * 不允许被清理的包名列表。
-   * @default []
-   */
-  ignorePackages?: string[]
-  /**
-   * 是否包含 private 包。
-   * @default true
-   */
-  includePrivate?: boolean
-  /**
-   * 强制写回的 repoctl 版本。
-   * @default 当前依赖版本
-   */
-  pinnedVersion?: string
-}
-
-/**
  * `repo workspace upgrade` 命令配置，覆盖脚本、目标文件等能力。
  */
 export interface UpgradeCommandConfig extends Partial<CliOpts> {
+  /** Fingerprint-bound decisions retaining individual local pnpm overrides. */
+  keep?: UpgradeKeepDecision[]
   /**
    * 额外需要写入的目标文件列表。
    * @default []
@@ -202,284 +184,19 @@ export interface MirrorCommandConfig {
 }
 
 /**
- * `tooling.commitlint` 配置块。
- *
- * 该对象会与 `@icebreakers/commitlint-config` 的默认配置合并。
- */
-export interface CommitlintToolingConfig extends IcebreakerCommitlintOptions {
-  /**
-   * 额外的 commitlint rules。
-   * @default undefined
-   */
-}
-
-/**
- * `tooling.eslint` 配置块。
- *
- * 该对象会与 `@icebreakers/eslint-config` 的默认 flat config 合并。
- */
-export interface EslintToolingConfig extends IcebreakerEslintOptions {
-  /**
-   * 额外传给 `createEslint(...userConfigs)` 的后续配置项。
-   * 在 `defineEslintConfig({ options, configs })` 中也可以放到顶层 `configs`。
-   * @default []
-   */
-  configs?: IcebreakerEslintUserConfigItem[]
-}
-
-/**
- * `tooling.stylelint` 配置块。
- *
- * 该对象会与 `@icebreakers/stylelint-config` 的默认配置合并。
- */
-export interface StylelintToolingConfig extends IcebreakerStylelintConfigOptions {
-  /**
-   * 额外的 stylelint rules。
-   * @default undefined
-   */
-}
-
-/**
- * `tooling.lintStaged` 配置块。
- */
-export interface LintStagedToolingConfig {
-  /**
-   * 调用 repo CLI 的基础命令。
-   * 通常保持为 `pnpm exec repo`，以便 Husky 与 lint-staged 入口统一。
-   * @default 'pnpm exec repo'
-   */
-  repoCommand?: string
-  /**
-   * 直接透传完整的 lint-staged 原生配置。
-   * 一旦提供，monorepo 默认规则将不再自动注入。
-   * @default undefined
-   */
-  config?: LintStagedConfiguration
-}
-
-/**
- * `tooling.tsconfig` 配置块。
- *
- * 该对象会与 monorepo 内置的 TypeScript 基线配置合并。
- */
-export interface TsconfigToolingConfig {
-  /**
-   * 顶层 `extends` 字段。
-   * @default undefined
-   */
-  extends?: string | string[]
-  /**
-   * TypeScript `compilerOptions` 配置。
-   * @default undefined
-   */
-  compilerOptions?: Record<string, unknown>
-  /**
-   * 顶层 `include` 字段。
-   * @default undefined
-   */
-  include?: string[]
-  /**
-   * 顶层 `exclude` 字段。
-   * @default undefined
-   */
-  exclude?: string[]
-  /**
-   * 顶层 `files` 字段。
-   * @default undefined
-   */
-  files?: string[]
-  /**
-   * 顶层 `references` 字段。
-   * @default undefined
-   */
-  references?: Array<{
-    path: string
-  }>
-  /**
-   * 顶层 `compileOnSave` 字段。
-   * @default undefined
-   */
-  compileOnSave?: boolean
-}
-
-/**
- * `tooling.vitest` 配置块。
- *
- * 这些字段会参与根级 Vitest 配置的自动推导。
- */
-export interface VitestToolingConfig {
-  /**
-   * 项目扫描与 workspace 文件解析的根目录。
-   * @default process.cwd()
-   */
-  rootDir?: string
-  /**
-   * 显式指定需要扫描的项目根目录。
-   * 未提供时优先从 `pnpm-workspace.yaml` 推导，失败后回退到 `['packages', 'apps']`。
-   * @default undefined
-   */
-  projectRoots?: string[]
-  /**
-   * 子项目 Vitest 配置文件候选名列表。
-   * @default ['vitest.config.ts', 'vitest.config.mts', 'vitest.config.js', 'vitest.config.cjs', 'vitest.workspace.ts', 'vitest.workspace.mts']
-   */
-  configCandidates?: string[]
-  /**
-   * workspace 配置文件名。
-   * @default 'pnpm-workspace.yaml'
-   */
-  workspaceFile?: string
-  /**
-   * 是否把根级 `vitest.config.*` 也加入 `test.projects`。
-   * @default false
-   */
-  includeWorkspaceRootConfig?: boolean
-  /**
-   * coverage 需要额外排除的 glob。
-   * @default undefined
-   */
-  coverageExclude?: string[]
-  /**
-   * 是否开启 coverage。
-   * @default true
-   */
-  coverageEnabled?: boolean
-  /**
-   * 是否对未被测试覆盖的文件也统计 coverage。
-   * @default false
-   */
-  coverageAll?: boolean
-  /**
-   * 是否跳过 100% 覆盖文件的输出。
-   * @default true
-   */
-  coverageSkipFull?: boolean
-  /**
-   * 直接透传到最终 `vitest.config.*` 返回值的完整配置覆盖项。
-   * 适合配置 `test.coverage`、`resolve.alias`、`plugins` 等原生 Vitest/Vite 字段。
-   * @default undefined
-   */
-  overrides?: ViteUserConfig
-}
-
-/**
- * `tooling.vitestProject` 配置块。
- *
- * 用于单个 package/app 的项目级 Vitest 默认值。
- */
-export interface VitestProjectToolingConfig {
-  /**
-   * 测试环境内的 alias 映射。
-   * @default undefined
-   */
-  alias?: Array<{
-    find: string | RegExp
-    replacement: string
-  }>
-  /**
-   * 是否启用 Vitest globals。
-   * @default true
-   */
-  globals?: boolean
-  /**
-   * 单测默认超时时间，单位毫秒。
-   * @default 60000
-   */
-  testTimeout?: number
-  /**
-   * 测试环境类型。
-   * @default 'node'
-   */
-  environment?: string
-}
-
-/**
- * `tooling.husky` 配置块。
- */
-export interface HuskyToolingConfig {
-  /**
-   * pre-commit 钩子执行命令。
-   * 未设置时默认运行 `pnpm exec lint-staged`。
-   * @default undefined
-   */
-  preCommitCommand?: string
-  /**
-   * commit-msg 钩子执行命令。
-   * 可通过 `{editFile}` 占位符注入 commit message 文件路径。
-   * 未设置时默认运行 `pnpm exec commitlint --edit {editFile}`。
-   * @default undefined
-   */
-  commitMsgCommand?: string
-}
-
-export interface ReleaseAfterPublishHookConfig {
-  /** package.json 中要通过 `pnpm run` 执行的脚本名。 */
-  script: string
-  /**
-   * 脚本失败时是否只记录警告并继续。
-   * @default false
-   */
-  continueOnError?: boolean
-}
-
-export interface ReleaseCommandConfig {
-  /**
-   * version 与 publish 阶段执行的根 package.json 校验脚本。
-   * 配置后完整替换内置的 build、lint、test。
-   * @default ['build', 'lint', 'test']
-   */
-  qualityScripts?: string[]
-  hooks?: {
-    /**
-     * qualityScripts 通过后追加执行的校验脚本。
-     * 任一脚本失败都会中止版本或发布流程。
-     * @default []
-     */
-    verify?: string[]
-    /**
-     * pnpm version 前执行的根 package.json 脚本。
-     * @default []
-     */
-    beforeVersion?: string[]
-    /**
-     * pnpm version 后执行的根 package.json 脚本。
-     * @default []
-     */
-    afterVersion?: string[]
-    /**
-     * pnpm publish 前执行的根 package.json 脚本。
-     * @default []
-     */
-    beforePublish?: string[]
-    /**
-     * npm metadata 与 GitHub Release 处理完成后执行的根 package.json 脚本。
-     * 仅在确有 npm 包发布后执行。
-     * @default []
-     */
-    afterPublish?: ReleaseAfterPublishHookConfig[]
-  }
-}
-
-/**
- * `repoctl.config.ts` 中 `tooling` 总配置。
- *
- * 每个字段分别映射到对应的配置工厂与验证命令。
- */
-export interface ToolingConfig {
-  commitlint?: CommitlintToolingConfig
-  eslint?: EslintToolingConfig
-  stylelint?: StylelintToolingConfig
-  lintStaged?: LintStagedToolingConfig
-  tsconfig?: TsconfigToolingConfig
-  vitest?: VitestToolingConfig
-  vitestProject?: VitestProjectToolingConfig
-  husky?: HuskyToolingConfig
-}
-
-/**
  * 项目级配置入口，按命令划分可插拔的配置块。
  */
 export interface MonorepoConfig {
+  /** Installed JSON-only organization packages, pinned to exact versions. */
+  presets?: OrganizationPresetReference[]
+  /** Offline admission of direct third-party declarations, also checked by doctor. */
+  dependencyPolicy?: DependencyAdmissionConfig
+  /** Internal manifest dependency policies, also checked by doctor when configured. */
+  boundaries?: WorkspaceBoundariesConfig
+  /** Exact workspace names or relative paths mapped to GitHub owners. */
+  codeowners?: CodeownersConfig
+  /** Optional installation policy expectations; pnpm remains the installer. */
+  installationSecurity?: InstallSecurityExpectations
   /**
    * 按命令分类的可选配置。
    * 各字段默认均为 `undefined`，命令执行时会按各自逻辑回退到内置默认值。
@@ -489,6 +206,10 @@ export interface MonorepoConfig {
     ai?: AiCommandConfig
     create?: CreateCommandConfig
     clean?: CleanCommandConfig
+    deps?: DependenciesCommandConfig
+    doctor?: DoctorCommandConfig
+    docs?: DocsCommandConfig
+    env?: EnvCacheConfig
     upgrade?: UpgradeCommandConfig
     init?: InitCommandConfig
     mirror?: MirrorCommandConfig
@@ -501,3 +222,10 @@ export interface MonorepoConfig {
    */
   tooling?: ToolingConfig
 }
+
+export type { CleanCommandConfig } from './clean'
+
+export type * from './config/tooling'
+
+export type { DoctorCommandConfig, DoctorOptions, DoctorSuppression } from './doctor'
+export type { NightlyProvider, NightlyVersioning, ReleaseAfterPublishHookConfig, ReleaseCommandConfig, ReleaseNightlyConfig, ReleaseNotesConfig, ReleaseRegistryConfig } from './release'

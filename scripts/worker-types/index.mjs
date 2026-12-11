@@ -9,7 +9,7 @@ import { createTempRoot, createWorkspace, declarations, repoRoot, run } from './
 function checkReadOnly(cwd, success) {
   const file = path.join(cwd, declarations)
   const before = existsSync(file) ? { content: readFileSync(file, 'utf8'), mtime: statSync(file).mtimeMs } : undefined
-  const result = run('pnpm', ['cf-typegen:check'], cwd, success)
+  const result = run('pnpm', ['cf-typegen:check'], cwd, { success })
   if (before) {
     assert.equal(readFileSync(file, 'utf8'), before.content, 'check must not rewrite declarations')
     assert.equal(statSync(file).mtimeMs, before.mtime, 'check must preserve modification time')
@@ -22,7 +22,7 @@ function checkReadOnly(cwd, success) {
 
 const tempRoot = createTempRoot()
 try {
-  const workspace = await createWorkspace(tempRoot, true)
+  const workspace = await createWorkspace(tempRoot)
   console.log('Checking generated types from the packed client and server templates...')
   for (const name of ['client', 'server']) {
     const cwd = path.join(workspace, 'apps', name)
@@ -71,7 +71,7 @@ try {
   // The Node compilation intentionally has no Worker globals.
   run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.worker.json'], server)
   writeFileSync(probe, 'export const value: Env[\'TYPEGEN_TEST\'] = 123\n')
-  assert.match(run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.worker.json'], server, false), /TS2322/)
+  assert.match(run('pnpm', ['exec', 'tsc', '-p', 'tsconfig.worker.json'], server, { success: false }), /TS2322/)
   rmSync(probe)
 
   // A correct runtime header must not hide a corrupted cached declaration.
@@ -81,11 +81,11 @@ try {
   run('pnpm', ['cf-typegen'], server)
   checkReadOnly(server, true)
   writeFileSync(path.join(server, 'src/typegen-error.ts'), 'export const invalid: string = 123\n')
-  assert.match(run('pnpm', ['typecheck'], server, false), /TS2322/)
+  assert.match(run('pnpm', ['typecheck'], server, { success: false }), /TS2322/)
   rmSync(path.join(server, 'src/typegen-error.ts'))
   writeFileSync(configPath, 'export default { worker: { compatibilityDate: 42 } }\n')
   checkReadOnly(server, false)
-  run('pnpm', ['build'], server, false)
+  run('pnpm', ['build'], server, { success: false })
   writeFileSync(configPath, config)
   run('pnpm', ['typecheck'], server)
 
@@ -95,7 +95,7 @@ try {
   assert.equal(run('git', ['ls-files', '--others', '--exclude-standard'], workspace).trim(), '', 'generated files must be ignored')
   run(process.execPath, [path.join(repoRoot, 'scripts/check-no-tracked-build-artifacts.mjs')], workspace)
   run('git', ['add', '--force', `apps/server/${declarations}`], workspace)
-  run(process.execPath, [path.join(repoRoot, 'scripts/check-no-tracked-build-artifacts.mjs')], workspace, false)
+  run(process.execPath, [path.join(repoRoot, 'scripts/check-no-tracked-build-artifacts.mjs')], workspace, { success: false })
   console.log('Worker type generation regression checks passed.')
 }
 finally {

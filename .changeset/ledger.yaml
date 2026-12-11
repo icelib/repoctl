@@ -16,10 +16,44 @@
   intents:
     - auto-pr-901
     - icelib-repository-migration
+"@icebreakers/changelog-github@2.1.10":
+  dir: packages/changelog-github
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/changelog-github@2.1.2":
   dir: packages/changelog-github
   intents:
     - auto-pr-914
+"@icebreakers/changelog-github@2.1.3":
+  dir: packages/changelog-github
+  intents:
+    - auto-pr-933
+"@icebreakers/changelog-github@2.1.4":
+  dir: packages/changelog-github
+  intents:
+    - auto-pr-935
+"@icebreakers/changelog-github@2.1.5":
+  dir: packages/changelog-github
+  intents:
+    - auto-pr-1051
+"@icebreakers/changelog-github@2.1.6":
+  dir: packages/changelog-github
+  intents:
+    - clean-tools-occur
+    - early-socks-trade
+    - gentle-waves-bet
+"@icebreakers/changelog-github@2.1.7":
+  dir: packages/changelog-github
+  intents:
+    - great-mice-wonder
+"@icebreakers/changelog-github@2.1.8":
+  dir: packages/changelog-github
+  intents:
+    - old-spoons-refuse
+"@icebreakers/changelog-github@2.1.9":
+  dir: packages/changelog-github
+  intents:
+    - stable-dependency-refresh
 "@icebreakers/commitlint-config@4.0.6":
   dir: packages/commitlint
   intents:
@@ -34,6 +68,36 @@
   intents:
     - auto-pr-899
     - icelib-repository-migration
+"@icebreakers/commitlint-config@4.1.2":
+  dir: packages/commitlint
+  intents:
+    - auto-pr-935
+"@icebreakers/commitlint-config@4.1.3":
+  dir: packages/commitlint
+  intents:
+    - clean-tools-occur
+    - early-socks-trade
+    - lefthook-migration
+"@icebreakers/commitlint-config@4.1.4":
+  dir: packages/commitlint
+  intents:
+    - great-mice-wonder
+"@icebreakers/commitlint-config@4.1.5":
+  dir: packages/commitlint
+  intents:
+    - khaki-birds-type
+"@icebreakers/commitlint-config@4.1.6":
+  dir: packages/commitlint
+  intents:
+    - curly-configs-bump
+"@icebreakers/commitlint-config@4.1.7":
+  dir: packages/commitlint
+  intents:
+    - hungry-tigers-own
+"@icebreakers/commitlint-config@4.1.8":
+  dir: packages/commitlint
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/eslint-config@7.1.1":
   dir: packages/eslint
   intents:
@@ -64,12 +128,74 @@
     - auto-pr-880
     - auto-pr-881
     - auto-pr-898
+"@icebreakers/eslint-config@8.0.10":
+  dir: packages/eslint
+  intents:
+    - clean-tools-occur
+    - early-socks-trade
+    - fresh-dependencies-sync
+    - gentle-waves-bet
+    - lefthook-migration
+    - serialize-eslint-build-assets
+"@icebreakers/eslint-config@8.0.11":
+  dir: packages/eslint
+  intents:
+    - great-mice-wonder
+"@icebreakers/eslint-config@8.0.12":
+  dir: packages/eslint
+  intents:
+    - khaki-birds-type
+"@icebreakers/eslint-config@8.0.13":
+  dir: packages/eslint
+  intents:
+    - old-spoons-refuse
+"@icebreakers/eslint-config@8.0.14":
+  dir: packages/eslint
+  intents:
+    - auto-pr-1138
+"@icebreakers/eslint-config@8.0.15":
+  dir: packages/eslint
+  intents:
+    - pretty-mice-drive
+"@icebreakers/eslint-config@8.0.16":
+  dir: packages/eslint
+  intents:
+    - young-horses-bow
+"@icebreakers/eslint-config@8.0.17":
+  dir: packages/eslint
+  intents:
+    - stable-dependency-refresh
+"@icebreakers/eslint-config@8.0.18":
+  dir: packages/eslint
+  intents:
+    - tidy-pumas-sell
+"@icebreakers/eslint-config@8.0.19":
+  dir: packages/eslint
+  intents:
+    - tidy-rats-sin
+    - wise-turtles-guess
 "@icebreakers/eslint-config@8.0.2":
   dir: packages/eslint
   intents:
     - auto-pr-899
     - auto-pr-907
     - icelib-repository-migration
+"@icebreakers/eslint-config@8.0.20":
+  dir: packages/eslint
+  intents:
+    - new-foxes-brake
+"@icebreakers/eslint-config@8.0.21":
+  dir: packages/eslint
+  intents:
+    - weak-mice-marry
+"@icebreakers/eslint-config@8.0.23":
+  dir: packages/eslint
+  intents:
+    - hungry-tigers-own
+"@icebreakers/eslint-config@8.0.24":
+  dir: packages/eslint
+  intents:
+    - fluffy-clocks-shake
 "@icebreakers/eslint-config@8.0.3":
   dir: packages/eslint
   intents:
@@ -79,6 +205,31 @@
   intents:
     - auto-pr-914
     - auto-pr-917
+"@icebreakers/eslint-config@8.0.5":
+  dir: packages/eslint
+  intents:
+    - auto-pr-920
+"@icebreakers/eslint-config@8.0.6":
+  dir: packages/eslint
+  intents:
+    - auto-pr-924
+"@icebreakers/eslint-config@8.0.7":
+  dir: packages/eslint
+  intents:
+    - auto-pr-930
+    - auto-pr-933
+"@icebreakers/eslint-config@8.0.8":
+  dir: packages/eslint
+  intents:
+    - auto-pr-935
+"@icebreakers/eslint-config@8.0.9":
+  dir: packages/eslint
+  intents:
+    - auto-pr-1051
+"@icebreakers/mock@0.0.58":
+  dir: apps/mock
+  intents:
+    - big-elephants-ring
 "@icebreakers/monorepo-templates@1.1.0":
   dir: packages/monorepo-templates
   intents:
@@ -152,6 +303,199 @@
   dir: packages/monorepo-templates
   intents:
     - github-app-pr-ci
+"@icebreakers/monorepo-templates@2.0.6":
+  dir: packages/monorepo-templates
+  intents:
+    - orange-chairs-punch
+"@icebreakers/monorepo-templates@2.0.7":
+  dir: packages/monorepo-templates
+  intents:
+    - calm-recovery-provenance
+    - fair-release-boundaries
+"@icebreakers/monorepo-templates@2.1.0":
+  dir: packages/monorepo-templates
+  intents:
+    - olive-apes-rescue
+    - silly-spoons-shave
+"@icebreakers/monorepo-templates@2.2.0":
+  dir: packages/monorepo-templates
+  intents:
+    - api-reports-reviewed
+    - calm-package-generators
+    - calm-react-libraries
+    - cancel-superseded-ci-runs
+    - chilly-horses-rest
+    - clear-admission-policy
+    - clear-config-contracts
+    - clear-workspace-boundaries
+    - doctor-config-contracts
+    - dry-poets-hide
+    - early-rice-compare
+    - fixed-template-sources
+    - fluffy-monkeys-start
+    - fresh-react-workspace
+    - gentle-cooks-run
+    - great-ducks-remember
+    - happy-birds-travel
+    - healthy-manifests-speak
+    - incremental-playwright-capability
+    - isolated-snapshot-config-preflight
+    - little-trains-call
+    - lucky-tools-update
+    - macos-ci-verification-budget
+    - measured-cache-evidence
+    - native-knip-baselines
+    - next-app-router-template
+    - olive-chairs-pretend
+    - optional-storybook-capability
+    - orange-hounds-punch
+    - orange-poets-jam
+    - organization-preset-packages
+    - peer-promises-match
+    - pinned-devcontainer-preset
+    - published-ci-step-boundaries
+    - quick-flowers-lick
+    - quiet-tigers-repair
+    - quiet-turtles-study
+    - rare-eagles-decide
+    - release-branch-lines
+    - retained-template-removals
+    - safe-workspace-move
+    - safe-workspace-removal
+    - spicy-grapes-grin
+    - stable-template-origins
+    - steady-install-policy
+    - sweet-pots-grow
+    - tidy-native-plan
+    - tidy-owners-sync
+    - tidy-templates-unite
+    - tiny-catalogs-bloom
+    - typed-template-parameters
+    - ubuntu-packaged-ci-budget
+    - ubuntu-packaged-ci-verification-budget
+    - warm-task-directory
+    - wet-jeans-type
+    - windows-ci-verification-budget
+    - windows-packaged-validation-budget
+    - workspace-artifact-preparation
+"@icebreakers/monorepo-templates@2.2.1":
+  dir: packages/monorepo-templates
+  intents:
+    - heavy-dolphins-remain
+    - quiet-rats-trade
+"@icebreakers/monorepo-templates@2.3.0":
+  dir: packages/monorepo-templates
+  intents:
+    - auto-pr-935
+    - new-jokes-happen
+"@icebreakers/monorepo-templates@2.3.1":
+  dir: packages/monorepo-templates
+  intents:
+    - auto-pr-1042
+"@icebreakers/monorepo-templates@2.3.2":
+  dir: packages/monorepo-templates
+  intents:
+    - wise-lamps-clap
+"@icebreakers/monorepo-templates@2.3.3":
+  dir: packages/monorepo-templates
+  intents:
+    - clever-peaches-attack
+"@icebreakers/monorepo-templates@3.0.0":
+  dir: packages/monorepo-templates
+  intents:
+    - big-monkeys-share
+    - clean-tools-occur
+    - fresh-dependencies-sync
+    - gentle-waves-bet
+    - lefthook-migration
+    - loud-mice-smoke
+    - old-monkeys-attack
+    - quiet-clouds-wait
+"@icebreakers/monorepo-templates@3.0.1":
+  dir: packages/monorepo-templates
+  intents:
+    - great-mice-wonder
+"@icebreakers/monorepo-templates@3.1.0":
+  dir: packages/monorepo-templates
+  intents:
+    - clever-cups-hope
+    - friendly-mangos-cover
+    - gentle-stars-retire
+    - kind-snails-fix
+    - shaggy-beans-jump
+    - short-plums-eat
+    - tiny-cups-flash
+"@icebreakers/monorepo-templates@3.1.1":
+  dir: packages/monorepo-templates
+  intents:
+    - clever-ants-taste
+    - strong-jeans-return
+"@icebreakers/monorepo-templates@3.1.2":
+  dir: packages/monorepo-templates
+  intents:
+    - slow-deers-attack
+"@icebreakers/monorepo-templates@3.1.3":
+  dir: packages/monorepo-templates
+  intents:
+    - honest-maps-visit
+    - polite-turtles-kick
+"@icebreakers/monorepo-templates@3.1.4":
+  dir: packages/monorepo-templates
+  intents:
+    - olive-pumas-ask
+"@icebreakers/monorepo-templates@3.2.0":
+  dir: packages/monorepo-templates
+  intents:
+    - reusable-bootstrap-publication
+"@icebreakers/monorepo-templates@3.2.1":
+  dir: packages/monorepo-templates
+  intents:
+    - light-knives-tap
+    - old-spoons-refuse
+    - vast-eagles-chew
+"@icebreakers/monorepo-templates@3.2.10":
+  dir: packages/monorepo-templates
+  intents:
+    - friendly-sheep-rest
+"@icebreakers/monorepo-templates@3.2.11":
+  dir: packages/monorepo-templates
+  intents:
+    - fluffy-clocks-shake
+"@icebreakers/monorepo-templates@3.2.2":
+  dir: packages/monorepo-templates
+  intents:
+    - quiet-template-release
+"@icebreakers/monorepo-templates@3.2.3":
+  dir: packages/monorepo-templates
+  intents:
+    - young-horses-bow
+"@icebreakers/monorepo-templates@3.2.4":
+  dir: packages/monorepo-templates
+  intents:
+    - stable-dependency-refresh
+"@icebreakers/monorepo-templates@3.2.5":
+  dir: packages/monorepo-templates
+  intents:
+    - tidy-pumas-sell
+    - wide-cows-wink
+"@icebreakers/monorepo-templates@3.2.6":
+  dir: packages/monorepo-templates
+  intents:
+    - silent-toys-poke
+    - wise-turtles-guess
+"@icebreakers/monorepo-templates@3.2.7":
+  dir: packages/monorepo-templates
+  intents:
+    - new-foxes-brake
+"@icebreakers/monorepo-templates@3.2.8":
+  dir: packages/monorepo-templates
+  intents:
+    - fix-published-catalogs
+    - weak-mice-marry
+"@icebreakers/monorepo-templates@3.2.9":
+  dir: packages/monorepo-templates
+  intents:
+    - hungry-foxes-open
 "@icebreakers/monorepo@5.1.0":
   dir: packages/monorepo
   intents:
@@ -172,6 +516,23 @@
   intents:
     - release-publish-summary
     - repair-release-notes
+"@icebreakers/monorepo@5.10.0":
+  dir: packages/monorepo
+  intents:
+    - itchy-knives-taste
+    - sweet-toys-repair
+"@icebreakers/monorepo@5.10.1":
+  dir: packages/monorepo
+  intents:
+    - calm-release-pr-updates
+"@icebreakers/monorepo@5.10.2":
+  dir: packages/monorepo
+  intents:
+    - release-summary-classification
+"@icebreakers/monorepo@5.10.3":
+  dir: packages/monorepo
+  intents:
+    - auto-pr-1051
 "@icebreakers/monorepo@5.2.0":
   dir: packages/monorepo
   intents:
@@ -216,6 +577,12 @@
   dir: packages/monorepo
   intents:
     - slow-cherries-throw
+"@icebreakers/monorepo@5.5.10":
+  dir: packages/monorepo
+  intents:
+    - bright-recovery-origin
+    - calm-recovery-provenance
+    - fair-release-boundaries
 "@icebreakers/monorepo@5.5.2":
   dir: packages/monorepo
   intents:
@@ -249,6 +616,254 @@
   intents:
     - auto-pr-914
     - auto-pr-917
+"@icebreakers/monorepo@5.5.9":
+  dir: packages/monorepo
+  intents:
+    - orange-chairs-punch
+"@icebreakers/monorepo@5.6.0":
+  dir: packages/monorepo
+  intents:
+    - auto-pr-933
+    - silly-spoons-shave
+"@icebreakers/monorepo@5.7.0":
+  dir: packages/monorepo
+  intents:
+    - api-reports-reviewed
+    - big-bears-fold
+    - bright-template-validation
+    - calm-package-generators
+    - calm-react-libraries
+    - canonical-directory-roots
+    - canonical-maintenance-checkout
+    - catalog-config-diagnostic-bridge
+    - chilly-horses-rest
+    - clear-admission-policy
+    - clear-config-contracts
+    - clear-workspace-boundaries
+    - compatible-command-schemas
+    - create-invocation-parameter-boundary
+    - doctor-config-contracts
+    - dry-poets-hide
+    - exact-baseline-placeholder-identities
+    - exact-file-transaction-identities
+    - exact-workspace-inventory-identities
+    - fair-suns-stay
+    - fixed-template-sources
+    - fluffy-monkeys-start
+    - fresh-react-workspace
+    - gentle-cooks-run
+    - giant-shirts-wave
+    - great-ducks-remember
+    - happy-birds-travel
+    - healthy-manifests-speak
+    - incremental-playwright-capability
+    - installation-security-config-contract
+    - isolated-snapshot-config-preflight
+    - lucky-tools-update
+    - maintenance-git-blob-identity
+    - maintenance-migration-ledger
+    - measured-cache-evidence
+    - native-knip-baselines
+    - next-app-router-template
+    - olive-chairs-pretend
+    - optional-storybook-capability
+    - orange-hounds-punch
+    - organization-preset-packages
+    - peer-promises-match
+    - pinned-devcontainer-preset
+    - polite-packs-consume
+    - portable-owned-directory-cleanup
+    - preset-resolution-empty-inputs
+    - quiet-tigers-repair
+    - quiet-turtles-study
+    - rare-eagles-decide
+    - release-branch-lines
+    - retained-template-removals
+    - safe-workspace-move
+    - safe-workspace-removal
+    - selected-installation-security
+    - shared-reviewed-file-transactions
+    - shared-template-config-diagnostics
+    - small-forks-ask
+    - spicy-lamps-explain
+    - stable-template-origins
+    - steady-install-policy
+    - sweet-pots-grow
+    - template-validation-parameter-matrix
+    - tidy-native-plan
+    - tidy-owners-sync
+    - tidy-templates-unite
+    - tiny-catalogs-bloom
+    - typed-template-parameters
+    - warm-task-directory
+    - wise-tools-attack
+    - workspace-artifact-preparation
+"@icebreakers/monorepo@5.7.1":
+  dir: packages/monorepo
+  intents:
+    - heavy-dolphins-remain
+    - quiet-rats-trade
+"@icebreakers/monorepo@5.8.0":
+  dir: packages/monorepo
+  intents:
+    - auto-pr-935
+    - new-jokes-happen
+"@icebreakers/monorepo@5.8.1":
+  dir: packages/monorepo
+  intents:
+    - lighter-workspace-discovery
+    - precise-release-recovery
+    - quiet-checkpoints-retry
+"@icebreakers/monorepo@5.9.0":
+  dir: packages/monorepo
+  intents:
+    - heavy-worms-ring
+"@icebreakers/monorepo@6.0.0":
+  dir: packages/monorepo
+  intents:
+    - clean-tools-occur
+    - early-socks-trade
+    - fresh-dependencies-sync
+    - giant-geese-film
+    - honest-turtles-study
+    - independent-release-checkpoints
+    - lefthook-migration
+    - light-cows-cheat
+    - modern-nightly-releases
+    - old-monkeys-attack
+    - quiet-pr-resource-admission
+    - weak-moles-flash
+"@icebreakers/monorepo@6.0.1":
+  dir: packages/monorepo
+  intents:
+    - great-mice-wonder
+"@icebreakers/monorepo@6.1.0":
+  dir: packages/monorepo
+  intents:
+    - angry-maps-flow
+    - brave-hats-explain
+    - curly-cherries-attack
+    - gentle-stars-retire
+    - heavy-goats-bathe
+    - lucky-mangos-leave
+    - neat-stars-retire
+    - short-plums-eat
+    - tidy-toys-taste
+"@icebreakers/monorepo@6.2.0":
+  dir: packages/monorepo
+  intents:
+    - kind-goats-report
+    - short-swans-chew
+"@icebreakers/monorepo@6.2.1":
+  dir: packages/monorepo
+  intents:
+    - slow-deers-attack
+"@icebreakers/monorepo@6.3.0":
+  dir: packages/monorepo
+  intents:
+    - great-queens-live
+"@icebreakers/monorepo@6.3.1":
+  dir: packages/monorepo
+  intents:
+    - polite-turtles-kick
+    - strong-geese-guess
+"@icebreakers/monorepo@6.3.2":
+  dir: packages/monorepo
+  intents:
+    - olive-pumas-ask
+"@icebreakers/monorepo@6.4.0":
+  dir: packages/monorepo
+  intents:
+    - bootstrap-runner-isolation
+    - reusable-bootstrap-publication
+"@icebreakers/monorepo@6.4.1":
+  dir: packages/monorepo
+  intents:
+    - light-knives-tap
+    - old-spoons-refuse
+"@icebreakers/monorepo@6.4.2":
+  dir: packages/monorepo
+  intents:
+    - auto-pr-1139
+    - auto-pr-1140
+    - auto-pr-1141
+    - auto-pr-1142
+    - auto-pr-1144
+    - auto-pr-1145
+"@icebreakers/monorepo@6.4.4":
+  dir: packages/monorepo
+  intents:
+    - new-dolphins-move
+"@icebreakers/monorepo@6.5.0":
+  dir: packages/monorepo
+  intents:
+    - honest-deers-reply
+"@icebreakers/monorepo@6.5.1":
+  dir: packages/monorepo
+  intents:
+    - steady-tools-resolve
+"@icebreakers/monorepo@6.5.2":
+  dir: packages/monorepo
+  intents:
+    - stable-dependency-refresh
+"@icebreakers/monorepo@6.5.4":
+  dir: packages/monorepo
+  intents:
+    - quiet-docs-activate
+"@icebreakers/monorepo@6.6.0":
+  dir: packages/monorepo
+  intents:
+    - breezy-dragons-repair
+    - consumer-editable-workspace
+    - tidy-pumas-sell
+"@icebreakers/monorepo@6.6.1":
+  dir: packages/monorepo
+  intents:
+    - fix-release-publish-diagnostics
+"@icebreakers/monorepo@6.6.10":
+  dir: packages/monorepo
+  intents:
+    - fluffy-clocks-shake
+"@icebreakers/monorepo@6.6.11":
+  dir: packages/monorepo
+  intents:
+    - tidy-fireants-speak
+"@icebreakers/monorepo@6.6.12":
+  dir: packages/monorepo
+  intents:
+    - weak-boxes-agree
+"@icebreakers/monorepo@6.6.13":
+  dir: packages/monorepo
+  intents:
+    - staged-publish-failure
+"@icebreakers/monorepo@6.6.2":
+  dir: packages/monorepo
+  intents:
+    - little-olives-juggle
+    - tidy-rats-sin
+    - wise-turtles-guess
+"@icebreakers/monorepo@6.6.3":
+  dir: packages/monorepo
+  intents:
+    - new-foxes-brake
+"@icebreakers/monorepo@6.6.4":
+  dir: packages/monorepo
+  intents:
+    - tidy-catalogs-manage
+    - weak-mice-marry
+"@icebreakers/monorepo@6.6.5":
+  dir: packages/monorepo
+  intents:
+    - compact-release-notes
+"@icebreakers/monorepo@6.6.7":
+  dir: packages/monorepo
+  intents:
+    - quiet-nights-check
+"@icebreakers/monorepo@6.6.8":
+  dir: packages/monorepo
+  intents:
+    - hungry-tigers-own
+    - loose-vitest-peer
 "@icebreakers/stylelint-config@5.0.7":
   dir: packages/stylelint
   intents:
@@ -263,6 +878,48 @@
   dir: packages/stylelint
   intents:
     - icelib-repository-migration
+"@icebreakers/stylelint-config@5.1.4":
+  dir: packages/stylelint
+  intents:
+    - clean-tools-occur
+    - fresh-dependencies-sync
+"@icebreakers/stylelint-config@5.1.5":
+  dir: packages/stylelint
+  intents:
+    - great-mice-wonder
+"@icebreakers/stylelint-config@6.0.0":
+  dir: packages/stylelint
+  intents:
+    - light-knives-tap
+    - old-spoons-refuse
+"@icebreakers/stylelint-config@6.0.1":
+  dir: packages/stylelint
+  intents:
+    - pretty-mice-drive
+"@icebreakers/stylelint-config@6.0.2":
+  dir: packages/stylelint
+  intents:
+    - big-elephants-ring
+"@icebreakers/stylelint-config@6.0.4":
+  dir: packages/stylelint
+  intents:
+    - wise-turtles-guess
+"@icebreakers/stylelint-config@6.0.5":
+  dir: packages/stylelint
+  intents:
+    - new-foxes-brake
+"@icebreakers/stylelint-config@6.0.6":
+  dir: packages/stylelint
+  intents:
+    - weak-mice-marry
+"@icebreakers/stylelint-config@6.0.8":
+  dir: packages/stylelint
+  intents:
+    - hungry-tigers-own
+"@icebreakers/stylelint-config@6.0.9":
+  dir: packages/stylelint
+  intents:
+    - fluffy-clocks-shake
 create-icebreaker@1.1.0:
   dir: packages/create-icebreaker
   intents:
@@ -292,6 +949,28 @@ create-icebreaker@2.0.3:
   dir: packages/create-icebreaker
   intents:
     - steady-pnpm-alignment
+create-icebreaker@2.1.0:
+  dir: packages/create-icebreaker
+  intents:
+    - calm-react-libraries
+    - fresh-react-workspace
+    - stable-template-origins
+create-icebreaker@2.1.1:
+  dir: packages/create-icebreaker
+  intents:
+    - quiet-rats-trade
+create-icebreaker@2.1.16:
+  dir: packages/create-icebreaker
+  intents:
+    - big-elephants-ring
+create-icebreaker@2.1.6:
+  dir: packages/create-icebreaker
+  intents:
+    - clean-tools-occur
+create-icebreaker@2.1.7:
+  dir: packages/create-icebreaker
+  intents:
+    - great-mice-wonder
 create-repoctl@0.1.0:
   dir: packages/create-repoctl
   intents:
@@ -317,6 +996,33 @@ create-repoctl@1.0.3:
   dir: packages/create-repoctl
   intents:
     - steady-pnpm-alignment
+create-repoctl@1.1.0:
+  dir: packages/create-repoctl
+  intents:
+    - silly-spoons-shave
+create-repoctl@1.2.0:
+  dir: packages/create-repoctl
+  intents:
+    - calm-react-libraries
+    - fresh-react-workspace
+    - next-app-router-template
+    - stable-template-origins
+create-repoctl@1.2.1:
+  dir: packages/create-repoctl
+  intents:
+    - quiet-rats-trade
+create-repoctl@1.2.16:
+  dir: packages/create-repoctl
+  intents:
+    - big-elephants-ring
+create-repoctl@1.2.6:
+  dir: packages/create-repoctl
+  intents:
+    - clean-tools-occur
+create-repoctl@1.2.7:
+  dir: packages/create-repoctl
+  intents:
+    - great-mice-wonder
 eslint-plugin-better-stylelint@2.0.4:
   dir: packages/eslint-plugin-better-stylelint
   intents:
@@ -336,6 +1042,26 @@ eslint-plugin-better-stylelint@2.1.1:
   dir: packages/eslint-plugin-better-stylelint
   intents:
     - icelib-repository-migration
+eslint-plugin-better-stylelint@2.1.2:
+  dir: packages/eslint-plugin-better-stylelint
+  intents:
+    - clean-tools-occur
+eslint-plugin-better-stylelint@2.1.3:
+  dir: packages/eslint-plugin-better-stylelint
+  intents:
+    - great-mice-wonder
+eslint-plugin-better-stylelint@2.2.0:
+  dir: packages/eslint-plugin-better-stylelint
+  intents:
+    - light-knives-tap
+eslint-plugin-better-stylelint@2.2.1:
+  dir: packages/eslint-plugin-better-stylelint
+  intents:
+    - curly-configs-bump
+eslint-plugin-better-stylelint@2.2.2:
+  dir: packages/eslint-plugin-better-stylelint
+  intents:
+    - hungry-foxes-open
 lightningcss-tailwindcss@2.0.4:
   dir: packages/lightningcss-tailwindcss
   intents:
@@ -349,6 +1075,18 @@ lightningcss-tailwindcss@2.1.1:
   dir: packages/lightningcss-tailwindcss
   intents:
     - icelib-repository-migration
+lightningcss-tailwindcss@2.1.2:
+  dir: packages/lightningcss-tailwindcss
+  intents:
+    - clean-tools-occur
+lightningcss-tailwindcss@2.1.3:
+  dir: packages/lightningcss-tailwindcss
+  intents:
+    - great-mice-wonder
+lightningcss-tailwindcss@2.1.4:
+  dir: packages/lightningcss-tailwindcss
+  intents:
+    - curly-configs-bump
 postcss-tailwindcss@3.0.7:
   dir: packages/postcss-tailwindcss
   intents:
@@ -368,6 +1106,18 @@ postcss-tailwindcss@3.1.1:
   dir: packages/postcss-tailwindcss
   intents:
     - auto-pr-898
+postcss-tailwindcss@3.1.10:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - new-foxes-brake
+postcss-tailwindcss@3.1.11:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - hungry-foxes-open
+postcss-tailwindcss@3.1.12:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - fluffy-clocks-shake
 postcss-tailwindcss@3.1.2:
   dir: packages/postcss-tailwindcss
   intents:
@@ -376,6 +1126,40 @@ postcss-tailwindcss@3.1.3:
   dir: packages/postcss-tailwindcss
   intents:
     - auto-pr-917
+postcss-tailwindcss@3.1.4:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - clean-tools-occur
+    - fresh-dependencies-sync
+postcss-tailwindcss@3.1.5:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - great-mice-wonder
+postcss-tailwindcss@3.1.6:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - old-spoons-refuse
+postcss-tailwindcss@3.1.7:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - young-horses-bow
+postcss-tailwindcss@3.1.8:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - stable-dependency-refresh
+postcss-tailwindcss@3.1.9:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - wise-turtles-guess
+repoctl@5.10.0:
+  dir: packages/repoctl
+  intents:
+    - itchy-knives-taste
+    - sweet-toys-repair
+repoctl@5.10.2:
+  dir: packages/repoctl
+  intents:
+    - release-summary-classification
 repoctl@5.2.0:
   dir: packages/repoctl
   intents:
@@ -427,6 +1211,196 @@ repoctl@5.5.7:
   dir: packages/repoctl
   intents:
     - calm-publish-progress
+repoctl@5.5.9:
+  dir: packages/repoctl
+  intents:
+    - orange-chairs-punch
+repoctl@5.6.0:
+  dir: packages/repoctl
+  intents:
+    - silly-spoons-shave
+repoctl@5.7.0:
+  dir: packages/repoctl
+  intents:
+    - api-reports-reviewed
+    - big-bears-fold
+    - bright-template-validation
+    - calm-package-generators
+    - calm-react-libraries
+    - chilly-horses-rest
+    - clear-admission-policy
+    - clear-config-contracts
+    - clear-workspace-boundaries
+    - create-invocation-parameter-boundary
+    - doctor-config-contracts
+    - dry-poets-hide
+    - exact-file-transaction-identities
+    - exact-workspace-inventory-identities
+    - fair-suns-stay
+    - fixed-template-sources
+    - fluffy-monkeys-start
+    - fresh-react-workspace
+    - gentle-cooks-run
+    - giant-shirts-wave
+    - great-ducks-remember
+    - happy-birds-travel
+    - healthy-manifests-speak
+    - incremental-playwright-capability
+    - installation-security-config-contract
+    - isolated-snapshot-config-preflight
+    - lucky-tools-update
+    - maintenance-migration-ledger
+    - measured-cache-evidence
+    - native-knip-baselines
+    - next-app-router-template
+    - olive-chairs-pretend
+    - optional-storybook-capability
+    - orange-hounds-punch
+    - organization-preset-packages
+    - peer-promises-match
+    - pinned-devcontainer-preset
+    - polite-packs-consume
+    - preset-resolution-empty-inputs
+    - quiet-tigers-repair
+    - quiet-turtles-study
+    - rare-eagles-decide
+    - release-branch-lines
+    - retained-template-removals
+    - safe-workspace-move
+    - safe-workspace-removal
+    - selected-installation-security
+    - shared-reviewed-file-transactions
+    - shared-template-config-diagnostics
+    - small-forks-ask
+    - spicy-lamps-explain
+    - stable-template-origins
+    - steady-install-policy
+    - sweet-pots-grow
+    - template-validation-parameter-matrix
+    - tidy-native-plan
+    - tidy-owners-sync
+    - tidy-templates-unite
+    - tiny-catalogs-bloom
+    - typed-template-parameters
+    - warm-task-directory
+    - wise-tools-attack
+    - workspace-artifact-preparation
+repoctl@5.7.1:
+  dir: packages/repoctl
+  intents:
+    - heavy-dolphins-remain
+    - quiet-rats-trade
+repoctl@5.8.0:
+  dir: packages/repoctl
+  intents:
+    - new-jokes-happen
+repoctl@5.8.1:
+  dir: packages/repoctl
+  intents:
+    - lighter-workspace-discovery
+    - precise-release-recovery
+    - quiet-checkpoints-retry
+repoctl@5.9.0:
+  dir: packages/repoctl
+  intents:
+    - heavy-worms-ring
+repoctl@6.0.0:
+  dir: packages/repoctl
+  intents:
+    - clean-tools-occur
+    - early-socks-trade
+    - independent-release-checkpoints
+    - lefthook-migration
+    - modern-nightly-releases
+    - old-monkeys-attack
+repoctl@6.0.1:
+  dir: packages/repoctl
+  intents:
+    - great-mice-wonder
+repoctl@6.1.0:
+  dir: packages/repoctl
+  intents:
+    - angry-maps-flow
+    - brave-hats-explain
+    - curly-cherries-attack
+    - gentle-stars-retire
+    - heavy-goats-bathe
+    - lucky-mangos-leave
+    - tidy-toys-taste
+repoctl@6.2.0:
+  dir: packages/repoctl
+  intents:
+    - kind-goats-report
+    - short-swans-chew
+repoctl@6.3.0:
+  dir: packages/repoctl
+  intents:
+    - great-queens-live
+repoctl@6.3.2:
+  dir: packages/repoctl
+  intents:
+    - olive-pumas-ask
+repoctl@6.4.0:
+  dir: packages/repoctl
+  intents:
+    - reusable-bootstrap-publication
+repoctl@6.4.1:
+  dir: packages/repoctl
+  intents:
+    - light-knives-tap
+repoctl@6.4.4:
+  dir: packages/repoctl
+  intents:
+    - new-dolphins-move
+repoctl@6.5.0:
+  dir: packages/repoctl
+  intents:
+    - honest-deers-reply
+repoctl@6.5.2:
+  dir: packages/repoctl
+  intents:
+    - stable-dependency-refresh
+repoctl@6.6.0:
+  dir: packages/repoctl
+  intents:
+    - breezy-dragons-repair
+    - consumer-editable-workspace
+    - tidy-pumas-sell
+repoctl@6.6.11:
+  dir: packages/repoctl
+  intents:
+    - tidy-fireants-speak
+repoctl@6.6.13:
+  dir: packages/repoctl
+  intents:
+    - staged-publish-failure
+repoctl@6.6.2:
+  dir: packages/repoctl
+  intents:
+    - little-olives-juggle
+    - tidy-rats-sin
+    - wise-turtles-guess
+repoctl@6.6.3:
+  dir: packages/repoctl
+  intents:
+    - new-foxes-brake
+repoctl@6.6.4:
+  dir: packages/repoctl
+  intents:
+    - weak-mice-marry
+repoctl@6.6.5:
+  dir: packages/repoctl
+  intents:
+    - compact-release-notes
+repoctl@6.6.7:
+  dir: packages/repoctl
+  intents:
+    - quiet-nights-check
+repoctl@6.6.8:
+  dir: packages/repoctl
+  intents:
+    - hungry-tigers-own
+    - loose-vitest-peer
 stylelint-plugin-tailwindcss@3.0.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
@@ -457,3 +1431,37 @@ stylelint-plugin-tailwindcss@3.1.2:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
     - icelib-repository-migration
+stylelint-plugin-tailwindcss@3.1.4:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - clean-tools-occur
+    - fresh-dependencies-sync
+stylelint-plugin-tailwindcss@3.1.5:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - great-mice-wonder
+stylelint-plugin-tailwindcss@3.2.0:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - light-knives-tap
+    - old-spoons-refuse
+stylelint-plugin-tailwindcss@3.2.1:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - big-elephants-ring
+stylelint-plugin-tailwindcss@3.2.3:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - fast-peaches-destroy
+stylelint-plugin-tailwindcss@3.2.4:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - new-foxes-brake
+stylelint-plugin-tailwindcss@3.2.6:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - hungry-tigers-own
+stylelint-plugin-tailwindcss@3.2.7:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - fluffy-clocks-shake
