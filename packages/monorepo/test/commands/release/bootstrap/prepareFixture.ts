@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach } from 'vitest'
 
 const roots: string[] = []
@@ -14,7 +14,7 @@ afterEach(async () => {
 async function installedPnpmLauncher(root: string, packageManager: string) {
   let cli = process.env['npm_execpath']
   if (!cli || !/^pnpm(?:[.-]|$)/u.test(path.basename(cli))) {
-    const resolved = crossSpawn.sync('pnpm', ['exec', 'node', '--print', 'process.env.npm_execpath'], {
+    const resolved = spawnSync('pnpm', ['exec', 'node', '--print', 'process.env.npm_execpath'], {
       cwd: path.resolve(import.meta.dirname, '../../../../../..'),
       env: process.env,
       encoding: 'utf8',
@@ -97,7 +97,7 @@ export async function prepareFixture(options: { coldCorepack?: boolean } = {}) {
     await writeFile(path.join(cwd, file), value)
   }
   function run(command: string, args: string[]) {
-    const result = crossSpawn.sync(command, args, { cwd, env, encoding: 'utf8' })
+    const result = spawnSync(command, args, { cwd, env, encoding: 'utf8' })
     if (result.status !== 0) {
       throw new Error(result.stderr || result.stdout)
     }

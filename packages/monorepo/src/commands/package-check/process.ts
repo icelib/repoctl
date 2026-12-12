@@ -2,7 +2,7 @@ import type { ChildProcess } from 'node:child_process'
 import type { PackageCheckCommand } from './types'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
-import spawn from 'cross-spawn'
+import { spawn } from 'cross-spawn'
 
 function stop(child: ChildProcess) {
   if (!child.pid) {

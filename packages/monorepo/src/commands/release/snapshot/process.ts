@@ -1,6 +1,6 @@
 import type { SnapshotOptions } from './types'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 
 export function isolatedSnapshotEnvironment(options: Pick<SnapshotOptions, 'env'>, directory: string) {
   const env = { ...(options.env ?? process.env) }
@@ -12,7 +12,7 @@ export function isolatedSnapshotEnvironment(options: Pick<SnapshotOptions, 'env'
 }
 
 export function snapshotCommand(command: string, args: string[], options: Pick<SnapshotOptions, 'cwd' | 'env' | 'spawn'>) {
-  const result = (options.spawn ?? crossSpawn.sync)(command, args, {
+  const result = (options.spawn ?? spawnSync)(command, args, {
     cwd: options.cwd,
     env: { ...(options.env ?? process.env), COREPACK_ENABLE_AUTO_PIN: '0', COREPACK_ENABLE_NETWORK: '0', NO_COLOR: '1', FORCE_COLOR: '0' },
     encoding: 'utf8',

@@ -1,12 +1,12 @@
 import type { ReleasePreparationValidationOptions } from '@icebreakers/monorepo'
 import { mkdir, readFile, rename } from 'node:fs/promises'
 import path from 'node:path'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { fixture as planFixture } from '../plan/fixture'
 import { startRegistry } from '../plan/registry'
 
 const diagnosticSpawn: NonNullable<ReleasePreparationValidationOptions['spawn']> = ((command, args, settings) => {
-  const result = crossSpawn.sync(command, args ?? [], settings as Parameters<typeof crossSpawn.sync>[2])
+  const result = spawnSync(command, args ?? [], settings as Parameters<typeof spawnSync>[2])
   if (result.error || result.status !== 0) {
     throw new Error(`Release validation fixture command failed: ${JSON.stringify({
       command,

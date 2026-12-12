@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from 'node:fs/
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { startRegistry } from './registry'
 
 export async function fixture(options: { registryPackages?: string[] } = {}) {
@@ -31,7 +31,7 @@ export async function fixture(options: { registryPackages?: string[] } = {}) {
   }
   await write('.changeset/test.md', '---\na: major\nprivate-lib: patch\n---\nAdd useful feature.\n')
   const git = (...args: string[]) => {
-    const result = crossSpawn.sync('git', args, { cwd, encoding: 'utf8' })
+    const result = spawnSync('git', args, { cwd, encoding: 'utf8' })
     if (result.status !== 0) {
       throw new Error(result.stderr)
     }
@@ -69,7 +69,7 @@ export async function snapshot(cwd: string): Promise<Record<string, string>> {
 }
 
 export function cli(cwd: string, args: string[], env: NodeJS.ProcessEnv) {
-  return crossSpawn.sync(process.execPath, [path.resolve(import.meta.dirname, '../../../../bin/repo.js'), 'release', 'plan', ...args], {
+  return spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../../../../bin/repo.js'), 'release', 'plan', ...args], {
     cwd,
     encoding: 'utf8',
     env: { ...env, NODE_ENV: 'production' },

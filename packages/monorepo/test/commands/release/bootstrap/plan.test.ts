@@ -4,7 +4,7 @@ import { readFile, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { createBootstrapPlan, prepareBootstrap, releaseBootstrap } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect, it, vi } from 'vitest'
 import { prepareFixture } from './prepareFixture'
 
@@ -111,7 +111,7 @@ it('rejects mismatched pnpm versions, source identities, dirty source and commit
     if (command === 'pnpm' && args?.includes('--version')) {
       return { status: 0, signal: null, stdout: '1.0.0\n', stderr: '', pid: 1, output: [null, '1.0.0\n', ''] }
     }
-    return crossSpawn.sync(command, args ?? [], settings as Parameters<typeof crossSpawn.sync>[2])
+    return spawnSync(command, args ?? [], settings as Parameters<typeof spawnSync>[2])
   }) as NonNullable<BootstrapOptions['spawn']>
   await expect(createBootstrapPlan({ ...h.options, spawn })).rejects.toThrow('trusted pnpm version')
   await expect(createBootstrapPlan({ ...h.options, source: { ...h.source(), commit: 'a'.repeat(40) } })).rejects.toThrow('checked-out HEAD')

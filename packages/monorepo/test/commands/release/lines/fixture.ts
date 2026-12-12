@@ -1,6 +1,6 @@
 import type { ReleaseBranchesConfig, ReleaseCiOptions } from '@icebreakers/monorepo'
 import { readFile, rm } from 'node:fs/promises'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import path from 'pathe'
 import { afterEach } from 'vitest'
 import { fixture } from '../plan/fixture'
@@ -31,6 +31,6 @@ export async function lineFixture(bump = 'patch') {
     }
     await h.write(filename, JSON.stringify(manifest))
   }
-  const options: ReleaseCiOptions = { cwd: h.cwd, branch: '1.x', env: h.env, spawn: crossSpawn.sync, config: { branches, qualityScripts: [] } }
+  const options: ReleaseCiOptions = { cwd: h.cwd, branch: '1.x', env: h.env, spawn: spawnSync, config: { branches, qualityScripts: [] } }
   return { ...h, options }
 }

@@ -4,7 +4,7 @@ import { access } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { setTimeout } from 'node:timers/promises'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect, it } from 'vitest'
 import { fixture, snapshot } from './fixture'
 
@@ -48,7 +48,7 @@ it('leaves original intents, manifests and Git refs unchanged when preparation i
   finally {
     if (child.pid && child.exitCode === null) {
       if (process.platform === 'win32') {
-        crossSpawn.sync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+        spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
       }
       else {
         process.kill(-child.pid, 'SIGTERM')
