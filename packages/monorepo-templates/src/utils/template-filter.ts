@@ -9,6 +9,7 @@ const skipDirs = new Set([
   '.tmp',
   '.vue-global-types',
   '.wrangler',
+  '.cloudflare',
   '.astro',
   '.nimbus',
   '.next',

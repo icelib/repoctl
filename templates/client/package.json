@@ -25,14 +25,16 @@
     "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
   "scripts": {
-    "dev": "pnpm cf-typegen && vite --host",
+    "dev": "pnpm cf-typegen && cf dev",
     "build": "pnpm cf-typegen && vue-tsc -b && vite build",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",
-    "deploy": "wrangler deploy",
-    "cf-typegen": "wrangler types",
-    "cf-typegen:check": "wrangler types --check",
+    "deploy": "cf deploy",
+    "deploy:dry-run": "cf deploy --dry-run",
+    "deploy:preview": "cf workers versions create",
+    "cf-typegen": "cf workers types",
+    "cf-typegen:check": "node scripts/check-worker-types.mjs",
     "typecheck": "pnpm cf-typegen && vue-tsc -b"
   },
   "dependencies": {
@@ -51,7 +53,9 @@
     "vue-router": "^5.7.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/config": "1.1.1",
+    "@cloudflare/runtime-types": "1.0.3",
+    "@cloudflare/vite-plugin": "2.0.3",
     "@hono/node-server": "^2.1.11",
     "@hono/trpc-server": "^0.4.2",
     "@tailwindcss/vite": "^4.3.5",
@@ -59,6 +63,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vitejs/plugin-vue-jsx": "^5.1.7",
     "@vue/tsconfig": "^0.9.1",
+    "cf": "1.1.0",
     "consola": "^3.4.2",
     "hono": "^5.0.1",
     "tailwindcss": "^4.3.5",
@@ -67,7 +72,6 @@
     "vite-plugin-vue-devtools": "^8.2.1",
     "vite-tsconfig-paths": "^6.1.1",
     "vue-tsc": "3.4.1",
-    "wrangler": "^4.173.1",
     "zod": "^4.6.7"
   }
 }

@@ -7,9 +7,9 @@ import { execaSync } from 'execa'
 import YAML from 'yaml'
 
 export const repoRoot = path.resolve(import.meta.dirname, '../..')
-export const declarations = 'worker-configuration.d.ts'
+export const declarations = '.cloudflare/types/index.d.ts'
 
-export function run(command, args, cwd, success = true) {
+export function run(command, args, cwd, { success = true, includeStderr = false } = {}) {
   const result = execaSync(command, args, {
     cwd,
     reject: false,
@@ -22,7 +22,7 @@ export function run(command, args, cwd, success = true) {
   else {
     assert.notEqual(result.exitCode, 0, `${command} unexpectedly succeeded`)
   }
-  return success ? result.stdout : `${result.stdout}\n${result.stderr}`
+  return success && !includeStderr ? result.stdout : `${result.stdout}\n${result.stderr}`
 }
 
 export function json(file) {
@@ -53,6 +53,7 @@ function linkDependencies(source, target) {
 }
 
 export async function createWorkspace(tempRoot) {
+  const names = ['client', 'server']
   const packDir = path.join(tempRoot, 'pack')
   mkdirSync(packDir)
   run('pnpm', ['--filter', '@icebreakers/monorepo-templates', 'pack', '--pack-destination', packDir], repoRoot)
@@ -66,8 +67,8 @@ export async function createWorkspace(tempRoot) {
   const { scaffoldWorkspace } = await import(pathToFileURL(path.join(packedRoot, 'dist/index.mjs')).href)
   const workspace = path.join(tempRoot, 'workspace')
   await scaffoldWorkspace({ targetDir: workspace, templateKeys: ['vue-hono', 'hono-server'], includeAssets: false })
-  for (const name of ['client', 'server']) {
-    assert.ok(!readdirSync(path.join(packedRoot, 'templates', name)).includes(declarations), 'packed templates must exclude generated declarations')
+  for (const name of names) {
+    assert.ok(!readdirSync(path.join(packedRoot, 'templates', name)).includes('.cloudflare'), 'packed templates must exclude generated declarations')
     linkDependencies(path.join(repoRoot, 'templates', name, 'node_modules'), path.join(workspace, 'apps', name, 'node_modules'))
   }
   linkDependencies(path.join(repoRoot, 'node_modules'), path.join(workspace, 'node_modules'))
@@ -82,7 +83,7 @@ export async function createWorkspace(tempRoot) {
   const documents = YAML.parseAllDocuments(readFileSync(path.join(repoRoot, 'pnpm-lock.yaml'), 'utf8')).map(doc => doc.toJS())
   const lock = documents.find(doc => doc.importers?.['templates/client'])
   assert.ok(lock, 'the lockfile must describe the source templates')
-  for (const name of ['client', 'server']) {
+  for (const name of names) {
     lock.importers[`apps/${name}`] = lock.importers[`templates/${name}`]
     delete lock.importers[`templates/${name}`]
   }
