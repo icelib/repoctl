@@ -1,5 +1,18 @@
 # @icebreakers/monorepo
 
+## 6.6.15
+
+### Patch Changes
+
+- Accept npm 12 exact-version registry metadata in stable and snapshot release verification.
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - @icebreakers/eslint-config@8.0.25
+  - @icebreakers/monorepo-templates@3.2.13
+  - @icebreakers/stylelint-config@6.0.10
+
 ## 6.6.14
 
 ### Patch Changes

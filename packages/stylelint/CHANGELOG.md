@@ -1,5 +1,14 @@
 # @icebreakers/stylelint-config
 
+## 6.0.10
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - stylelint-plugin-tailwindcss@3.2.8
+
 ## 6.0.9
 
 ### Patch Changes

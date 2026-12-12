@@ -1,5 +1,14 @@
 # stylelint-plugin-tailwindcss
 
+## 3.2.8
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - postcss-tailwindcss@3.1.13
+
 ## 3.2.7
 
 ### Patch Changes
