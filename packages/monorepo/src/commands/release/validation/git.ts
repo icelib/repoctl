@@ -1,7 +1,7 @@
 import type { ReleasePreparationValidationOptions } from './types'
 import { Buffer } from 'node:buffer'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 
 export interface TreeEntry { mode: string, oid: string }
 export type GitTree = Map<string, TreeEntry>
@@ -14,7 +14,7 @@ export function safePath(filename: string) {
 }
 
 function git(args: string[], options: GitOptions) {
-  const result = (options.spawn ?? crossSpawn.sync)('git', ['-c', 'core.fsmonitor=false', ...args], {
+  const result = (options.spawn ?? spawnSync)('git', ['-c', 'core.fsmonitor=false', ...args], {
     cwd: options.cwd,
     env: { ...(options.env ?? process.env), GIT_OPTIONAL_LOCKS: '0', GIT_NO_REPLACE_OBJECTS: '1' },
     encoding: 'buffer',

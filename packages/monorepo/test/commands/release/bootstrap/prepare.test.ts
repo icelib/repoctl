@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { createBootstrapPlan, prepareBootstrap } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect, it, vi } from 'vitest'
 import { readSnapshotArchive } from '../../../../src/commands/release/snapshot/archive'
 import { prepareFixture } from './prepareFixture'
@@ -140,7 +140,7 @@ it('rejects a private internal runtime dependency without packing additional wor
       registryQuery = true
       return { status: 0, signal: null, stdout: '[]', stderr: '', pid: 1, output: [null, '[]', ''] }
     }
-    return crossSpawn.sync(command, args ?? [], settings as Parameters<typeof crossSpawn.sync>[2])
+    return spawnSync(command, args ?? [], settings as Parameters<typeof spawnSync>[2])
   }) as NonNullable<typeof h.options.spawn>
   const options = { ...h.options, source: h.source(), spawn }
   const plan = await createBootstrapPlan(options)

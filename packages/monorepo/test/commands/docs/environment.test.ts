@@ -4,7 +4,7 @@ import path from 'node:path'
 import process from 'node:process'
 import { deployDocs } from '@icebreakers/monorepo'
 import { resolveDocsContext } from '@icebreakers/monorepo/docs-context'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach, expect, it } from 'vitest'
 import { cleanup, commit, fixture, makeRecord, put } from './helpers'
 
@@ -80,7 +80,7 @@ it.each(['preview', 'stable'] as const)('isolates %s deployment context from rea
     const lifecycleArgs = args[0] === 'install' ? ['run', 'postinstall'] : args
     // Let pnpm set this invocation's metadata without inherited Windows case collisions.
     const childEnv = Object.fromEntries(Object.entries(input.env).filter(([key]) => !key.toLowerCase().startsWith('npm_lifecycle_')))
-    const result = crossSpawn.sync(process.env['npm_execpath'] ?? command, ['--config.manage-package-manager-versions=false', ...lifecycleArgs], {
+    const result = spawnSync(process.env['npm_execpath'] ?? command, ['--config.manage-package-manager-versions=false', ...lifecycleArgs], {
       cwd: input.cwd,
       env: childEnv,
       encoding: 'utf8',

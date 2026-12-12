@@ -3,14 +3,15 @@ import { publishSnapshotArtifacts } from '../../../../../src/commands/release/sn
 import { registryPresence } from '../../../../../src/commands/release/snapshot/publish/registry'
 import { publicationFixture } from './fixture'
 
-it('waits for full metadata after CLI version visibility without uploading accepted packages again', async () => {
+it.each([false, true])('waits for full CLI metadata without uploading accepted packages again (array response: %s)', async (arrayResponse) => {
   const h = await publicationFixture()
   let missing = 2
   h.lookup.mockImplementation((pkg, fields) => {
     if (!h.uploaded.has(pkg.name) || (pkg.name === 'first' && fields === 'manifest' && missing-- > 0)) {
       return undefined
     }
-    return h.metadata(pkg)
+    const metadata = h.metadata(pkg)
+    return arrayResponse && fields === 'manifest' ? [metadata] : metadata
   })
   const checkpoint = vi.fn(async () => {})
   await publishSnapshotArtifacts(h.report, h.options, checkpoint)
@@ -22,6 +23,13 @@ it('waits for full metadata after CLI version visibility without uploading accep
   const manifests = h.spawn.mock.calls.filter(([command, args]) => command === 'npm' && args.includes('--json'))
   expect(manifests.every(([, args]) => args.includes('--prefer-online'))).toBe(true)
   expect(h.lookup.mock.calls.slice(0, 2).map(([pkg, fields]) => [pkg.name, fields])).toEqual([['first', 'manifest'], ['second', 'manifest']])
+})
+
+it('rejects multiple CLI manifests for an exact version without uploading', async () => {
+  const h = await publicationFixture()
+  h.lookup.mockImplementation(pkg => [h.metadata(pkg), h.metadata(pkg)])
+  await expect(publishSnapshotArtifacts(h.report, h.options, async () => {})).rejects.toThrow('invalid metadata')
+  expect(h.uploads).toEqual([])
 })
 
 it('bounds missing metadata even with an immediate injected sleep and retains accepted upload evidence', async () => {

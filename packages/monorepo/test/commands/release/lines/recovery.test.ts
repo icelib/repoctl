@@ -1,7 +1,7 @@
 import type { ReleaseCiOptions } from '@icebreakers/monorepo'
 import { rm, writeFile } from 'node:fs/promises'
 import { publishStable, releaseCi } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import path from 'pathe'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanupReleaseTempRoots } from '../../release-fixtures'
@@ -30,7 +30,7 @@ it('recovers a source only from the selected maintenance history and preserves t
     if (command === 'npm') {
       return { status: 1, stdout: '', stderr: 'E404 Not Found' }
     }
-    return crossSpawn.sync(command, args, options)
+    return spawnSync(command, args, options)
   }) as NonNullable<ReleaseCiOptions['spawn']>
   const github = { ensurePullRequest: vi.fn(), ensureRelease: vi.fn(), ensureTag: vi.fn(), listReleases: vi.fn(async () => []), readReleaseState: vi.fn(async () => undefined), writeReleaseState: vi.fn() }
   const options: ReleaseCiOptions = { ...h.options, sourceSha: source, mode: 'publish', dryRun: true, spawn, github, env: { ...h.env, GITHUB_REPOSITORY: 'acme/repo', GITHUB_REF_NAME: '1.x', GITHUB_SHA: source } }

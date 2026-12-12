@@ -196,6 +196,10 @@
   dir: packages/eslint
   intents:
     - fluffy-clocks-shake
+"@icebreakers/eslint-config@8.0.25":
+  dir: packages/eslint
+  intents:
+    - vast-turkeys-yell
 "@icebreakers/eslint-config@8.0.3":
   dir: packages/eslint
   intents:
@@ -461,6 +465,14 @@
   dir: packages/monorepo-templates
   intents:
     - fluffy-clocks-shake
+"@icebreakers/monorepo-templates@3.2.12":
+  dir: packages/monorepo-templates
+  intents:
+    - fast-buses-sin
+"@icebreakers/monorepo-templates@3.2.13":
+  dir: packages/monorepo-templates
+  intents:
+    - vast-turkeys-yell
 "@icebreakers/monorepo-templates@3.2.2":
   dir: packages/monorepo-templates
   intents:
@@ -836,6 +848,16 @@
   dir: packages/monorepo
   intents:
     - staged-publish-failure
+"@icebreakers/monorepo@6.6.14":
+  dir: packages/monorepo
+  intents:
+    - calm-rekors-retry
+    - fast-buses-sin
+"@icebreakers/monorepo@6.6.15":
+  dir: packages/monorepo
+  intents:
+    - short-cows-ring
+    - vast-turkeys-yell
 "@icebreakers/monorepo@6.6.2":
   dir: packages/monorepo
   intents:
@@ -896,6 +918,10 @@
   dir: packages/stylelint
   intents:
     - pretty-mice-drive
+"@icebreakers/stylelint-config@6.0.10":
+  dir: packages/stylelint
+  intents:
+    - vast-turkeys-yell
 "@icebreakers/stylelint-config@6.0.2":
   dir: packages/stylelint
   intents:
@@ -963,6 +989,10 @@ create-icebreaker@2.1.16:
   dir: packages/create-icebreaker
   intents:
     - big-elephants-ring
+create-icebreaker@2.1.26:
+  dir: packages/create-icebreaker
+  intents:
+    - vast-turkeys-yell
 create-icebreaker@2.1.6:
   dir: packages/create-icebreaker
   intents:
@@ -1015,6 +1045,10 @@ create-repoctl@1.2.16:
   dir: packages/create-repoctl
   intents:
     - big-elephants-ring
+create-repoctl@1.2.26:
+  dir: packages/create-repoctl
+  intents:
+    - vast-turkeys-yell
 create-repoctl@1.2.6:
   dir: packages/create-repoctl
   intents:
@@ -1062,6 +1096,10 @@ eslint-plugin-better-stylelint@2.2.2:
   dir: packages/eslint-plugin-better-stylelint
   intents:
     - hungry-foxes-open
+eslint-plugin-better-stylelint@2.2.3:
+  dir: packages/eslint-plugin-better-stylelint
+  intents:
+    - vast-turkeys-yell
 lightningcss-tailwindcss@2.0.4:
   dir: packages/lightningcss-tailwindcss
   intents:
@@ -1118,6 +1156,10 @@ postcss-tailwindcss@3.1.12:
   dir: packages/postcss-tailwindcss
   intents:
     - fluffy-clocks-shake
+postcss-tailwindcss@3.1.13:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - vast-turkeys-yell
 postcss-tailwindcss@3.1.2:
   dir: packages/postcss-tailwindcss
   intents:
@@ -1374,6 +1416,10 @@ repoctl@6.6.13:
   dir: packages/repoctl
   intents:
     - staged-publish-failure
+repoctl@6.6.15:
+  dir: packages/repoctl
+  intents:
+    - vast-turkeys-yell
 repoctl@6.6.2:
   dir: packages/repoctl
   intents:
@@ -1465,3 +1511,7 @@ stylelint-plugin-tailwindcss@3.2.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
     - fluffy-clocks-shake
+stylelint-plugin-tailwindcss@3.2.8:
+  dir: packages/stylelint-plugin-tailwindcss
+  intents:
+    - vast-turkeys-yell

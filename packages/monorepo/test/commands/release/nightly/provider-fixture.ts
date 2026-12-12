@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach } from 'vitest'
 
 const roots: string[] = []
@@ -56,7 +56,7 @@ export async function pkgPrFixture() {
     await mkdir(path.join(directory, 'package'), { recursive: true })
     await writeFile(path.join(directory, 'package', 'package.json'), JSON.stringify({ name: pkg.name, version: pkg.version, repoctlSnapshot: { ...report.snapshot!.identity, identityKey: report.snapshot!.identityKey, tag: report.snapshot!.tag } }))
     pkg.tarball = path.join(root, `package-${index}.tgz`)
-    const result = crossSpawn.sync('tar', ['--format=ustar', '-czf', pkg.tarball, '-C', directory, 'package'], { encoding: 'utf8' })
+    const result = spawnSync('tar', ['--format=ustar', '-czf', pkg.tarball, '-C', directory, 'package'], { encoding: 'utf8' })
     if (result.status !== 0) {
       throw new Error(result.stderr)
     }

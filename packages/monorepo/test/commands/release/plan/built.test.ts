@@ -2,7 +2,7 @@ import type { ReleasePlanOptions } from '@icebreakers/monorepo'
 import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { createReleasePlan } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cli, fixture, snapshot } from './fixture'
 
@@ -30,7 +30,7 @@ describe('built read-only native release plan', () => {
     expect(await snapshot(f.cwd)).toEqual(before)
     expect(await createReleasePlan({ cwd: f.cwd, env: f.env })).toEqual(plan)
 
-    const actual = crossSpawn.sync('pnpm', ['version', '-r', '--json', '--no-git-checks', '--config.ignore-scripts=true', '--config.ignore-pnpmfile=true'], { cwd: f.cwd, env: f.env, encoding: 'utf8' })
+    const actual = spawnSync('pnpm', ['version', '-r', '--json', '--no-git-checks', '--config.ignore-scripts=true', '--config.ignore-pnpmfile=true'], { cwd: f.cwd, env: f.env, encoding: 'utf8' })
     expect(actual.status, actual.stderr).toBe(0)
     for (const pkg of plan.packages) {
       const manifest = JSON.parse(await readFile(path.join(f.cwd, pkg.directory, 'package.json'), 'utf8'))
@@ -94,7 +94,7 @@ describe('built read-only native release plan', () => {
     expect(plan.status, JSON.stringify(plan.blockers)).toBe('ready')
     expect(plan.packages.find(pkg => pkg.name === 'root-pkg')).toMatchObject({ directory: '.', currentVersion: '1.0.0', newVersion: '1.1.0', private: true, publishCandidate: false, intents: [{ bump: 'minor', summary: 'Root feature.' }] })
     expect(await snapshot(f.cwd)).toEqual(before)
-    const actual = crossSpawn.sync('pnpm', ['version', '-r', '--json', '--no-git-checks', '--config.ignore-scripts=true', '--config.ignore-pnpmfile=true'], { cwd: f.cwd, env: f.env, encoding: 'utf8' })
+    const actual = spawnSync('pnpm', ['version', '-r', '--json', '--no-git-checks', '--config.ignore-scripts=true', '--config.ignore-pnpmfile=true'], { cwd: f.cwd, env: f.env, encoding: 'utf8' })
     expect(actual.status, actual.stderr).toBe(0)
     expect(JSON.parse(await readFile(path.join(f.cwd, 'package.json'), 'utf8')).version).toBe('1.1.0')
   })

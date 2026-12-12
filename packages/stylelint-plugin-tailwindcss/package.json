@@ -1,7 +1,7 @@
 {
   "name": "stylelint-plugin-tailwindcss",
   "type": "module",
-  "version": "3.2.7",
+  "version": "3.2.8",
   "description": "Stylelint plugin utilities for Tailwind CSS and utility-first selector rules",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
@@ -60,8 +60,8 @@
     }
   },
   "dependencies": {
-    "@unocss/config": "66.13.0",
-    "@unocss/core": "66.13.0",
+    "@unocss/config": "66.14.0",
+    "@unocss/core": "66.14.0",
     "postcss": "catalog:",
     "postcss-tailwindcss": "workspace:*"
   },

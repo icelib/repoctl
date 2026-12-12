@@ -5,7 +5,7 @@ import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { readReleasePreparationPolicy, validateReleasePreparation } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach, describe, expect, it } from 'vitest'
 import { snapshot } from '../plan/fixture'
 import { fixture } from './fixture'
@@ -163,7 +163,7 @@ describe('frozen release preparation validation', () => {
     await data.write('release-validation.json', JSON.stringify({ branch: 'unknown' }))
     await data.write('repoctl.config.mjs', 'throw new Error("must never load candidate config")')
     expect(readReleasePreparationPolicy({ cwd: data.cwd, base, path: 'release-validation.json' })).toEqual({ branch: 'main' })
-    const result = crossSpawn.sync(process.execPath, [path.resolve(import.meta.dirname, '../../../../bin/repo.js'), 'release', 'validate-preparation', '--base', base, '--head', head, '--policy', 'release-validation.json', '--json'], {
+    const result = spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../../../../bin/repo.js'), 'release', 'validate-preparation', '--base', base, '--head', head, '--policy', 'release-validation.json', '--json'], {
       cwd: data.cwd,
       env: { ...data.env, NODE_ENV: 'production' },
       encoding: 'utf8',

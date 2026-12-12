@@ -16,8 +16,8 @@ export function storybookWorkflow({ workspace }: StorybookSettings) {
         'env': { CI: 'true' },
         'steps': [
           { uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' },
-          { uses: 'pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d' },
-          { uses: 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1', with: { 'node-version': defaultNodeVersion } },
+          { uses: 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115' },
+          { uses: 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', with: { 'node-version': defaultNodeVersion } },
           { name: 'Install workspace dependencies', run: 'pnpm install --frozen-lockfile' },
           { name: 'Build library and static stories', run: `pnpm exec turbo run build:storybook --filter=${filter}` },
           { name: 'Lint stories and configuration', run: `${run} run lint` },

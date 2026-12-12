@@ -1,7 +1,7 @@
 import type { ReleaseCiOptions } from '@icebreakers/monorepo'
 import { rm } from 'node:fs/promises'
 import path from 'node:path'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach, vi } from 'vitest'
 import { fixture } from '../plan/fixture'
 
@@ -43,7 +43,7 @@ export async function versionOnlyFixture(locale: 'en' | 'zh-CN') {
       pushes.push(args)
       return { status: 0, stdout: '', stderr: '' }
     }
-    const result = crossSpawn.sync(command, args, options)
+    const result = spawnSync(command, args, options)
     if (command === 'pnpm' && args[0] === 'version' && !args.includes('--dry-run') && result.status === 0) {
       applied.push(...JSON.parse(String(result.stdout)))
     }

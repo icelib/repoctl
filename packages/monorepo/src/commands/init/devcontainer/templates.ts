@@ -16,7 +16,7 @@ export async function devContainerFiles(nodeVersion: string) {
   const dockerfile = [
     `FROM node:${nodeVersion}-bookworm`,
     '',
-    'RUN npm install --global --ignore-scripts corepack@0.36.0 \\',
+    'RUN npm install --global --ignore-scripts corepack@0.37.0 \\',
     '    && corepack enable \\',
     '    && mkdir -p /home/node/.local/share/pnpm/store /home/node/.cache/node/corepack \\',
     '    && chown -R node:node /home/node/.local /home/node/.cache',
@@ -34,7 +34,7 @@ export async function devContainerFiles(nodeVersion: string) {
     '',
     'Open this workspace with the Dev Containers extension or the Dev Containers CLI when you want to create the container. Generating this preset does not run Docker or install dependencies.',
     '',
-    `The image pins Node ${nodeVersion} and installs Corepack 0.36.0. Corepack enables pnpm and setup checks the exact version declared by the current root packageManager. Installation uses the frozen lockfile when present and enforces engines; a failed step stops setup.`,
+    `The image pins Node ${nodeVersion} and installs Corepack 0.37.0. Corepack enables pnpm and setup checks the exact version declared by the current root packageManager. Installation uses the frozen lockfile when present and enforces engines; a failed step stops setup.`,
     '',
     'The container uses the non-root node user. Its pnpm store lives in a named volume outside the source checkout. Keep the store mount separate from your sources. If your host and container use different platforms, use a separate checkout and do not share installed node_modules across those platforms.',
     '',

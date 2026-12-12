@@ -1,11 +1,11 @@
 import type { DocsContext } from './config'
 import type { DocsDeploymentPlan, DocsOptions } from './types'
 import { readFile } from 'node:fs/promises'
-import spawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { DocsDiagnosticError } from './diagnostics'
 
 export function runDocsProcess(options: DocsOptions, source: string, args: string[], env: NodeJS.ProcessEnv) {
-  const result = (options.spawn ?? spawn.sync)('pnpm', args, { cwd: source, env, stdio: options.json ? ['inherit', 2, 2] : 'inherit' })
+  const result = (options.spawn ?? spawnSync)('pnpm', args, { cwd: source, env, stdio: options.json ? ['inherit', 2, 2] : 'inherit' })
   if (result.error || result.status !== 0) {
     throw new DocsDiagnosticError('process-failed')
   }

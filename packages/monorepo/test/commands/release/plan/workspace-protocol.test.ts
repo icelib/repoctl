@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { createReleasePlan } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { x } from 'tar'
 import { afterEach, expect, it } from 'vitest'
 import { cli, fixture, snapshot } from './fixture'
@@ -38,7 +38,7 @@ it.each([
 
   const consumerDir = path.join(h.cwd, 'packages/consumer')
   const source = await readFile(path.join(consumerDir, 'package.json'), 'utf8')
-  const packed = crossSpawn.sync('pnpm', [
+  const packed = spawnSync('pnpm', [
     'pack',
     '--json',
     '--pack-destination',

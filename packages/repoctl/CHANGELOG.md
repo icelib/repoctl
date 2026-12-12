@@ -1,5 +1,21 @@
 # repoctl
 
+## 6.6.15
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - @icebreakers/monorepo@6.6.15
+
+## 6.6.14
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/monorepo@6.6.14
+
 ## 6.6.13
 
 ### Patch Changes

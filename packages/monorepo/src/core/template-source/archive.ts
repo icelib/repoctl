@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { lstat, mkdir, readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { t, x } from 'tar'
+import { extract, list } from 'tar'
 
 export function digestBytes(bytes: Uint8Array) {
   return createHash('sha256').update(bytes).digest('hex')
@@ -84,10 +84,10 @@ export async function hashTemplateArchive(archive: string, prefix: string) {
     }
     portableNames.set(key, name)
   }
-  await t({
+  await list({
     file: archive,
     strict: true,
-    onReadEntry(entry) {
+    async onEntry(entry) {
       try {
         const name = entry.path.replace(/\/$/u, '')
         portableAssetPath(name)
@@ -109,8 +109,10 @@ export async function hashTemplateArchive(archive: string, prefix: string) {
         }
         else {
           const content = createHash('sha256')
-          entry.on('data', chunk => content.update(chunk))
-          entry.on('end', () => entries.set(relative, { kind: 'file', size: entry.size, executable: process.platform === 'win32' ? 0 : (entry.mode ?? 0) & 0o111, content: content.digest('hex') }))
+          for await (const chunk of entry.body) {
+            content.update(chunk)
+          }
+          entries.set(relative, { kind: 'file', size: entry.size, executable: process.platform === 'win32' ? 0 : (entry.mode ?? 0) & 0o111, content: content.digest('hex') })
         }
       }
       catch {
@@ -127,7 +129,7 @@ export async function hashTemplateArchive(archive: string, prefix: string) {
 export async function extractTemplateArchive(archive: string, destination: string, prefix: string) {
   const expected = await hashTemplateArchive(archive, prefix)
   await mkdir(destination, { recursive: true })
-  await x({ file: archive, cwd: destination, strip: 1, strict: true, preserveOwner: false, noMtime: true })
+  await extract({ file: archive, cwd: destination, strip: 1, strict: true, preserveOwner: false, noMtime: true })
   if (await hashAssetDirectory(destination) !== expected) {
     throw new Error('Extracted template assets do not match the verified archive.')
   }

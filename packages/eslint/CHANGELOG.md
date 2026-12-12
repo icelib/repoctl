@@ -1,5 +1,14 @@
 # @icebreakers/eslint-config
 
+## 8.0.25
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.10
+
 ## 8.0.24
 
 ### Patch Changes

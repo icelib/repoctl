@@ -1,6 +1,6 @@
 import type { ReleasePlanOptions } from './types'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { valid } from 'semver'
 
 export class PlanError extends Error {
@@ -20,7 +20,7 @@ export function capturePlan(args: string[], options: ReleasePlanOptions) {
     '--config.ignore-scripts=true',
     ...args,
   ]
-  const result = (options.spawn ?? crossSpawn.sync)('pnpm', readonlyArgs, {
+  const result = (options.spawn ?? spawnSync)('pnpm', readonlyArgs, {
     cwd: options.cwd,
     env: {
       ...(options.env ?? process.env),

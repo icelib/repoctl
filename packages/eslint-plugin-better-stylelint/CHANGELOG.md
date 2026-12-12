@@ -1,5 +1,11 @@
 # eslint-plugin-better-stylelint
 
+## 2.2.3
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
 ## 2.2.2
 
 ### Patch Changes

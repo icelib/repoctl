@@ -3,7 +3,7 @@ import { symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { createSnapshotPlan, releaseSnapshot } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect, it } from 'vitest'
 import { fixture, snapshot } from './fixture'
 
@@ -21,7 +21,7 @@ it('previews native candidates with exact deterministic PR/nightly identities wi
   const nightly = await createSnapshotPlan({ ...h.options, identity: { ...h.options.identity, kind: 'nightly', buildId: '2026-10-03-run-2' } })
   expect(nightly.tag).toBe('snapshot-nightly')
   expect(nightly.packages[0]?.version).not.toBe(plan.packages[0]?.version)
-  const cli = crossSpawn.sync(process.execPath, [path.resolve(import.meta.dirname, '../../../../bin/repo.js'), 'release', 'snapshot', '--kind', 'pr', '--pr', '12', '--commit', h.options.identity.commit, '--build-id', h.options.identity.buildId, '--dry-run', '--json'], { cwd: h.cwd, env: h.options.env, encoding: 'utf8' })
+  const cli = spawnSync(process.execPath, [path.resolve(import.meta.dirname, '../../../../bin/repo.js'), 'release', 'snapshot', '--kind', 'pr', '--pr', '12', '--commit', h.options.identity.commit, '--build-id', h.options.identity.buildId, '--dry-run', '--json'], { cwd: h.cwd, env: h.options.env, encoding: 'utf8' })
   expect(cli.status, cli.stderr).toBe(0)
   expect(JSON.parse(cli.stdout).identityKey).toBe(plan.identityKey)
   expect(await snapshot(h.cwd)).toEqual(before)
@@ -69,13 +69,13 @@ throw new Error('Snapshot must not execute stable release configuration')`)
   const commit = h.run('git', ['rev-parse', 'HEAD'])
   const before = await snapshot(h.cwd)
   const cli = path.resolve(import.meta.dirname, '../../../../bin/repo.js')
-  const result = crossSpawn.sync(process.execPath, [cli, 'release', 'snapshot', '--kind', 'pr', '--pr', '12', '--commit', commit, '--build-id', h.options.identity.buildId, '--dry-run', '--json'], { cwd: h.cwd, env: h.options.env, encoding: 'utf8' })
+  const result = spawnSync(process.execPath, [cli, 'release', 'snapshot', '--kind', 'pr', '--pr', '12', '--commit', commit, '--build-id', h.options.identity.buildId, '--dry-run', '--json'], { cwd: h.cwd, env: h.options.env, encoding: 'utf8' })
   expect(result.status, result.stderr).toBe(0)
   expect(JSON.parse(result.stdout)).toMatchObject({ status: 'planned', identity: { commit } })
   expect(existsSync(marker)).toBe(false)
   expect(await snapshot(h.cwd)).toEqual(before)
 
-  const ordinary = crossSpawn.sync(process.execPath, [cli, 'release', 'plan', '--json'], { cwd: h.cwd, env: h.options.env, encoding: 'utf8' })
+  const ordinary = spawnSync(process.execPath, [cli, 'release', 'plan', '--json'], { cwd: h.cwd, env: h.options.env, encoding: 'utf8' })
   expect(ordinary.status).toBe(1)
   expect(JSON.parse(ordinary.stderr)).toMatchObject({ valid: false, diagnostics: [{ id: 'config.load-failed' }] })
   expect(existsSync(marker)).toBe(true)

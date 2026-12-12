@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import process from 'node:process'
 import { promisify } from 'node:util'
-import spawn from 'cross-spawn'
+import { spawnSync as spawnCrossPlatformSync } from 'cross-spawn'
 import path from 'pathe'
 import { afterEach } from 'vitest'
 
@@ -50,7 +50,7 @@ export async function fixture() {
   }
   await writeFile(path.join(root, 'packages/service/.env'), 'TOKEN=APP-SECRET-SENTINEL\n')
   await writeFile(path.join(root, 'packages/service/.env.example'), 'TOKEN=replace-me\n')
-  const installed = spawn.sync('pnpm', [...guards, 'install', '--lockfile-only', '--offline', '--ignore-scripts'], {
+  const installed = spawnCrossPlatformSync('pnpm', [...guards, 'install', '--lockfile-only', '--offline', '--ignore-scripts'], {
     cwd: root,
     encoding: 'utf8',
     timeout: 30000,

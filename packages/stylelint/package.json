@@ -1,7 +1,7 @@
 {
   "name": "@icebreakers/stylelint-config",
   "type": "module",
-  "version": "6.0.9",
+  "version": "6.0.10",
   "description": "Stylelint preset from the repoctl development toolchain",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
@@ -66,7 +66,7 @@
     "stylelint-config-html": "^2.0.0",
     "stylelint-config-recommended": "^19.1.0",
     "stylelint-config-standard": "^41.1.0",
-    "stylelint-order": "^8.1.3",
+    "stylelint-order": "^9.0.0",
     "stylelint-plugin-tailwindcss": "workspace:*"
   },
   "publishConfig": {

@@ -1,5 +1,31 @@
 # @icebreakers/monorepo
 
+## 6.6.15
+
+### Patch Changes
+
+- Accept npm 12 exact-version registry metadata in stable and snapshot release verification.
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - @icebreakers/eslint-config@8.0.25
+  - @icebreakers/monorepo-templates@3.2.13
+  - @icebreakers/stylelint-config@6.0.10
+
+## 6.6.14
+
+### Patch Changes
+
+- fix(release): 扩大 provenance 临时故障的重试窗口
+
+  Rekor 和其他 registry 短暂返回 5xx 时，发布会在注册表对账后执行五次有界尝试。
+
+- 提高生成的 GitHub Actions 工作流在 npm registry 短暂故障时的安装重试能力
+
+- Updated dependencies:
+  - @icebreakers/monorepo-templates@3.2.12
+
 ## 6.6.13
 
 ### Patch Changes

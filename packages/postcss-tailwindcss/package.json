@@ -1,7 +1,7 @@
 {
   "name": "postcss-tailwindcss",
   "type": "module",
-  "version": "3.1.12",
+  "version": "3.1.13",
   "description": "PostCSS AST utilities for analyzing Tailwind CSS syntax",
   "author": "ice breaker <hi@sonofmagic.top>",
   "license": "MIT",
@@ -51,8 +51,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "enhanced-resolve": "^5.27.0",
-    "get-tsconfig": "^4.14.3",
+    "enhanced-resolve": "^5.27.2",
+    "get-tsconfig": "^4.14.7",
     "postcss": "catalog:",
     "postcss-selector-parser": "^7.2.1",
     "postcss-value-parser": "^4.2.0"

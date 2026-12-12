@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { createPackageFromTarballData } from '@arethetypeswrong/core'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach } from 'vitest'
 import { snapshot } from '../plan/fixture'
 import { startSnapshotRegistry } from './registry'
@@ -48,7 +48,7 @@ export async function fixture() {
   }
   await write('.changeset/snapshot.md', '---\nsnapshot-a: patch\n---\nImprove the fixture.\n')
   function run(command: string, args: string[], directory = cwd) {
-    const result = crossSpawn.sync(command, args, { cwd: directory, env, encoding: 'utf8' })
+    const result = spawnSync(command, args, { cwd: directory, env, encoding: 'utf8' })
     if (result.status !== 0) {
       throw new Error(result.stderr || result.stdout)
     }
@@ -69,7 +69,7 @@ export async function fixture() {
   const uploads: string[][] = []
   const spawn: NonNullable<SnapshotOptions['spawn']> = ((command, args, settings) => {
     if (command === 'pnpm' && args?.[0] === 'publish') {
-      if (crossSpawn.sync('git', ['rev-parse', '--git-dir'], settings as Parameters<typeof crossSpawn.sync>[2]).status === 0) {
+      if (spawnSync('git', ['rev-parse', '--git-dir'], settings as Parameters<typeof spawnSync>[2]).status === 0) {
         throw new Error('Publication escaped its isolated Git boundary')
       }
       const parameters = args as string[]
@@ -90,7 +90,7 @@ export async function fixture() {
       writeFileSync(filename, JSON.stringify(versions))
       return { status: 0, signal: null, stdout: '', stderr: '', pid: 1, output: [null, '', ''] }
     }
-    return crossSpawn.sync(command, args ?? [], settings as Parameters<typeof crossSpawn.sync>[2])
+    return spawnSync(command, args ?? [], settings as Parameters<typeof spawnSync>[2])
   }) as NonNullable<SnapshotOptions['spawn']>
   const options: SnapshotOptions = { cwd, env: { ...env, GITHUB_SHA: commit }, identity: { kind: 'pr', pullRequest: 12, commit, buildId: 'run-1-attempt-1' }, outputDirectory: path.join(root, 'output'), registry, spawn, sleep: async () => {} }
   return { cwd, root, store, env, event, options, uploads, write, run }

@@ -1,7 +1,7 @@
 {
   "name": "@icebreakers/mock",
   "type": "module",
-  "version": "0.0.65",
+  "version": "0.0.66",
   "private": true,
   "description": "Mock application demonstrating repoctl development presets",
   "author": "ice breaker <hi@sonofmagic.top>",
@@ -34,6 +34,6 @@
     "@icebreakers/stylelint-config": "workspace:*"
   },
   "devDependencies": {
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   }
 }

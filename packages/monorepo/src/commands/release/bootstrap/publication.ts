@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { consumerEnvironment } from '../nightly/consumer/environment'
 import { auditReleaseOidc } from '../oidc'
 import { publishWithRetry } from '../publish'
@@ -35,7 +35,7 @@ export async function publishBootstrap(options: BootstrapOptions): Promise<Boots
     }
   }
   delete clean['GITHUB_TOKEN']
-  const publication = { ...options, cwd: directory, env: clean, spawn: options.spawn ?? crossSpawn.sync, quiet: options.quiet ?? false }
+  const publication = { ...options, cwd: directory, env: clean, spawn: options.spawn ?? spawnSync, quiet: options.quiet ?? false }
   await Promise.all([
     writeFile(path.join(directory, 'bootstrap-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, { flag: 'wx' }),
     writeFile(path.join(directory, manifest.package.tarball), bundle.tarball, { flag: 'wx' }),

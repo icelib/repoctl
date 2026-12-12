@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { constants } from 'node:os'
 import { performance } from 'node:perf_hooks'
 import process from 'node:process'
-import spawn from 'cross-spawn'
+import { spawn } from 'cross-spawn'
 
 export function signalExitCode(signal: string) {
   return 128 + (constants.signals[signal as keyof typeof constants.signals] ?? 1)

@@ -10,18 +10,18 @@ export function storybookFiles(settings: StorybookSettings) {
   const framework = options.framework === 'vue' ? 'vue3-vite' : 'react-vite'
   const scripts = { 'storybook': 'storybook dev --host 127.0.0.1 --port 6006 --no-open --disable-telemetry', 'build:storybook': 'storybook build --disable-telemetry', 'test:storybook': 'vitest run --config vitest.config.ts', 'test:storybook:install': 'playwright install chromium', 'lint': 'eslint .', 'typecheck': 'tsc --noEmit' }
   const dependencies: Record<string, string> = {
-    '@storybook/addon-vitest': '10.6.7',
-    [`@storybook/${framework}`]: '10.6.7',
+    '@storybook/addon-vitest': '11.0.5',
+    [`@storybook/${framework}`]: '11.0.5',
     '@types/node': '^22.0.0',
-    '@vitest/browser-playwright': '5.1.1',
-    [`@vitejs/plugin-${options.framework}`]: options.framework === 'vue' ? '^6.0.11' : '^6.3.0',
-    'eslint': '^10.15.0',
-    'playwright': '1.65.1',
+    '@vitest/browser-playwright': '5.1.2',
+    [`@vitejs/plugin-${options.framework}`]: options.framework === 'vue' ? '^6.1.1' : '^6.3.1',
+    'eslint': '^10.17.0',
+    'playwright': '1.66.0',
     'repoctl': `^${version}`,
-    'storybook': '10.6.7',
+    'storybook': '11.0.5',
     'typescript': '^6.0.3',
-    'vite': '^8.3.8',
-    'vitest': '5.1.1',
+    'vite': '^8.4.2',
+    'vitest': '5.1.2',
     [options.framework]: runtimeRange,
     [target.name]: 'workspace:*',
   }
@@ -58,13 +58,6 @@ const preview: Preview = { parameters: { controls: { expanded: true } } }
 
 export default preview
 `,
-    '.storybook/vitest.setup.ts': `import { setProjectAnnotations } from '@storybook/${framework}'
-import { beforeAll } from 'vitest'
-import preview from './preview'
-
-const project = setProjectAnnotations([preview])
-beforeAll(project.beforeAll)
-`,
     'vitest.config.ts': `import { fileURLToPath } from 'node:url'
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
@@ -80,7 +73,6 @@ export default mergeConfig(viteConfig, defineConfig({
       plugins: [storybookTest({ configDir: fileURLToPath(new URL('./.storybook', import.meta.url)), storybookScript: 'pnpm storybook' })],
       test: {
         name: 'storybook',
-        setupFiles: ['./.storybook/vitest.setup.ts'],
         browser: { enabled: true, provider: playwright({}), headless: true, instances: [{ browser: 'chromium' }] },
       },
     }],
