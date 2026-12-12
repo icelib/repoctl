@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { createReleasePullRequest, releaseCi, repairReleaseNotes } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync as spawnCrossPlatformSync } from 'cross-spawn'
 import { vi } from 'vitest'
 import { startRegistry } from '../plan/registry'
 
@@ -99,7 +99,7 @@ export async function createClassificationFixture(options: ClassificationOptions
     if (command === 'pnpm' && args[0] === 'version') {
       versionCalls.push(args)
       if (options.realVersion) {
-        const result = crossSpawn.sync('pnpm', [
+        const result = spawnCrossPlatformSync('pnpm', [
           '--config.pm-on-fail=ignore',
           '--config.runtime-on-fail=ignore',
           '--config.manage-package-manager-versions=false',

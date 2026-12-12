@@ -5,7 +5,7 @@ business project, do not add apps here. Use a new or empty directory outside
 this source checkout.
 
 Node.js 25+ does not bundle Corepack. On those versions, or if `corepack` is
-unavailable, first run `npm install --global corepack@0.36.0`. Then run
+unavailable, first run `npm install --global corepack@0.37.0`. Then run
 `corepack enable` before the first pnpm command:
 
 ```bash

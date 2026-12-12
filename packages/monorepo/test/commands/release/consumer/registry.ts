@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { Worker } from 'node:worker_threads'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect } from 'vitest'
 import { parse } from 'yaml'
 
@@ -58,7 +58,7 @@ export async function consumerRegistry(manifests: Manifest[], tarballs: Uint8Arr
       if (parameters.includes('install') && legacy) {
         writeFileSync(policy, `${JSON.stringify(parse(readFileSync(policy, 'utf8')), null, 2)}\n`)
       }
-      const result = crossSpawn.sync(command, parameters, settings)
+      const result = spawnSync(command, parameters, settings)
       if (parameters.includes('install')) {
         policies.push(parse(readFileSync(policy, 'utf8')) as Record<string, unknown>)
       }

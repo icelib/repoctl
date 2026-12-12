@@ -1,6 +1,6 @@
 import type { ReleaseCiOptions, ReleasePlan } from '@icebreakers/monorepo'
 import { readFile, rm } from 'node:fs/promises'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import path from 'pathe'
 import { afterEach, expect, vi } from 'vitest'
 import { fixture } from '../plan/fixture'
@@ -51,7 +51,7 @@ for (const directory of ${JSON.stringify(options.removeNotes ?? [])}) {
       pushes.push(args)
       return { status: 0, stdout: '', stderr: '' }
     }
-    const result = crossSpawn.sync(command, args, spawnOptions)
+    const result = spawnSync(command, args, spawnOptions)
     if (command === 'pnpm' && args[0] === 'version' && !args.includes('--dry-run') && result.status === 0) {
       applied.push(...JSON.parse(String(result.stdout)))
     }

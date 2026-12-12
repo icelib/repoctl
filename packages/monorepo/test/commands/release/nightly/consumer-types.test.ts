@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSyn
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import process from 'node:process'
 import { releaseNightly } from '@icebreakers/monorepo'
 import { expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
@@ -16,14 +17,15 @@ interface PublishedManifest {
   dist: { tarball: string }
 }
 
-it.each([false, true])('uses the isolated workspace compiler for published nightly declarations (invalid: %s)', async (invalid) => {
+it.each([{ major: 7, invalid: false }, { major: 6, invalid: true }])('uses the isolated TypeScript $major compiler for nightly declarations (invalid: $invalid)', async ({ major, invalid }) => {
   const h = await fixture()
   const require = createRequire(import.meta.url)
-  const compilerDirectory = path.dirname(require.resolve('typescript/package.json'))
+  const compilerRequire = major === 7 ? createRequire(new URL('../../../../../../package.json', import.meta.url)) : require
+  const compilerDirectory = path.dirname(compilerRequire.resolve('typescript/package.json'))
   const nodeTypesDirectory = path.dirname(require.resolve('@types/node/package.json'))
   const compiler = JSON.parse(await readFile(path.join(compilerDirectory, 'package.json'), 'utf8'))
   const nodeTypes = JSON.parse(await readFile(path.join(nodeTypesDirectory, 'package.json'), 'utf8'))
-  expect(compiler.version).toMatch(/^6\./)
+  expect(compiler.version.split('.')[0]).toBe(String(major))
   const rootManifest = JSON.parse(await readFile(path.join(h.cwd, 'package.json'), 'utf8'))
   await h.write('package.json', JSON.stringify({ ...rootManifest, devDependencies: { typescript: compiler.version } }))
   h.env['npm_config_registry'] = 'https://registry.npmjs.org/'
@@ -96,6 +98,12 @@ it.each([false, true])('uses the isolated workspace compiler for published night
         h.run('tar', ['-xzf', path.join(h.store, path.basename(published.dist.tarball)), '-C', installed, '--strip-components=1'])
       }
       cpSync(compilerDirectory, path.join(consumerDirectory, 'node_modules/repoctl-consumer-typescript'), { recursive: true, dereference: true })
+      if (major === 7) {
+        const platformPackage = `@typescript/typescript-${process.platform}-${process.arch}`
+        const compilerRequire = createRequire(path.join(compilerDirectory, 'package.json'))
+        const binaryDirectory = path.dirname(compilerRequire.resolve(`${platformPackage}/package.json`))
+        cpSync(binaryDirectory, path.join(consumerDirectory, 'node_modules', platformPackage), { recursive: true, dereference: true })
+      }
       cpSync(nodeTypesDirectory, path.join(consumerDirectory, 'node_modules/repoctl-consumer-node-types'), { recursive: true, dereference: true })
       const nodeRequire = createRequire(path.join(nodeTypesDirectory, 'package.json'))
       cpSync(path.dirname(nodeRequire.resolve('undici-types/package.json')), path.join(consumerDirectory, 'node_modules/undici-types'), { recursive: true, dereference: true })

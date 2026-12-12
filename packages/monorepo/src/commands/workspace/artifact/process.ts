@@ -2,7 +2,7 @@ import type { ChildProcess } from 'node:child_process'
 import type { WorkspaceArtifactApplyOptions } from '../../../types/artifact'
 import { spawnSync } from 'node:child_process'
 import process from 'node:process'
-import spawn from 'cross-spawn'
+import { spawn } from 'cross-spawn'
 
 export const pnpmGuards = ['--config.pm-on-fail=ignore', '--config.runtime-on-fail=ignore', '--config.manage-package-manager-versions=false', '--config.ignore-pnpmfile=true', '--config.ignore-scripts=true']
 

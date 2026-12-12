@@ -1,7 +1,6 @@
-import type { ReadEntry } from 'tar'
 import { Buffer } from 'node:buffer'
 import { gzipSync } from 'node:zlib'
-import { Header, Parser, Pax } from 'tar'
+import { entries as archiveEntries, Header, Pax } from 'tar'
 
 export interface SnapshotArchiveEntry {
   path: string
@@ -12,33 +11,26 @@ export interface SnapshotArchiveEntry {
 
 /** Read without extracting archive paths or following links on the filesystem. */
 export async function readSnapshotArchive(bytes: Uint8Array): Promise<SnapshotArchiveEntry[]> {
-  return new Promise((resolve, reject) => {
-    const entries: SnapshotArchiveEntry[] = []
-    const paths = new Set<string>()
-    const parser = new Parser({ strict: true })
-    parser.on('error', reject)
-    parser.on('entry', (entry: ReadEntry) => {
-      const name = entry.path
-      const parts = (entry.type === 'Directory' ? name.replace(/\/$/, '') : name).split('/')
-      if (!name.startsWith('package/') || name.includes('\\') || parts.some(part => !part || part === '..' || part === '.')
-        || paths.has(name) || !['File', 'Directory'].includes(entry.type)) {
-        parser.abort(new Error(`Snapshot tarball contains an unsupported or duplicate entry: ${name}.`))
-        entry.resume()
-        return
-      }
-      paths.add(name)
-      const chunks: Buffer[] = []
-      entry.on('data', (chunk: Buffer) => chunks.push(chunk))
-      entry.on('end', () => entries.push({ path: name, mode: entry.mode ?? 0o644, type: entry.type as SnapshotArchiveEntry['type'], data: Buffer.concat(chunks) }))
-    })
-    parser.on('end', () => resolve(entries))
-    parser.end(Buffer.from(bytes))
-  })
+  const entries: SnapshotArchiveEntry[] = []
+  const paths = new Set<string>()
+  for await (const entry of archiveEntries(bytes, { strict: true })) {
+    const name = entry.path
+    const type = entry.type
+    const parts = (type === 'Directory' ? name.replace(/\/$/, '') : name).split('/')
+    if (!name.startsWith('package/') || name.includes('\\') || parts.some(part => !part || part === '..' || part === '.')
+      || paths.has(name) || (type !== 'File' && type !== 'Directory')) {
+      throw new Error(`Snapshot tarball contains an unsupported or duplicate entry: ${name}.`)
+    }
+    paths.add(name)
+    const data = Buffer.from(await entry.arrayBuffer())
+    entries.push({ path: name, mode: entry.mode ?? 0o644, type, data })
+  }
+  return entries
 }
 
 /** Canonical headers preserve permissions and file bytes while removing host/time variance. */
 export function writeSnapshotArchive(entries: SnapshotArchiveEntry[]): Uint8Array<ArrayBuffer> {
-  const blocks: Buffer[] = []
+  const blocks: Uint8Array[] = []
   for (const entry of [...entries].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) {
     const header = new Header({ path: entry.path, mode: entry.mode, type: entry.type, size: entry.data.length, uid: 0, gid: 0, mtime: new Date('1985-10-26T08:15:00.000Z') })
     if (header.encode()) {

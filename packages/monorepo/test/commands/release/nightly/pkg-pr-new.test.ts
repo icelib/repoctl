@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect, it, vi } from 'vitest'
 import { nightlyContext } from '../../../../src/commands/release/nightly/context'
 import { publishPkgPrNew } from '../../../../src/commands/release/nightly/providers/pkg-pr-new'
@@ -83,11 +83,11 @@ it('recovers partial publication by comparing occupied bytes and uploading only 
 
 it('prevents the uploader from discovering an unrelated parent Git repository or inherited Git worktree', async () => {
   const h = await publisherFixture()
-  expect(crossSpawn.sync('git', ['init', '-q', h.root], { encoding: 'utf8' }).status).toBe(0)
-  expect(crossSpawn.sync('git', ['-C', h.root, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', '-c', `core.hooksPath=${path.join(h.root, 'no-hooks')}`, 'commit', '--allow-empty', '-qm', 'unrelated repository'], { encoding: 'utf8' }).status).toBe(0)
+  expect(spawnSync('git', ['init', '-q', h.root], { encoding: 'utf8' }).status).toBe(0)
+  expect(spawnSync('git', ['-C', h.root, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', '-c', `core.hooksPath=${path.join(h.root, 'no-hooks')}`, 'commit', '--allow-empty', '-qm', 'unrelated repository'], { encoding: 'utf8' }).status).toBe(0)
   const original = h.options.spawn
   const spawn: NonNullable<NightlyOptions['spawn']> = ((command, args, settings) => {
-    const git = crossSpawn.sync('git', ['rev-parse', 'HEAD'], { cwd: settings!.cwd, env: settings!.env, encoding: 'utf8' })
+    const git = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: settings!.cwd, env: settings!.env, encoding: 'utf8' })
     expect(git.status).not.toBe(0)
     return original(command, args, settings)
   }) as NonNullable<NightlyOptions['spawn']>
@@ -110,7 +110,7 @@ it('rejects occupied content with matching metadata but different bytes before a
   const h = await publisherFixture()
   await writeFile(path.join(h.root, 'package-0/package/changed.txt'), 'different build output')
   const filename = path.join(h.root, 'changed.tgz')
-  const packed = crossSpawn.sync('tar', ['--format=ustar', '-czf', filename, '-C', path.join(h.root, 'package-0'), 'package'], { encoding: 'utf8' })
+  const packed = spawnSync('tar', ['--format=ustar', '-czf', filename, '-C', path.join(h.root, 'package-0'), 'package'], { encoding: 'utf8' })
   expect(packed.status, packed.stderr).toBe(0)
   h.published.set('@scope/a', Uint8Array.from(await readFile(filename)))
   await expect(publishPkgPrNew(h.report, h.options, async () => {})).rejects.toThrow('bytes conflict')
@@ -133,7 +133,7 @@ it('rejects remote bytes that change after a successful upload without declaring
   const h = await publisherFixture()
   await writeFile(path.join(h.root, 'package-0/package/server-change.txt'), 'server returned different bytes')
   const filename = path.join(h.root, 'server-change.tgz')
-  expect(crossSpawn.sync('tar', ['--format=ustar', '-czf', filename, '-C', path.join(h.root, 'package-0'), 'package'], { encoding: 'utf8' }).status).toBe(0)
+  expect(spawnSync('tar', ['--format=ustar', '-czf', filename, '-C', path.join(h.root, 'package-0'), 'package'], { encoding: 'utf8' }).status).toBe(0)
   const changed = Uint8Array.from(await readFile(filename))
   const registryFetch = vi.fn<typeof fetch>(async (input, init) => String(input) === h.report.packages[0]!.locator && h.published.has('@scope/a') ? new Response(changed) : h.options.registryFetch(input, init))
   await expect(publishPkgPrNew(h.report, { ...h.options, registryFetch }, async () => {})).rejects.toThrow('downloaded bytes differ')

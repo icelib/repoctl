@@ -1,10 +1,10 @@
 import type { NightlyOptions, NightlyReport } from './types'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { defaultNightlyQualityTimeoutMs } from '../../../core/nightly/config'
 
 export function nightlyCommand(report: NightlyReport, options: NightlyOptions, executable: string, args: string[], timeout = 600_000) {
-  const result = (options.spawn ?? crossSpawn.sync)(executable, args, {
+  const result = (options.spawn ?? spawnSync)(executable, args, {
     cwd: options.cwd,
     env: { ...(options.env ?? process.env), COREPACK_ENABLE_AUTO_PIN: '0', NO_COLOR: '1', FORCE_COLOR: '0' },
     encoding: 'utf8',

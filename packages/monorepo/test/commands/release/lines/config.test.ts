@@ -1,6 +1,6 @@
 import type { ReleaseBranchesConfig } from '@icebreakers/monorepo'
 import { resolveReleaseBranches } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { describe, expect, it } from 'vitest'
 import { releasePullRequestHead } from '@/commands/release/lines'
 import { shouldRunRelease } from '@/commands/release/trigger'
@@ -50,7 +50,7 @@ describe('built release branch mapping', () => {
     const rules = resolveReleaseBranches({ ...branches, maintenance: [...branches.maintenance!, { branch: 'support/2.x', range: '2.x', tag: 'legacy-2' }] })
     for (const rule of rules.filter(rule => rule.kind !== 'prerelease')) {
       const head = releasePullRequestHead(rule)
-      const result = crossSpawn.sync('git', ['branch', head], { cwd: h.cwd, encoding: 'utf8' })
+      const result = spawnSync('git', ['branch', head], { cwd: h.cwd, encoding: 'utf8' })
       expect(result.status, result.stderr).toBe(0)
     }
   })

@@ -106,16 +106,16 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token || secrets.REPOCTL_RELEASE_TOKEN || secrets.CHANGESETS_RELEASE_TOKEN || github.token }}
 
-      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
           cache: pnpm
 
       - name: Install npm with trusted publishing support
-        run: npm install --global npm@11.16.0 --registry=https://registry.npmjs.org
+        run: npm install --global npm@12.2.3 --registry=https://registry.npmjs.org
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
@@ -260,17 +260,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
           cache: pnpm
 
       - name: Install npm with trusted publishing support
         id: nightly-npm
-        run: npm install --global npm@11.16.0 --registry=https://registry.npmjs.org
+        run: npm install --global npm@12.2.3 --registry=https://registry.npmjs.org
 
       - name: Install Dependencies without lifecycle scripts
         run: pnpm install --frozen-lockfile --ignore-scripts
@@ -320,10 +320,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
           cache: pnpm
@@ -356,10 +356,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: pnpm/action-setup@9bbca1e9dc2902adb87e8780fe5c98796985a62d # v6.1.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
           cache: pnpm
@@ -413,7 +413,7 @@ jobs:
       REPOCTL_BOOTSTRAP_TOOL_VERSION: 6.4.0
     steps:
       - name: Setup Node.js environment
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
 
@@ -422,7 +422,7 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/repoctl-bootstrap-tool" --ignore-scripts --no-package-lock --no-audit --no-fund "repoctl@$REPOCTL_BOOTSTRAP_TOOL_VERSION" --registry=https://registry.npmjs.org
 
       - name: Install npm with trusted publishing support
-        run: npm install --global npm@11.16.0 --registry=https://registry.npmjs.org
+        run: npm install --global npm@12.2.3 --registry=https://registry.npmjs.org
 
       - name: Publish bootstrap package
         working-directory: ${{ runner.temp }}
@@ -454,7 +454,7 @@ jobs:
       REPOCTL_BOOTSTRAP_TOOL_VERSION: 6.4.0
     steps:
       - name: Setup Node.js environment
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
 

@@ -29,7 +29,7 @@ describe('Dev Container preset through the built API and CLI', () => {
     expect(config).toMatchObject({ remoteUser: 'node', containerUser: 'node', forwardPorts: [], postCreateCommand: ['node', '.devcontainer/setup.mjs'] })
     expect(config.mounts).toHaveLength(1)
     expect(config.mounts[0]).toContain('target=/home/node/.local/share/pnpm/store')
-    expect(await readFile(path.join(h.root, '.devcontainer/Dockerfile'), 'utf8')).toContain('corepack@0.36.0')
+    expect(await readFile(path.join(h.root, '.devcontainer/Dockerfile'), 'utf8')).toContain('corepack@0.37.0')
   })
 
   it('preserves custom configuration and exposes its diff without creating companion files', async () => {

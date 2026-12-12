@@ -3,7 +3,7 @@ import type { GitHooksInstallOptions, GitHooksInstallResult } from './types'
 import { lstat, readFile } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { loadMonorepoConfig } from '../../core/config'
 import { inspectLegacyHooks } from '../upgrade/hooks/inspect'
 import { applyHookChecks, prepareHookChecks } from './checks'
@@ -84,7 +84,7 @@ export async function installGitHooks(cwd: string, options: GitHooksInstallOptio
   }
   await applyHookChecks(checks)
   result.configuredChecks = checks.names
-  const installed = crossSpawn.sync('pnpm', ['exec', 'lefthook', 'install'], { cwd: root, env, encoding: 'utf8' })
+  const installed = spawnSync('pnpm', ['exec', 'lefthook', 'install'], { cwd: root, env, encoding: 'utf8' })
   if (installed.error || installed.status !== 0) {
     throw new Error(`Lefthook installation failed. ${installed.stderr?.trim() || installed.error?.message || 'Run pnpm install and retry.'}`)
   }

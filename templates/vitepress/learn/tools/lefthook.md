@@ -1,6 +1,6 @@
 # Lefthook
 
-Lefthook manages Git hooks and staged file tasks through the repository's `lefthook.yml`. repoctl defaults to Lefthook 2.2.4, including its protection for partially staged files.
+Lefthook manages Git hooks and staged file tasks through the repository's `lefthook.yml`. repoctl defaults to Lefthook 2.3.2, including its protection for partially staged files.
 
 ## Install hooks
 

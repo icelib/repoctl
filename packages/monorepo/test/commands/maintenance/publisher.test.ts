@@ -135,6 +135,6 @@ it('exports two jobs, immutable artifact selection, a fixed PR branch and no pub
   expect(proposal.with.branch).toBe('repoctl/managed-assets')
   expect(proposal.with).not.toHaveProperty('branch-suffix')
   expect(proposal.with.base).toContain('default_branch')
-  expect(proposal.uses).toBe('peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1')
+  expect(proposal.uses).toBe('peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1')
   expect(steps.every((step: { uses: string }) => /@[a-f0-9]{40}$/.test(step.uses))).toBe(true)
 })

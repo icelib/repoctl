@@ -3,7 +3,7 @@ import type { SpawnSyncOptions } from 'node:child_process'
 import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { releaseCi } from '@icebreakers/monorepo'
-import crossSpawn from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { expect, it, vi } from 'vitest'
 import { branches, lineFixture } from './fixture'
 
@@ -40,11 +40,11 @@ it('uses the historical pnpm version for installation and nested quality scripts
     if (command === 'pnpm') {
       seenEnvironments.push(options.env!)
       // No dependency graph is needed here; exercise the real shim instead of downloading packages.
-      const result = crossSpawn.sync(command, args[0] === 'install' ? ['--version'] : args, { ...options, stdio: 'pipe' })
+      const result = spawnSync(command, args[0] === 'install' ? ['--version'] : args, { ...options, stdio: 'pipe' })
       versions.push(result.stdout?.toString().trim() ?? '')
       return result
     }
-    return crossSpawn.sync(command, args, options)
+    return spawnSync(command, args, options)
   }) as NonNullable<ReleaseCiOptions['spawn']>
   const github = {
     ensurePullRequest: vi.fn(),

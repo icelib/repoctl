@@ -29,7 +29,7 @@ existing unrelated repository. Use a new or empty directory outside the repoctl
 source checkout.
 
 Node.js 25+ does not bundle Corepack. On those versions, or if `corepack` is
-unavailable, first run `npm install --global corepack@0.36.0`. Then run
+unavailable, first run `npm install --global corepack@0.37.0`. Then run
 `corepack enable` before the first pnpm command. After entering the generated
 project, run `corepack enable` again as shown below so pnpm uses that workspace's
 `packageManager` field.

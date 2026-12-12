@@ -1,7 +1,6 @@
 import type { ExpectedWorkspaceLocators } from './consumer/dependencies'
 import type { ConsumerEntry, PackageCheckResult, PackedPackage } from './types'
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
 import { stringify } from 'yaml'
@@ -98,16 +97,6 @@ export async function consumeTarball(pkg: PackedPackage, packages: PackedPackage
     throw new Error('Consumer resolved a package outside its isolated directory.')
   }
   const toolchain = tooling ? await installedConsumerTypeToolchain(directory, tooling) : undefined
-  if (toolchain && options.typeScriptWorkspace) {
-    try {
-      toolchain.tsc = createRequire(path.join(options.typeScriptWorkspace, 'package.json')).resolve('typescript/bin/tsc')
-    }
-    catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND') {
-        throw error
-      }
-    }
-  }
   for (const [index, entry] of entries.entries()) {
     const specifier = `${pkg.manifest.name}${entry.subpath === '.' ? '' : entry.subpath.slice(1)}`
     if (entry.runtime) {

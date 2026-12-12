@@ -2,7 +2,7 @@ import type { AffectedCheckMatrix } from 'repoctl'
 import { readFile, rm } from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { sync as spawnSync } from 'cross-spawn'
+import { spawnSync } from 'cross-spawn'
 import { afterEach, describe, expect, it } from 'vitest'
 import { addPackage, cli, commit, fixture, git, readExecutions, stages, write } from '../affected/fixture'
 
