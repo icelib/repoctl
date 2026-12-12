@@ -1,5 +1,12 @@
 # repoctl
 
+## 6.6.16
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/monorepo@6.6.16
+
 ## 6.6.15
 
 ### Patch Changes

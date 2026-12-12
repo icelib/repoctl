@@ -1,5 +1,12 @@
 # @icebreakers/monorepo
 
+## 6.6.16
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/monorepo-templates@3.3.0
+
 ## 6.6.15
 
 ### Patch Changes

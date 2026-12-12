@@ -508,6 +508,10 @@
   dir: packages/monorepo-templates
   intents:
     - hungry-foxes-open
+"@icebreakers/monorepo-templates@3.3.0":
+  dir: packages/monorepo-templates
+  intents:
+    - cloudflare-cf
 "@icebreakers/monorepo@5.1.0":
   dir: packages/monorepo
   intents:
