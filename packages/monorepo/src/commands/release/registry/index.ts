@@ -125,6 +125,10 @@ class RegistryClient {
             throw new RetryableQuery(result.error?.name ?? (output.match(/\b(?:E[A-Z]+|429|5\d\d)\b/)?.[0] ?? 'npm query failed'))
           }
           data = fields === 'version' ? { version: String(result.stdout).trim() } : JSON.parse(String(result.stdout))
+          // npm 12 wraps an exact `npm view --json` result in a singleton array.
+          if (Array.isArray(data) && data.length === 1) {
+            data = data[0]
+          }
         }
         if (!data || typeof data !== 'object' || (data as RegistryVersion).version !== pkg.version) {
           throw new ReleaseCommandError(`npm returned invalid metadata for ${packageKey(pkg)}; registry state is unknown`)
