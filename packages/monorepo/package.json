@@ -119,7 +119,7 @@
     "commander": "catalog:",
     "comment-json": "catalog:",
     "consola": "^3.4.2",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^8.0.0",
     "defu": "catalog:",
     "esbuild": "catalog:",
     "git-url-parse": "^16.1.0",
