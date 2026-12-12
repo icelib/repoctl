@@ -1,5 +1,14 @@
 # create-repoctl
 
+## 1.2.26
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
+- Updated dependencies:
+  - @icebreakers/monorepo-templates@3.2.13
+
 ## 1.2.25
 
 ### Patch Changes

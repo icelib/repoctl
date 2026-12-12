@@ -1,5 +1,11 @@
 # postcss-tailwindcss
 
+## 3.1.13
+
+### Patch Changes
+
+- Refresh stable workspace and generated tooling dependencies, including patched archive and subprocess handling, and align generated CI with pnpm 12.29.0.
+
 ## 3.1.12
 
 ### Patch Changes
