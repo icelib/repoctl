@@ -64,7 +64,7 @@ export async function stagedSource(options: ReleaseCiOptions, create = false, in
   clearWorkspaceCache()
   const candidates = await readSourceCandidates(recovery, source)
   assertReleaseLineVersions(rule, candidates)
-  if (!candidates.length || await hasPendingIntents(cwd)) {
+  if (!candidates.length || await hasPendingIntents(cwd, candidates.map(pkg => pkg.name))) {
     throw new ReleaseCommandError('Source must contain prepared release versions and no pending intents')
   }
   const name = options.packageName ?? env['REPO_RELEASE_PACKAGE']
