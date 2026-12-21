@@ -59,8 +59,8 @@ export function hasGitChanges(options: ReleaseOptions) {
   }).status !== 0
 }
 
-export async function hasPendingIntents(cwd: string) {
-  return (await readPendingIntents(cwd)).length > 0
+export async function hasPendingIntents(cwd: string, packageNames?: readonly string[]) {
+  return (await readPendingIntents(cwd, packageNames)).length > 0
 }
 
 export function resolveBranch(options: ReleaseOptions) {

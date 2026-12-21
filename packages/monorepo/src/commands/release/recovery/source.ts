@@ -56,7 +56,7 @@ export async function recoverSource(options: ReleaseCiOptions, source: string) {
     if ((name || version) && !candidates.some(pkg => pkg.name === name && pkg.version === version)) {
       throw new ReleaseCommandError('Requested package/version is not part of the source release')
     }
-    if (await hasPendingIntents(cwd)) {
+    if (await hasPendingIntents(cwd, candidates.map(pkg => pkg.name))) {
       throw new ReleaseCommandError('Source contains unconsumed release requests; select the merged version commit')
     }
     const github = resolveGitHub(options)

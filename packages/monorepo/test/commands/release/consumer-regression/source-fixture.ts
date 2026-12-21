@@ -16,6 +16,7 @@ interface SourceRecoveryFixtureRecord {
 
 const fixtures = new Set<SourceRecoveryFixtureRecord>()
 export const releasedPackage = { name: '@release-source-fixture/library', version: '1.0.1' }
+export const unrelatedPackage = '@release-source-fixture/other'
 export const marketplaceHook = 'marketplace:publish'
 export const mirrorHook = 'mirror:sync'
 
@@ -31,7 +32,7 @@ export async function cleanupSourceRecoveryFixtures() {
   }))
 }
 
-async function initializeFixture(record: SourceRecoveryFixtureRecord, acknowledgeHooks: string) {
+async function initializeFixture(record: SourceRecoveryFixtureRecord, acknowledgeHooks: string, sourceIntentPackage?: string) {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'repoctl-source-recovery-')))
   record.root = root
   const cwd = path.join(root, 'main')
@@ -68,7 +69,7 @@ async function initializeFixture(record: SourceRecoveryFixtureRecord, acknowledg
     stable: { deployScript: 'docs:stable' },
     patchPaths: ['website/**'],
   }
-  await writeFile(path.join(cwd, 'package.json'), JSON.stringify({ private: true, packageManager: manifest.packageManager }))
+  await writeFile(path.join(cwd, 'package.json'), JSON.stringify({ name: unrelatedPackage, private: true, packageManager: manifest.packageManager }))
   await writeFile(path.join(cwd, '.gitignore'), '/node_modules/\n/.type-probe/\n')
   await writeFile(path.join(cwd, 'pnpm-workspace.yaml'), 'packages:\n  - packages/*\n')
   await writeFile(path.join(cwd, 'repoctl.config.mjs'), `export default ${JSON.stringify({ commands: { release: config, docs: { sites: { website: site } } } })}\n`)
@@ -78,6 +79,9 @@ async function initializeFixture(record: SourceRecoveryFixtureRecord, acknowledg
   git('commit', '-m', 'chore: initial fixture')
   await writeFile(packageFile, JSON.stringify(releasedPackage))
   await writeFile(path.join(cwd, 'packages/library/CHANGELOG.md'), '# Changelog\n\n## 1.0.1\n\n- Prepared release.\n')
+  if (sourceIntentPackage) {
+    await writeFile(path.join(cwd, '.changeset/source-intent.md'), `---\n"${sourceIntentPackage}": patch\n---\n\nA pending source intent.\n`)
+  }
   git('add', '.')
   git('commit', '-m', 'chore: prepare release')
   const sourceSha = git('rev-parse', 'HEAD')
@@ -205,6 +209,8 @@ async function initializeFixture(record: SourceRecoveryFixtureRecord, acknowledg
     checkpoint: () => structuredClone(checkpoint),
     intent: () => readFile(intentFile, 'utf8'),
     originalIntent: intent,
+    sourceIntent: sourceIntentPackage ? `---\n"${sourceIntentPackage}": patch\n---\n\nA pending source intent.\n` : undefined,
+    sourceIntentFile: path.join(cwd, '.changeset/source-intent.md'),
     output: () => readFile(output, 'utf8'),
     git,
     setQuality: (callback: (cwd: string) => void) => { quality = callback },
@@ -234,8 +240,8 @@ async function initializeFixture(record: SourceRecoveryFixtureRecord, acknowledg
   }
 }
 
-export function withSourceRecoveryFixture<T>(signal: AbortSignal, work: (fixture: Awaited<ReturnType<typeof initializeFixture>>) => Promise<T>, acknowledgeHooks = marketplaceHook): Promise<T> {
+export function withSourceRecoveryFixture<T>(signal: AbortSignal, work: (fixture: Awaited<ReturnType<typeof initializeFixture>>) => Promise<T>, acknowledgeHooks = marketplaceHook, sourceIntentPackage?: string): Promise<T> {
   const record = { lifecycle: new FixtureLifecycle(signal), recoveryRoots: new Set<string>() }
   fixtures.add(record)
-  return record.lifecycle.run(async () => work(await initializeFixture(record, acknowledgeHooks)))
+  return record.lifecycle.run(async () => work(await initializeFixture(record, acknowledgeHooks, sourceIntentPackage)))
 }
