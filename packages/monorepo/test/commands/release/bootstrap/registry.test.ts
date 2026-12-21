@@ -59,6 +59,26 @@ it('confirms an accepted upload after propagation without invoking another uploa
   expect(h.oidc).not.toHaveBeenCalled()
 })
 
+it('allows only the first stable publication and preserves preview tags', async () => {
+  const h = registryFixture()
+  const before = { latest: '0.1.0-alpha.0', alpha: '0.1.0-alpha.1' }
+  h.manifest.tag = 'latest'
+  h.manifest.package.version = '0.1.0'
+  h.state.tags = { ...before }
+  h.state.versions = ['0.0.0-stage', ...Object.values(before), '0.0.0-dev.1']
+  await assertBootstrapTags(h.manifest, before, h.options)
+  await expect(assertBootstrapTags(h.manifest, { latest: '0.2.0-alpha.0' }, h.options)).rejects.toThrow('downgrade')
+  await expect(assertBootstrapTags(h.manifest, { latest: '0.0.1' }, h.options)).rejects.toThrow('stable latest')
+  h.state.versions.push('0.0.1')
+  await expect(assertBootstrapTags(h.manifest, before, h.options)).rejects.toThrow('previous stable')
+  h.state.versions.pop()
+  h.state.versions.push('0.1.0')
+  h.state.tags['latest'] = '0.1.0'
+  await expect(assertBootstrapTags(h.manifest, before, h.options, true)).resolves.toMatchObject({ after: '0.1.0', bootstrapPromoted: true })
+  h.state.tags['alpha'] = '0.1.0'
+  await expect(assertBootstrapTags(h.manifest, before, h.options, true)).rejects.toThrow('concurrent dist-tag')
+})
+
 it.each(['latest', 'legacy-1'])('rejects drift of the existing stable tag %s', async (tag) => {
   const h = registryFixture()
   h.state.tags[tag] = h.manifest.package.version

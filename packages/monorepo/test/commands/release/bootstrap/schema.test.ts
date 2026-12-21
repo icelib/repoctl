@@ -10,6 +10,19 @@ it('accepts checked native package bytes and metadata without executing their pu
   expect(() => matchBootstrapRequest(h.manifest, h.options)).not.toThrow()
 })
 
+it('binds first stable bytes to a zero-version workspace and an explicit latest request', async () => {
+  const h = boundaryFixture()
+  h.manifest.tag = h.packedManifest.publishConfig['tag'] = 'latest'
+  h.manifest.package.version = h.packedManifest.version = '0.1.0'
+  const bytes = packBoundary(h.packedManifest)
+  h.manifest.package.integrity = integrity(bytes)
+  expect(() => validateBootstrapManifest(h.manifest)).toThrow('0.0.0 workspace')
+  h.manifest.package.currentVersion = '0.0.0'
+  const manifest = validateBootstrapManifest(h.manifest)
+  await validateBootstrapArchive(manifest, bytes)
+  expect(() => matchBootstrapRequest(manifest, { ...h.options, version: '0.1.0' })).toThrow('tag differs')
+})
+
 it.each(['alpha', 'alpha.1', 'preview-next'])('accepts the same preview tag syntax in preparation and the portable manifest: %s', (tag) => {
   const h = boundaryFixture()
   h.manifest.tag = tag

@@ -19,6 +19,17 @@ export function validateBootstrapTag(tag: string) {
   return tag
 }
 
+/** 只有显式 latest 可选择首个稳定版，省略标签仍按预发布处理。 */
+export function validateBootstrapVersion(version: string, tag: string) {
+  assert.ok(valid(version) === version && version !== '0.0.0', 'Bootstrap requires an explicit canonical semver version other than 0.0.0')
+  if (tag === 'latest') {
+    assert.equal(prerelease(version), null, 'Bootstrap prereleases cannot use stable or maintenance tags')
+  }
+  else {
+    assert.ok(prerelease(version), 'Bootstrap stable versions require an explicit latest tag')
+  }
+}
+
 /** 发布与恢复只读取纯数据；归档路径固定，不能指定候选可执行文件。 */
 export function validateBootstrapManifest(value: unknown): BootstrapManifest {
   const item = record(value, 'bootstrap manifest')
@@ -26,7 +37,7 @@ export function validateBootstrapManifest(value: unknown): BootstrapManifest {
   assert.equal(item['registry'], bootstrapRegistry)
   assert.ok(typeof item['tag'] === 'string')
   validateBootstrapTag(item['tag'])
-  assert.ok(Array.isArray(item['protectedTags']) && item['protectedTags'].includes('latest') && item['protectedTags'].every(tag => typeof tag === 'string') && !item['protectedTags'].includes(item['tag']))
+  assert.ok(Array.isArray(item['protectedTags']) && item['protectedTags'].includes('latest') && item['protectedTags'].every(tag => typeof tag === 'string') && (item['tag'] === 'latest' || !item['protectedTags'].includes(item['tag'])))
   const source = record(item['source'])
   assert.ok(typeof source['repository'] === 'string' && /^[\w-]+\/[\w.-]+$/u.test(source['repository']))
   positive(source['repositoryId'], 'repository ID')
@@ -37,8 +48,12 @@ export function validateBootstrapManifest(value: unknown): BootstrapManifest {
   assert.equal(source['workflowRef'], `${source['repository']}/${bootstrapWorkflow}@refs/heads/${source['branch']}`)
   const pkg = record(item['package'])
   assert.ok(typeof pkg['name'] === 'string' && validatePackageName(pkg['name']).validForNewPackages)
-  assert.ok(typeof pkg['version'] === 'string' && valid(pkg['version']) === pkg['version'] && prerelease(pkg['version']) !== null)
+  assert.ok(typeof pkg['version'] === 'string')
+  validateBootstrapVersion(pkg['version'], item['tag'])
   assert.ok(typeof pkg['currentVersion'] === 'string' && valid(pkg['currentVersion']))
+  if (item['tag'] === 'latest') {
+    assert.equal(pkg['currentVersion'], '0.0.0', 'Stable bootstrap requires a 0.0.0 workspace package')
+  }
   assert.ok(typeof pkg['directory'] === 'string' && !/[\\:\p{Cc}]/u.test(pkg['directory']) && !pkg['directory'].startsWith('/') && pkg['directory'].split('/').every(part => part && part !== '..' && part !== '.'))
   assert.equal(pkg['tarball'], 'tarballs/package.tgz')
   assert.ok(typeof pkg['integrity'] === 'string' && /^sha512-[A-Za-z\d+/]{86}==$/u.test(pkg['integrity']))

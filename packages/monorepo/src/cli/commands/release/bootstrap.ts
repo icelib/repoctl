@@ -33,11 +33,11 @@ function runNumber(value: string | undefined, label: string) {
 
 export function registerBootstrap(release: Command, cwd: string) {
   release.command('bootstrap')
-    .description(localize('Prepare, publish or verify one npm bootstrap prerelease', '准备、发布或核验单个 npm bootstrap 预发布版本'))
+    .description(localize('Prepare, publish or verify one npm bootstrap release', '准备、发布或核验单个 npm bootstrap 版本'))
     .option('--stage <stage>', 'prepare / publish / verify', 'prepare')
     .requiredOption('--package <name>', localize('Exact public workspace package', '精确指定公开 workspace 包'))
-    .requiredOption('--version <version>', localize('Explicit prerelease version', '显式指定预发布版本'))
-    .option('--tag <tag>', localize('Non-latest dist-tag', '非 latest 的 dist-tag'), 'alpha')
+    .requiredOption('--version <version>', localize('Explicit prerelease or first stable version', '显式指定预发布版本或首个稳定版'))
+    .option('--tag <tag>', localize('Use latest only for the first stable version', '仅首个稳定版可显式指定 latest'), 'alpha')
     .option('--dry-run', localize('Inspect without building or publishing', '只检查，不构建或发布'))
     .option('--verify-run-id <id>', localize('Verify an existing run without publishing', '只核验既有运行，不再次发布'))
     .option('--run-id <id>', localize('Prepared artifact run ID', '准备产物的运行编号'))
