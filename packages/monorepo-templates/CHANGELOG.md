@@ -1,5 +1,15 @@
 # @icebreakers/monorepo-templates
 
+## 3.3.0
+
+### Minor Changes
+
+- Migrate the Vue + Hono and Hono server templates to the stable Cloudflare cf CLI and typed `cloudflare.config.ts`. Keep read-only Worker type checks, and add scripts for deployment dry runs and preview version uploads. The Hono server uses Wrangler as its build and development delegate.
+
+### Patch Changes
+
+- Allow an explicit `latest` bootstrap for the first stable release of a `0.0.0` workspace package with only prereleases on npm. Keep all other packages and release tags unchanged.
+
 ## 3.2.13
 
 ### Patch Changes
