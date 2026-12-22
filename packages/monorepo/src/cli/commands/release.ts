@@ -12,6 +12,7 @@ import { registerNightly } from './release/nightly'
 import { registerNpmMirror } from './release/npmmirror'
 import { registerReleasePlan } from './release/plan'
 import { registerSnapshot } from './release/snapshot'
+import { registerReleaseStageCheck } from './release/stage-check'
 import { registerReleasePreparationValidation } from './release/validation'
 
 async function runReleaseAction(action: () => void | Promise<void>) {
@@ -37,6 +38,7 @@ export function registerReleaseCommands(program: Command, cwd: string) {
   registerReleasePlan(releaseCommand, cwd)
   registerBootstrap(releaseCommand, cwd)
   registerSnapshot(releaseCommand, cwd)
+  registerReleaseStageCheck(releaseCommand, cwd)
   registerNightly(releaseCommand, cwd)
   registerNpmMirror(releaseCommand, cwd)
   registerReleasePreparationValidation(releaseCommand, cwd)
