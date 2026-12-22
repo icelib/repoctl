@@ -508,6 +508,11 @@
   dir: packages/monorepo-templates
   intents:
     - hungry-foxes-open
+"@icebreakers/monorepo-templates@3.3.0":
+  dir: packages/monorepo-templates
+  intents:
+    - cloudflare-cf
+    - first-stable-bootstrap
 "@icebreakers/monorepo@5.1.0":
   dir: packages/monorepo
   intents:
@@ -886,6 +891,11 @@
   intents:
     - hungry-tigers-own
     - loose-vitest-peer
+"@icebreakers/monorepo@6.7.0":
+  dir: packages/monorepo
+  intents:
+    - bright-otters-recover
+    - first-stable-bootstrap
 "@icebreakers/stylelint-config@5.0.7":
   dir: packages/stylelint
   intents:
@@ -1447,6 +1457,10 @@ repoctl@6.6.8:
   intents:
     - hungry-tigers-own
     - loose-vitest-peer
+repoctl@6.7.0:
+  dir: packages/repoctl
+  intents:
+    - first-stable-bootstrap
 stylelint-plugin-tailwindcss@3.0.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:

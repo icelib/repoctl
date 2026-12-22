@@ -1,5 +1,18 @@
 # @icebreakers/monorepo
 
+## 6.7.0
+
+### Minor Changes
+
+- Allow an explicit `latest` bootstrap for the first stable release of a `0.0.0` workspace package with only prereleases on npm. Keep all other packages and release tags unchanged.
+
+### Patch Changes
+
+- 源码恢复现在只会因本次恢复版本所含包的未消费变更意图而中止，其他包的意图会保持原样。
+
+- Updated dependencies:
+  - @icebreakers/monorepo-templates@3.3.0
+
 ## 6.6.15
 
 ### Patch Changes
