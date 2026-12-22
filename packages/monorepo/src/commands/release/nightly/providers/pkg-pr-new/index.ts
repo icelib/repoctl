@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import process from 'node:process'
 import { setTimeout } from 'node:timers/promises'
+import { pkgPrNewVersion } from '../../../../../constants'
 import { isolatedSnapshotEnvironment } from '../../../snapshot/process'
 import { nightlyCommand } from '../../process'
 import { downloadPkgPrNew } from './registry'
@@ -14,8 +15,8 @@ interface UploadResult { packages?: { name: string, url: string, shasum: string 
 async function pinnedPublisher() {
   const manifestPath = createRequire(import.meta.url).resolve('pkg-pr-new/package.json')
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
-  if (manifest.version !== '0.0.95' || typeof manifest.bin?.['pkg-pr-new'] !== 'string') {
-    throw new Error('Nightly requires its own pinned pkg-pr-new@0.0.95 dependency.')
+  if (!pkgPrNewVersion || !/^\d+\.\d+\.\d+$/.test(pkgPrNewVersion) || manifest.version !== pkgPrNewVersion || typeof manifest.bin?.['pkg-pr-new'] !== 'string') {
+    throw new Error(`Nightly requires its own pinned pkg-pr-new@${pkgPrNewVersion} dependency.`)
   }
   const root = await realpath(path.dirname(manifestPath))
   const executable = await realpath(path.resolve(root, manifest.bin['pkg-pr-new']))

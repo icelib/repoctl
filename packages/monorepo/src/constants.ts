@@ -15,13 +15,18 @@ export const cliName = 'repo'
  */
 const packageJsonPath = fileURLToPath(new URL('../package.json', import.meta.url))
 
-const packageMetadata = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as { name: string, version: string }
+const packageMetadata = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+  name: string
+  version: string
+  dependencies: Record<string, string>
+}
 
 /**
  * CLI 本身的基础信息，直接复用 package.json 里的 name/version，避免重复维护。
  */
 export const packageName = packageMetadata.name
 export const version = packageMetadata.version
+export const pkgPrNewVersion = packageMetadata.dependencies['pkg-pr-new']
 
 /**
  * @icebreakers/monorepo 包的根目录。

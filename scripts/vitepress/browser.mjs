@@ -6,7 +6,7 @@ import { serveWebsite } from './server.mjs'
 
 async function waitForDiagrams(page) {
   await page.waitForFunction(() => {
-    const diagrams = [...document.querySelectorAll('.mermaid')]
+    const diagrams = [...document.querySelectorAll('.mermaid[aria-busy]')]
     return diagrams.length === 4 && diagrams.every(element => element.getAttribute('aria-busy') === 'false')
   })
   assert.equal(await page.locator('.mermaid svg').count(), 3)
@@ -19,19 +19,20 @@ async function waitForDiagrams(page) {
 
 async function leaveWhileLoading(page, url) {
   const release = Promise.withResolvers()
-  const chunk = '**/mermaid.core.*.js'
+  const chunk = /\/mermaid-engine\.[^/]+\.js$/
   await page.route(chunk, async (route) => {
     await release.promise
     await route.continue()
   })
   try {
     await Promise.all([
-      page.waitForRequest(/\/mermaid\.core\.[^/]+\.js$/),
+      page.waitForRequest(chunk),
       page.goto(`${url}/diagram-acceptance`, { waitUntil: 'domcontentloaded' }),
     ])
+    await page.locator('.mermaid[aria-busy="true"]').first().waitFor()
     await page.getByRole('link', { name: 'Leave diagrams', exact: true }).click()
     await page.waitForURL('**/start/')
-    await page.locator('.mermaid').first().waitFor({ state: 'detached' })
+    await page.locator('.mermaid[aria-busy]').first().waitFor({ state: 'detached' })
   }
   finally {
     release.resolve()
@@ -64,14 +65,14 @@ export async function checkWebsiteBrowser(website, channel = 'preview') {
     await page.getByRole('switch').first().click()
     await page.getByRole('link', { name: 'Leave diagrams', exact: true }).click()
     await page.waitForURL('**/start/')
-    await page.locator('.mermaid').first().waitFor({ state: 'detached' })
+    await page.locator('.mermaid[aria-busy]').first().waitFor({ state: 'detached' })
     await page.goBack()
     await waitForDiagrams(page)
     // Leave while redraws are pending; returning must create fresh component instances.
     await page.getByRole('switch').first().click()
     await page.getByRole('link', { name: 'Leave diagrams', exact: true }).click()
     await page.waitForURL('**/start/')
-    await page.locator('.mermaid').first().waitFor({ state: 'detached' })
+    await page.locator('.mermaid[aria-busy]').first().waitFor({ state: 'detached' })
     assert.equal(await page.locator('.mermaid svg').count(), 0)
     await page.goBack()
     await waitForDiagrams(page)

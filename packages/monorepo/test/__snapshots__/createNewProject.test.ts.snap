@@ -159,6 +159,7 @@ exports[`createNewProject > createNewProject demo website case 1`] = `
   ".vitepress/home/faq.ts",
   ".vitepress/home/types.ts",
   ".vitepress/mermaid/markdown.ts",
+  ".vitepress/mermaid/mermaid-engine.ts",
   ".vitepress/mermaid/mermaid.vue",
   ".vitepress/mermaid/render.ts",
   ".vitepress/navigation/routes.ts",

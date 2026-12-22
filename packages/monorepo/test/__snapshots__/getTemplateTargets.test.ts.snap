@@ -109,6 +109,7 @@ exports[`getTemplateTargets > should work 1`] = `
   "vitepress/.vitepress/home/faq.ts",
   "vitepress/.vitepress/home/types.ts",
   "vitepress/.vitepress/mermaid/markdown.ts",
+  "vitepress/.vitepress/mermaid/mermaid-engine.ts",
   "vitepress/.vitepress/mermaid/mermaid.vue",
   "vitepress/.vitepress/mermaid/render.ts",
   "vitepress/.vitepress/navigation/routes.ts",
