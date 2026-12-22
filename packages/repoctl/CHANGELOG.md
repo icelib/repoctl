@@ -1,5 +1,16 @@
 # repoctl
 
+## 6.7.2
+
+### Patch Changes
+
+- 新增只读发布预检命令，帮助维护者在正式发布前发现已存在的 npm staged 版本。
+
+  修复 Windows 环境的 npm 查询启动器兼容性。
+
+- Updated dependencies:
+  - @icebreakers/monorepo@6.7.2
+
 ## 6.7.1
 
 ### Patch Changes
