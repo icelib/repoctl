@@ -46,7 +46,7 @@ on:
         required: false
         type: string
       tag:
-        description: Non-latest bootstrap dist-tag
+        description: Bootstrap dist-tag (latest only for a first stable release)
         required: false
         default: alpha
         type: string

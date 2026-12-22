@@ -60,13 +60,25 @@ it('does not let an explicit child environment hide process credentials or recur
   }
 }, 30_000)
 
-it('rejects wildcard names, private and root packages, stable versions, and nonpublic registries', async () => {
+it('requires an explicit latest tag and a zero-version workspace for a first stable release', async () => {
+  const h = await prepareFixture()
+  const options = { ...h.options, version: '0.1.0', tag: 'latest' }
+  expect(await createBootstrapPlan(options)).toMatchObject({ tag: 'latest', package: { name: 'bootstrap-a', version: '0.1.0' } })
+  await expect(createBootstrapPlan({ ...options, version: '0.0.0' })).rejects.toThrow('0.0.0')
+  const pkg = JSON.parse(await readFile(path.join(h.cwd, 'packages/a/package.json'), 'utf8'))
+  await h.write('packages/a/package.json', JSON.stringify({ ...pkg, version: '0.1.0' }))
+  h.commit()
+  await expect(createBootstrapPlan({ ...options, source: h.source(), version: '0.2.0' })).rejects.toThrow('0.0.0 workspace')
+}, 30_000)
+
+it('rejects wildcard names, private and root packages, implicit stable releases, and nonpublic registries', async () => {
   const h = await prepareFixture()
   for (const packageName of ['bootstrap-*', 'bootstrap-build', 'bootstrap-root', 'missing']) {
     await expect(createBootstrapPlan({ ...h.options, packageName })).rejects.toThrow()
   }
-  for (const version of ['1.0.0', '^1.0.0-alpha.0', 'v1.0.0-alpha.0']) {
-    await expect(createBootstrapPlan({ ...h.options, version })).rejects.toThrow('explicit canonical semver prerelease')
+  await expect(createBootstrapPlan({ ...h.options, version: '1.0.0' })).rejects.toThrow('explicit latest')
+  for (const version of ['^1.0.0-alpha.0', 'v1.0.0-alpha.0']) {
+    await expect(createBootstrapPlan({ ...h.options, version })).rejects.toThrow('explicit canonical semver')
   }
   await expect(createBootstrapPlan({ ...h.options, registry: 'https://example.invalid/' })).rejects.toThrow('official public npm registry')
   await expect(createBootstrapPlan({ ...h.options, tag: 'latest' })).rejects.toThrow('stable or maintenance')

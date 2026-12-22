@@ -171,7 +171,7 @@ HTTP 404 或 `OIDC token exchange error - package not found` 本身无法区分�
 gh workflow run release.yml --ref main -f mode=bootstrap -f package=@acme/new-library -f version=0.1.0-alpha.0 -f tag=alpha -F dry-run=true
 ```
 
-将 `main` 换成实际默认分支，去掉 `dry-run=true` 后再次运行才会准备并发布。版本必须是 SemVer 预发布版本，不接受稳定发布标签。源码版本、intent、changelog、ledger 和 Git tag 保持不变。准备阶段归档冻结的默认分支提交，检查目标包，构建依赖闭包，再生成一个 tarball；上传范围始终只有指定包。必需的内部运行时依赖应已能从 npm 安装，缺少版本时失败，不自动扩大上传范围。
+将 `main` 换成实际默认分支，去掉 `dry-run=true` 后再次运行才会准备并发布。首次发布稳定版时，改为显式指定 `-f version=0.1.0 -f tag=latest`。仅允许源码版本为 `0.0.0`、npm 上已有预发布但没有稳定版的包。上传前会核对版本历史，拒绝降级。下次合并正式发布计划前须核对已发布版本。源码版本、intent、changelog、ledger 和 Git tag 保持不变。准备阶段归档冻结的默认分支提交，检查目标包，构建依赖闭包，再生成一个 tarball；上传范围始终只有指定包。必需的内部运行时依赖应已能从 npm 安装，缺少版本时失败，不自动扩大上传范围。
 
 准备阶段只读；发布阶段获得 OIDC，仅上传经过核验的原 tarball，不执行候选 lifecycle scripts。发布后核对精确版本、归档完整性、标签和 provenance，再通过 registry 隔离安装检查公开入口、类型和 npm 签名。已有稳定标签必须不变。npm 首次真实发布可能自动把 `latest` 从初始化占位版移到预览版，此例外会明确记录，不能用于替换已有正式版。
 

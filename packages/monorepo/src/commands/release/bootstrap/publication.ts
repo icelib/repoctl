@@ -45,7 +45,7 @@ export async function publishBootstrap(options: BootstrapOptions): Promise<Boots
     writeFile(path.join(directory, 'global.npmrc'), ''),
   ])
   try {
-    assert.equal(await bootstrapVersion(manifest, options), undefined, 'Bootstrap version already exists; use verification recovery or select a new explicit prerelease')
+    assert.equal(await bootstrapVersion(manifest, options), undefined, 'Bootstrap version already exists; use verification recovery instead of uploading again')
     report.baselineTags = await bootstrapTags(manifest.package.name, options)
     await writeBootstrapReport(report)
     toolchain = await mkdtemp(path.join(tmpdir(), 'repoctl-bootstrap-pnpm-'))

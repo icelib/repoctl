@@ -1,6 +1,7 @@
 import type { BootstrapManifest, BootstrapOptions, BootstrapReport } from './types'
 import assert from 'node:assert/strict'
 import { performance } from 'node:perf_hooks'
+import { gt, prerelease, valid } from 'semver'
 import { sleep } from '../registry'
 import { registrySettings } from '../registry/settings'
 import { readBounded, record } from '../snapshot/prepared/github/client'
@@ -36,7 +37,14 @@ export async function assertBootstrapTags(manifest: BootstrapManifest, before: R
   let bootstrapPromoted = false
   const latestBefore = before['latest'] ?? null
   const latestAfter = after['latest'] ?? null
-  if (latestAfter !== latestBefore && (latestBefore === null || latestBefore === '0.0.0-stage') && latestAfter === manifest.package.version && published) {
+  if (manifest.tag === 'latest') {
+    assert.ok(latestBefore === null || (prerelease(latestBefore) && gt(manifest.package.version, latestBefore)), 'Stable bootstrap cannot replace a stable latest or downgrade a preview')
+    const packument = await metadata(encodeURIComponent(manifest.package.name), options)
+    const versions = Object.keys(record(packument?.['versions']))
+    assert.ok(versions.length > 0 && versions.every(version => valid(version) === version && (prerelease(version) || (published && version === manifest.package.version))), 'Stable bootstrap requires a registry package with no previous stable versions')
+    bootstrapPromoted = published && latestAfter === manifest.package.version && versions.includes(manifest.package.version)
+  }
+  else if (latestAfter !== latestBefore && (latestBefore === null || latestBefore === '0.0.0-stage') && latestAfter === manifest.package.version && published) {
     const packument = await metadata(encodeURIComponent(manifest.package.name), options)
     const versions = Object.keys(record(packument?.['versions']))
     bootstrapPromoted = versions.includes(manifest.package.version) && versions.every(version => version === manifest.package.version || version === '0.0.0-stage')
