@@ -7,7 +7,7 @@ import { spawnSync } from 'cross-spawn'
 import { expect, it, vi } from 'vitest'
 import { branches, lineFixture } from './fixture'
 
-it('uses the historical pnpm version for installation and nested quality scripts without changing the dispatch checkout', async () => {
+it('ignores unrelated source intents while using the historical pnpm version without changing the dispatch checkout', async () => {
   const h = await lineFixture()
   const version = '12.9.1'
   const manifest = {
@@ -23,6 +23,7 @@ it('uses the historical pnpm version for installation and nested quality scripts
   h.git('add', '.')
   h.git('-c', 'commit.gpgsign=false', 'commit', '-qm', 'baseline')
   await h.write('packages/a/package.json', '{"name":"a","version":"1.0.1"}')
+  await h.write('.changeset/unrelated.md', '---\nb: patch\n---\nPending change for another package.\n')
   h.git('add', '.')
   h.git('-c', 'commit.gpgsign=false', 'commit', '-qm', 'chore(release): version packages')
   const source = h.git('rev-parse', 'HEAD')

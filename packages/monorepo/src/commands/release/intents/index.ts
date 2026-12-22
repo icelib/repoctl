@@ -63,7 +63,7 @@ export function parseIntent(content: string, filename: string) {
 }
 
 /** Only unconsumed release requests count; declines and resurrected prose do not. */
-export async function readPendingIntents(cwd: string) {
+export async function readPendingIntents(cwd: string, packageNames?: readonly string[]) {
   let files
   try {
     files = await readdir(path.join(cwd, '.changeset'), { withFileTypes: true })
@@ -79,6 +79,7 @@ export async function readPendingIntents(cwd: string) {
   const config = YAML.parse(await readFile(path.join(cwd, 'pnpm-workspace.yaml'), 'utf8')) as { versioning?: { lanes?: Record<string, string> } }
   // Match pnpm's versioning domain, including packages that will never be published.
   const workspace = await getWorkspacePackages(cwd, { ignorePrivatePackage: false, ignoreRootPackage: false })
+  const packageNameFilter = packageNames ? new Set(packageNames) : undefined
   const pending: string[] = []
   for (const file of files.sort((a, b) => a.name.localeCompare(b.name))) {
     if (!file.isFile() || !file.name.endsWith('.md') || file.name.toLowerCase() === 'readme.md') {
@@ -99,7 +100,7 @@ export async function readPendingIntents(cwd: string) {
       const dir = path.relative(root, pkg.rootDir) || '.'
       const lane = config.versioning?.lanes?.[pkg.manifest.name ?? ''] ?? config.versioning?.lanes?.[dir]
       const consumed = isIntentConsumed(ledger, file.name.slice(0, -3), pkg.manifest.name ?? '', dir, lane)
-      active ||= !consumed
+      active ||= !consumed && (!packageNameFilter || packageNameFilter.has(pkg.manifest.name ?? ''))
     }
     if (active) {
       pending.push(filename)

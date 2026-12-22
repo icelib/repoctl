@@ -2,9 +2,27 @@ import { lstat, mkdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/pr
 import path from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { emitFixtureDeclarations } from './declarations'
-import { cleanupSourceRecoveryFixtures, marketplaceHook, mirrorHook, releasedPackage, withSourceRecoveryFixture } from './source-fixture'
+import { cleanupSourceRecoveryFixtures, marketplaceHook, mirrorHook, releasedPackage, unrelatedPackage, withSourceRecoveryFixture } from './source-fixture'
 
 afterEach(cleanupSourceRecoveryFixtures)
+
+it('ignores pending source intents for packages outside the recovered release and preserves them', ({ signal }) => withSourceRecoveryFixture(signal, async (fixture) => {
+  await fixture.runStage('plan')
+  const verified = await fixture.runStage('verify')
+
+  expect(verified.done).toEqual(['plan', 'verify'])
+  expect(await readFile(fixture.sourceIntentFile, 'utf8')).toBe(fixture.sourceIntent)
+  expect(fixture.hooks.map(hook => hook.script)).toEqual(['quality'])
+  expect(fixture.hooks.at(-1)?.head).toBe(fixture.sourceSha)
+}, marketplaceHook, unrelatedPackage), 30_000)
+
+it('still rejects a pending source intent for a package being recovered', ({ signal }) => withSourceRecoveryFixture(signal, async (fixture) => {
+  await expect(fixture.runStage('plan')).rejects.toThrow(/Source must contain prepared release versions and no pending intents/)
+
+  expect(fixture.hooks).toEqual([])
+  expect(fixture.installs).toEqual([])
+  expect(await readFile(fixture.sourceIntentFile, 'utf8')).toBe(fixture.sourceIntent)
+}, marketplaceHook, releasedPackage.name), 30_000)
 
 it('resumes all six source recovery stages without duplicate publication or consuming current intents', ({ signal }) => withSourceRecoveryFixture(signal, async (fixture) => {
   const planned = await fixture.runStage('plan')
