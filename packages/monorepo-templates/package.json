@@ -56,7 +56,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@inquirer/checkbox": "^6.0.0",
+    "@inquirer/checkbox": "^7.0.0",
     "@inquirer/input": "^6.0.0",
     "@inquirer/password": "^6.0.0",
     "@inquirer/select": "^6.0.0",
