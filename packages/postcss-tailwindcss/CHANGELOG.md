@@ -1,5 +1,11 @@
 # postcss-tailwindcss
 
+## 3.1.14
+
+### Patch Changes
+
+- 升级稳定版依赖和生成模板工具链，保持提示函数取消 API、图表渲染行为与现有 Node 支持范围兼容。
+
 ## 3.1.13
 
 ### Patch Changes

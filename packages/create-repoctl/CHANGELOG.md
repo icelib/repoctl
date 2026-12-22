@@ -1,5 +1,12 @@
 # create-repoctl
 
+## 1.2.28
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/monorepo-templates@3.3.1
+
 ## 1.2.27
 
 ### Patch Changes

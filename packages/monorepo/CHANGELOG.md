@@ -1,5 +1,17 @@
 # @icebreakers/monorepo
 
+## 6.7.1
+
+### Patch Changes
+
+- 升级稳定版依赖和生成模板工具链，保持提示函数取消 API、图表渲染行为与现有 Node 支持范围兼容。
+
+- Updated dependencies:
+  - @icebreakers/commitlint-config@4.1.9
+  - @icebreakers/eslint-config@8.0.26
+  - @icebreakers/monorepo-templates@3.3.1
+  - @icebreakers/stylelint-config@6.0.11
+
 ## 6.7.0
 
 ### Minor Changes

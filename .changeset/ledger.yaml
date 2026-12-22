@@ -98,6 +98,10 @@
   dir: packages/commitlint
   intents:
     - fluffy-clocks-shake
+"@icebreakers/commitlint-config@4.1.9":
+  dir: packages/commitlint
+  intents:
+    - shaggy-swans-jam
 "@icebreakers/eslint-config@7.1.1":
   dir: packages/eslint
   intents:
@@ -200,6 +204,10 @@
   dir: packages/eslint
   intents:
     - vast-turkeys-yell
+"@icebreakers/eslint-config@8.0.26":
+  dir: packages/eslint
+  intents:
+    - shaggy-swans-jam
 "@icebreakers/eslint-config@8.0.3":
   dir: packages/eslint
   intents:
@@ -513,6 +521,10 @@
   intents:
     - cloudflare-cf
     - first-stable-bootstrap
+"@icebreakers/monorepo-templates@3.3.1":
+  dir: packages/monorepo-templates
+  intents:
+    - shaggy-swans-jam
 "@icebreakers/monorepo@5.1.0":
   dir: packages/monorepo
   intents:
@@ -896,6 +908,10 @@
   intents:
     - bright-otters-recover
     - first-stable-bootstrap
+"@icebreakers/monorepo@6.7.1":
+  dir: packages/monorepo
+  intents:
+    - shaggy-swans-jam
 "@icebreakers/stylelint-config@5.0.7":
   dir: packages/stylelint
   intents:
@@ -1170,6 +1186,10 @@ postcss-tailwindcss@3.1.13:
   dir: packages/postcss-tailwindcss
   intents:
     - vast-turkeys-yell
+postcss-tailwindcss@3.1.14:
+  dir: packages/postcss-tailwindcss
+  intents:
+    - shaggy-swans-jam
 postcss-tailwindcss@3.1.2:
   dir: packages/postcss-tailwindcss
   intents:
@@ -1461,6 +1481,10 @@ repoctl@6.7.0:
   dir: packages/repoctl
   intents:
     - first-stable-bootstrap
+repoctl@6.7.1:
+  dir: packages/repoctl
+  intents:
+    - shaggy-swans-jam
 stylelint-plugin-tailwindcss@3.0.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
