@@ -41,6 +41,7 @@ export {
   toWorkspaceGitignorePath,
 }
 export type { GetTemplateChoicesOptions, ResolvedTemplateRemoteSource, SuggestTemplateKeyOptions, TemplateCategory, TemplateChoice, TemplateDefinition, TemplateRemoteSource }
+export { checkbox, input, password, select } from './prompts'
 export {
   getTemplateChoice,
   getTemplateChoices,
@@ -54,8 +55,4 @@ export {
   templateCategories,
 } from './templates'
 export { execaCommand } from './utils/command'
-export { default as checkbox } from '@inquirer/checkbox'
-export { default as input } from '@inquirer/input'
-export { default as password } from '@inquirer/password'
-export { default as select } from '@inquirer/select'
 export { Command, program } from 'commander'

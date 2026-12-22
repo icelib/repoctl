@@ -10,17 +10,17 @@ export function storybookFiles(settings: StorybookSettings) {
   const framework = options.framework === 'vue' ? 'vue3-vite' : 'react-vite'
   const scripts = { 'storybook': 'storybook dev --host 127.0.0.1 --port 6006 --no-open --disable-telemetry', 'build:storybook': 'storybook build --disable-telemetry', 'test:storybook': 'vitest run --config vitest.config.ts', 'test:storybook:install': 'playwright install chromium', 'lint': 'eslint .', 'typecheck': 'tsc --noEmit' }
   const dependencies: Record<string, string> = {
-    '@storybook/addon-vitest': '11.0.5',
-    [`@storybook/${framework}`]: '11.0.5',
+    '@storybook/addon-vitest': '11.0.7',
+    [`@storybook/${framework}`]: '11.0.7',
     '@types/node': '^22.0.0',
     '@vitest/browser-playwright': '5.1.2',
-    [`@vitejs/plugin-${options.framework}`]: options.framework === 'vue' ? '^6.1.1' : '^6.3.1',
+    [`@vitejs/plugin-${options.framework}`]: options.framework === 'vue' ? '^6.1.2' : '^6.3.1',
     'eslint': '^10.17.0',
-    'playwright': '1.66.0',
+    'playwright': '1.66.1',
     'repoctl': `^${version}`,
-    'storybook': '11.0.5',
+    'storybook': '11.0.7',
     'typescript': '^6.0.3',
-    'vite': '^8.4.2',
+    'vite': '^8.4.5',
     'vitest': '5.1.2',
     [options.framework]: runtimeRange,
     [target.name]: 'workspace:*',

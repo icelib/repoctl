@@ -59,14 +59,14 @@
     "types": "./dist/index.d.ts"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
-    "jsdom": "^31.2.0",
+    "jsdom": "^31.3.0",
     "typescript": "~6.0.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.5",
     "vite-plugin-dts": "^5.1.2",
-    "vue": "^3.5.47",
-    "vue-tsc": "^3.4.1"
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
   }
 }

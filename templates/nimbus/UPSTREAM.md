@@ -61,3 +61,9 @@ The `0.20.0` → `0.20.1` review found no required migrations and no source chan
 ## Nimbus 0.20.2 upgrade review
 
 The `0.20.1` → `0.20.2` review returned no migrations or required reviews. The template remains compatible with the patch release, so `nimbus.json` advances its review baseline to 0.20.2 without source changes.
+
+## Nimbus 0.21.1 upgrade review
+
+The `0.20.2` → `0.21.1` migration dry-run contains no automatic edits or required reviews. Its optional `api-field-toggles` and `framework-coordinates-route` reviews do not apply because this template has neither copied API field components nor a project-owned API coordinates route. The project-owned bilingual layouts and search remain in place.
+
+After this review, `nimbus-docs migrate --yes --json` records 0.21.1 in `nimbus.json`. The template uses Astro 7.5.3 and retains TypeScript 6.0.3 and the workspace's existing Node support range. Static preflight cannot resolve the computed `site` value, which is validated during the production build. Packaged checks cover both languages, Markdown and MDX exports, agent endpoints, Pagefind search and preview → stable → preview builds.
