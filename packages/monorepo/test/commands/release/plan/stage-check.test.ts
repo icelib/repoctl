@@ -1,7 +1,7 @@
 import type { ReleasePlanOptions } from '@icebreakers/monorepo'
-import { spawnSync } from 'node:child_process'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { spawnSync } from 'cross-spawn'
 import { afterEach, describe, expect, it } from 'vitest'
 import { checkReleaseStages } from '@/commands/release/stage-check'
 import { fixture, snapshot } from './fixture'

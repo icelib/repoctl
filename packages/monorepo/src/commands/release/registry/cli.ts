@@ -1,5 +1,5 @@
 import type { ReleaseOptions } from '../types'
-import { spawn } from 'node:child_process'
+import { spawn } from 'cross-spawn'
 import { getReleaseEnv } from '../shared'
 
 export async function queryNpm(args: string[], timeout: number, options: ReleaseOptions) {
