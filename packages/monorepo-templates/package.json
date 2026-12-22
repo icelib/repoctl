@@ -58,7 +58,7 @@
   "dependencies": {
     "@inquirer/checkbox": "^6.0.0",
     "@inquirer/input": "^6.0.0",
-    "@inquirer/password": "^6.0.0",
+    "@inquirer/password": "^7.0.0",
     "@inquirer/select": "^6.0.0",
     "commander": "catalog:",
     "nanoexec": "^1.1.0",
