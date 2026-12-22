@@ -41,6 +41,25 @@ node scripts/benchmark-release-registry.mjs repoctl@5.9.0 --rounds=3
 
 The report separates query latency from propagation wait; it does not manufacture releases or claim an end-to-end speedup.
 
+## Check for staged npm versions before publishing
+
+Trusted Publishing credentials cannot run `npm stage list`, so the managed release workflow retains its existing fail-fast behavior when npm reports a staged-version conflict. Maintainers with an interactive local npm login can run the preflight from their workspace.
+
+```sh
+pnpm exec repo release stage-check
+```
+
+The command follows the configured release line and queries only public publish candidates at their exact planned versions. Each package uses its publish registry, with `publishConfig.registry` taking precedence over scoped and default npm configuration. Authentication, npm CLI, registry or response errors fail the check because the stage state is unknown. A matching stage prints its ID and an `npm stage view <stage-id>` inspection command with POSIX shell quoting. The command never approves or rejects a stage. Review the stage manually and choose the appropriate recovery action before retrying publication.
+
+After a prepared Release PR has been merged, the ordinary release plan is usually empty. Check the original batch by checking out its prepared version commit and passing the full commit SHA. Use a clean checkout and a repoctl installation that includes `release stage-check`. If that commit pins an older version, invoke a newer installation from outside the checkout, or use `pnpm dlx repoctl@<version-with-stage-check>` in place of `pnpm exec repo` after that version has been published.
+
+```sh
+git checkout --detach <prepared-release-commit>
+pnpm exec repo release stage-check --source-sha "$(git rev-parse HEAD)" --branch main
+```
+
+`--source-sha` recovers the public package versions introduced by that commit from its manifests and release ledger. This local preflight is read-only and cannot reserve versions. A stage can be created after the check, so the publisher's staged-conflict fail-fast remains necessary.
+
 ## Managed nightly packages
 
 The managed `release.yml` includes **Actions → Release → Run workflow → mode: nightly** for every generated workspace. Select the repository's default branch and leave `source-sha`, `package`, and `version` empty. Manual nightly publication is available without configuration; automatic publication requires an explicit schedule. The `dry-run` input inspects the source and provider state without running quality scripts, building or publishing.
