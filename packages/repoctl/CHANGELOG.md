@@ -1,5 +1,14 @@
 # repoctl
 
+## 6.7.1
+
+### Patch Changes
+
+- 升级稳定版依赖和生成模板工具链，保持提示函数取消 API、图表渲染行为与现有 Node 支持范围兼容。
+
+- Updated dependencies:
+  - @icebreakers/monorepo@6.7.1
+
 ## 6.7.0
 
 ### Minor Changes

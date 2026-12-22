@@ -1,5 +1,12 @@
 # @icebreakers/mock
 
+## 0.0.67
+
+### Patch Changes
+
+- Updated dependencies:
+  - @icebreakers/stylelint-config@6.0.11
+
 ## 0.0.66
 
 ### Patch Changes
