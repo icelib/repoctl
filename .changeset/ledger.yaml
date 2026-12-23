@@ -912,6 +912,10 @@
   dir: packages/monorepo
   intents:
     - shaggy-swans-jam
+"@icebreakers/monorepo@6.7.2":
+  dir: packages/monorepo
+  intents:
+    - bright-stars-check
 "@icebreakers/stylelint-config@5.0.7":
   dir: packages/stylelint
   intents:
@@ -1485,6 +1489,10 @@ repoctl@6.7.1:
   dir: packages/repoctl
   intents:
     - shaggy-swans-jam
+repoctl@6.7.2:
+  dir: packages/repoctl
+  intents:
+    - bright-stars-check
 stylelint-plugin-tailwindcss@3.0.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
