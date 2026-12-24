@@ -58,7 +58,9 @@ function transient(error: unknown) {
   if (!error || typeof error !== 'object' || !('status' in error) || typeof error.status !== 'number') {
     return false
   }
-  return error.status === 0 || error.status === 429 || error.status >= 500
+  // A write to another file can move the shared branch head (409).
+  // writeState checks the target blob revision before retrying.
+  return error.status === 0 || error.status === 409 || error.status === 429 || error.status >= 500
 }
 
 async function writeState(request: GitHubRequest, endpoint: string, state: unknown, revision?: string, options: ReleaseStateWriteOptions = {}) {
