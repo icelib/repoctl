@@ -1,5 +1,14 @@
 # repoctl
 
+## 6.7.3
+
+### Patch Changes
+
+- fix(release): 修复并发文档部署更新同一分支时，GitHub 返回 409 导致发布收尾中断的问题。仅在回读确认目标文件版本未变时重试，避免覆盖其他任务写入的进度。
+
+- Updated dependencies:
+  - @icebreakers/monorepo@6.7.3
+
 ## 6.7.2
 
 ### Patch Changes
