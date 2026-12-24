@@ -916,6 +916,10 @@
   dir: packages/monorepo
   intents:
     - bright-stars-check
+"@icebreakers/monorepo@6.7.3":
+  dir: packages/monorepo
+  intents:
+    - rare-seas-eat
 "@icebreakers/stylelint-config@5.0.7":
   dir: packages/stylelint
   intents:
@@ -1493,6 +1497,10 @@ repoctl@6.7.2:
   dir: packages/repoctl
   intents:
     - bright-stars-check
+repoctl@6.7.3:
+  dir: packages/repoctl
+  intents:
+    - rare-seas-eat
 stylelint-plugin-tailwindcss@3.0.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:
