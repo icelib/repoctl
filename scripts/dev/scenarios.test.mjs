@@ -14,6 +14,20 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 const turbo = createRequire(import.meta.url).resolve('turbo/bin/turbo')
 const manifest = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'))
 
+it('shares a single templates build before both consumers typecheck', () => {
+  const consumers = ['@icebreakers/monorepo', 'create-repoctl']
+  const filters = consumers.map(name => `--filter=${name}`)
+  const graph = JSON.parse(execFileSync(process.execPath, [turbo, 'run', 'typecheck', ...filters, '--dry=json'], { cwd: root, encoding: 'utf8' }))
+  const build = '@icebreakers/monorepo-templates#build'
+  assert.equal(graph.tasks.filter(task => task.taskId === build).length, 1)
+  for (const name of consumers) {
+    const task = graph.tasks.find(task => task.taskId === `${name}#typecheck`)
+    assert.deepEqual(task.dependencies.filter(dependency => dependency.endsWith('#build')), [build])
+    assert.ok(task.dependencies.includes('@icebreakers/monorepo-templates#typecheck'))
+    assert.doesNotMatch(task.command, /monorepo-templates\s+build\b/u)
+  }
+})
+
 it('package profiles select their dependency closures without starting template servers', () => {
   for (const profile of ['repoctl', 'create', 'configs', 'packages']) {
     const command = manifest.scripts[`dev:${profile}`].split(' && ').at(-1)
