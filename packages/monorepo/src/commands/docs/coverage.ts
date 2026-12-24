@@ -13,7 +13,7 @@ const excludedInputs = ['**/README*', '**/CHANGELOG*', '**/docs/**', '**/test/**
 
 export { coveredPackages } from './packages'
 
-function onlyDevelopmentDependenciesChanged(source: string, publishedSha: string, currentSha: string, filename: string, packageName: string, version: string) {
+function onlyDevelopmentMetadataChanged(source: string, publishedSha: string, currentSha: string, filename: string, packageName: string, version: string) {
   try {
     const published: unknown = JSON.parse(git(source, ['show', `${publishedSha}:${filename}`]))
     const current: unknown = JSON.parse(git(source, ['show', `${currentSha}:${filename}`]))
@@ -28,11 +28,13 @@ function onlyDevelopmentDependenciesChanged(source: string, publishedSha: string
       return false
     }
     for (const manifest of [publishedManifest, currentManifest]) {
-      const dependencies = manifest['devDependencies']
-      if (dependencies !== undefined && (!dependencies || typeof dependencies !== 'object' || Array.isArray(dependencies))) {
-        return false
+      for (const field of ['devDependencies', 'scripts']) {
+        const value = manifest[field]
+        if (value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value))) {
+          return false
+        }
+        delete manifest[field]
       }
-      delete manifest['devDependencies']
     }
     return isDeepStrictEqual(publishedManifest, currentManifest)
   }
@@ -72,9 +74,11 @@ export async function checkReleaseCoverage(source: string, record: ReleaseComple
     const patterns = site.releaseInputs?.[name] ?? [`${directory}/**`, ...excludedInputs.map(pattern => `!${pattern}`)]
     const changed = git(source, ['diff', '--name-only', '--no-renames', '-z', proof.sourceSha, record.sourceSha]).split('\0').filter(Boolean)
     const selected = new Set(micromatch(changed, patterns, { dot: true }))
+    selected.delete(`${directory}/turbo.json`)
+    selected.delete(`${directory}/turbo.jsonc`)
     const manifest = `${directory}/package.json`
     if (changed.includes(manifest)) {
-      if (onlyDevelopmentDependenciesChanged(source, proof.sourceSha, record.sourceSha, manifest, name, proof.version)) {
+      if (onlyDevelopmentMetadataChanged(source, proof.sourceSha, record.sourceSha, manifest, name, proof.version)) {
         selected.delete(manifest)
       }
       else {

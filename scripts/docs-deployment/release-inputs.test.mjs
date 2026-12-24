@@ -89,6 +89,27 @@ it('the source site ignores lock and source CI changes but blocks unpublished pr
     assert.equal(sourceCi.eligible, true, sourceCi.blockers.join('\n'))
     assert.deepEqual(sourceCi.blockers, [])
 
+    await put('packages/create-repoctl/package.json', JSON.stringify({
+      name: 'create-repoctl',
+      version: '1.0.0',
+      scripts: { typecheck: 'node ../../node_modules/typescript/bin/tsc -p tsconfig.json' },
+    }))
+    await put('packages/create-repoctl/turbo.json', '{"extends":["//"],"tasks":{"typecheck":{"dependsOn":["^typecheck"]}}}\n')
+    const developmentMetadata = await plan(commit(), baseline)
+    assert.equal(developmentMetadata.eligible, true, developmentMetadata.blockers.join('\n'))
+    assert.deepEqual(developmentMetadata.blockers, [])
+
+    await put('packages/create-repoctl/package.json', JSON.stringify({
+      name: 'create-repoctl',
+      version: '1.0.0',
+      dependencies: { external: '^1.0.0' },
+    }))
+    const runtimeMetadata = await plan(commit(), baseline)
+    assert.equal(runtimeMetadata.eligible, false)
+    assert.ok(runtimeMetadata.blockers.includes('Unpublished inputs for create-repoctl: packages/create-repoctl/package.json'))
+    await put('packages/create-repoctl/package.json', JSON.stringify({ name: 'create-repoctl', version: '1.0.0' }))
+    await rm(path.join(cwd, 'packages/create-repoctl/turbo.json'))
+
     await put('packages/monorepo/src/index.ts', 'export const unpublished = true\n')
     const unpublished = await plan(commit(), baseline)
     assert.equal(unpublished.eligible, false)
