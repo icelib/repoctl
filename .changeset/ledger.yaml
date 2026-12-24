@@ -920,6 +920,10 @@
   dir: packages/monorepo
   intents:
     - rare-seas-eat
+"@icebreakers/monorepo@6.7.4":
+  dir: packages/monorepo
+  intents:
+    - quiet-docs-gate
 "@icebreakers/stylelint-config@5.0.7":
   dir: packages/stylelint
   intents:
@@ -1501,6 +1505,10 @@ repoctl@6.7.3:
   dir: packages/repoctl
   intents:
     - rare-seas-eat
+repoctl@6.7.4:
+  dir: packages/repoctl
+  intents:
+    - quiet-docs-gate
 stylelint-plugin-tailwindcss@3.0.7:
   dir: packages/stylelint-plugin-tailwindcss
   intents:

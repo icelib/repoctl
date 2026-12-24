@@ -1,5 +1,11 @@
 # @icebreakers/monorepo
 
+## 6.7.4
+
+### Patch Changes
+
+- fix(docs): ignore package development metadata when checking stable publication coverage.
+
 ## 6.7.3
 
 ### Patch Changes
