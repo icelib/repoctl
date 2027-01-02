@@ -15,7 +15,7 @@ catalog:
   lefthook: 2.3.3
   postcss: ^8.5.35
   semver: ^7.8.6
-  stylelint: ^18.2.0
+  stylelint: ^18.3.0
   tailwindcss: ^4.3.5
   tsd: ^0.33.0
   yaml: ^2.9.1
@@ -47,7 +47,7 @@ overrides:
   # astro2tsx uses the legacy WASM bridge with emnapi core 1.x.
   # Pin only that bridge's runtime; Rolldown's core/runtime 2.x pair must stay aligned.
   '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
-  vite: 8.4.5
+  vite: 8.4.6
   postcss: 8.5.35
   postcss-selector-parser: 7.2.1
   js-yaml: 5.6.1
@@ -65,6 +65,6 @@ overrides:
   ws@>=8 <8.23.0: 8.23.4
   css-what@>=7 <8.1.0: 8.1.0
   oxfmt>tinypool: 2.2.0
-  glob@<14: 15.0.9
-  minimatch@>=7 <11: 11.0.21
-  micromark-extension-math>katex: 0.19.1
+  glob@<14: 15.0.15
+  minimatch@>=7 <11: 11.0.27
+  micromark-extension-math>katex: 0.19.2
